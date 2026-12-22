@@ -8,3 +8,8 @@ analyzer:
   exclude:
     - build/**
     - example/build/**
+
+linter:
+  rules:
+    # Flutter convention: theme classes expose `static T lerp(a, b, t)`.
+    prefer_constructors_over_static_methods: false

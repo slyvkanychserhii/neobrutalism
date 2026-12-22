@@ -32,3 +32,19 @@ Material `ThemeExtension`.
 
 Density, rounded corners and shadow size are one theme change away.
 `AnimatedNeoTheme` can interpolate between light and dark.
+
+## Implementation notes (step 1)
+
+- Spacing became its own class, `NeoSpacing` (with `scale(factor)`), so
+  `NeoThemeData` has five parts: `colors`, `metrics`, `spacing`,
+  `typography`, `motion`. Component themes are added with their components.
+- `NeoThemeData(...)`, `.light(...)`, `.dark(...)` are convenience
+  factories; `NeoThemeData.raw` takes every part explicitly.
+- Shadow offsets are `Offset`s, so a shadow can point in any direction;
+  `NeoMetrics.shadowInsets` gives the room a clipping parent must leave.
+- Text styles carry no color. The bundled fonts are variable, so styles set
+  `fontVariations` to the weight as well as `fontWeight`.
+- In the dark scheme the focus color is the accent: the default primary
+  blue reaches only 3.2:1 on the near-black background.
+- `test/helpers/value_class.dart` checks every field of a theme class in
+  `copyWith`, `lerp`, `==` and `hashCode`; contrast pairs are tested too.

@@ -1,37 +1,36 @@
 import 'package:flutter/widgets.dart';
-// Imported only to prove the package resolves; components come next.
-// ignore: unused_import
 import 'package:neobrutalism/neobrutalism.dart';
+import 'package:neobrutalism_example/pages/foundation_page.dart';
 
 void main() => runApp(const GalleryApp());
 
 /// Component gallery. Deliberately a plain [WidgetsApp]: the package must
 /// not need Material or Cupertino.
-class GalleryApp extends StatelessWidget {
+class GalleryApp extends StatefulWidget {
   const GalleryApp({super.key});
 
-  static const _ink = Color(0xFF111111);
-  static const _paper = Color(0xFFF4F1EA);
+  @override
+  State<GalleryApp> createState() => _GalleryAppState();
+}
+
+class _GalleryAppState extends State<GalleryApp> {
+  static final _light = NeoThemeData.light();
+  static final _dark = NeoThemeData.dark();
+
+  bool _isDark = false;
 
   @override
   Widget build(BuildContext context) {
-    return WidgetsApp(
-      title: 'neobrutalism',
-      color: _ink,
-      debugShowCheckedModeBanner: false,
-      builder: (context, _) => const ColoredBox(
-        color: _paper,
-        child: Center(
-          child: Text(
-            'NEOBRUTALISM',
-            style: TextStyle(
-              fontFamily: 'Oswald',
-              package: 'neobrutalism',
-              fontSize: 48,
-              fontWeight: FontWeight.w700,
-              color: _ink,
-            ),
-          ),
+    final theme = _isDark ? _dark : _light;
+    return AnimatedNeoTheme(
+      data: theme,
+      child: WidgetsApp(
+        title: 'neobrutalism',
+        color: theme.colors.primary,
+        debugShowCheckedModeBanner: false,
+        builder: (context, _) => FoundationPage(
+          dark: _isDark,
+          onToggleDark: () => setState(() => _isDark = !_isDark),
         ),
       ),
     );
