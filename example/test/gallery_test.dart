@@ -1,0 +1,32 @@
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:neobrutalism/neobrutalism.dart';
+import 'package:neobrutalism_example/main.dart';
+
+void main() {
+  testWidgets('the gallery opens every page and switches theme', (
+    tester,
+  ) async {
+    tester.view
+      ..physicalSize = const Size(1000, 3000)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(const GalleryApp());
+    expect(find.text('COLORS'), findsOneWidget);
+
+    await tester.tap(find.text('PRIMITIVES'));
+    await tester.pumpAndSettle();
+    expect(find.text('NEOINTERACTION'), findsOneWidget);
+
+    await tester.tap(find.text('SURFACE').first);
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Taps: 1'), findsOneWidget);
+
+    await tester.tap(find.text('DARK'));
+    await tester.pumpAndSettle();
+    final context = tester.element(find.text('LIGHT'));
+    expect(NeoTheme.of(context).isDark, isTrue);
+  });
+}

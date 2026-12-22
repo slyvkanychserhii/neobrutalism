@@ -1,0 +1,312 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
+import 'package:neobrutalism/src/theme/neo_theme.dart';
+
+/// Builds the look of an interactive element from its current states and
+/// press progress.
+///
+/// [press] runs from 0 (resting) to 1 (pressed); pass it to
+/// `NeoSurface.press` so the press animates without rebuilds.
+typedef NeoInteractionBuilder =
+    Widget Function(
+      BuildContext context,
+      Set<WidgetState> states,
+      Animation<double> press,
+    );
+
+/// The behaviour shared by every interactive component: pointer, keyboard,
+/// focus, hover, press animation, haptics and semantics.
+///
+/// It has no look of its own; [builder] draws one from the current
+/// [WidgetState]s:
+///
+/// * [WidgetState.disabled] when both [onPressed] and [onLongPress] are
+///   null;
+/// * [WidgetState.pressed] while held, and for at least
+///   `NeoMotion.pressHold` after any activation so a quick tap is seen;
+/// * [WidgetState.hovered] while a mouse is over it;
+/// * [WidgetState.focused] while it has keyboard focus and focus should be
+///   shown (not after a tap);
+/// * [WidgetState.selected] when [selected] is true.
+///
+/// [builder] runs only when these states change, never per animation
+/// frame.
+///
+/// Enter and Space activate it when the app provides the default shortcuts
+/// (`WidgetsApp` and its descendants do).
+class NeoInteraction extends StatefulWidget {
+  /// Creates an interactive region.
+  const NeoInteraction({
+    required this.builder,
+    required this.onPressed,
+    super.key,
+    this.onLongPress,
+    this.selected,
+    this.checked,
+    this.focusNode,
+    this.autofocus = false,
+    this.statesController,
+    this.mouseCursor,
+    this.enableFeedback = true,
+    this.isButton = true,
+    this.semanticLabel,
+    this.excludeSemantics = false,
+  });
+
+  /// Draws the element for the current states.
+  final NeoInteractionBuilder builder;
+
+  /// Called on tap, Enter, Space or a screen reader's activate action.
+  final VoidCallback? onPressed;
+
+  /// Called on long press and a screen reader's long-press action.
+  final VoidCallback? onLongPress;
+
+  /// Whether the element is selected; adds [WidgetState.selected] and the
+  /// selected semantics flag. Null for elements that cannot be selected.
+  final bool? selected;
+
+  /// Checked state for screen readers, for checkboxes, radios and
+  /// switches. Null for elements that are not checkable.
+  final bool? checked;
+
+  /// Focus node; one is created when null.
+  final FocusNode? focusNode;
+
+  /// Whether to take focus when first built.
+  final bool autofocus;
+
+  /// Controller holding the states, to read or drive them from outside.
+  /// One is created when null.
+  final WidgetStatesController? statesController;
+
+  /// Cursor over the element. Defaults to a click cursor when enabled and
+  /// the basic cursor when disabled.
+  final MouseCursor? mouseCursor;
+
+  /// Whether activation plays a selection click haptic.
+  final bool enableFeedback;
+
+  /// Whether screen readers announce it as a button.
+  final bool isButton;
+
+  /// Label for screen readers. Child text is still read unless
+  /// [excludeSemantics] is true.
+  final String? semanticLabel;
+
+  /// Whether to hide the child's semantics, e.g. when [semanticLabel]
+  /// already describes an icon-only button.
+  final bool excludeSemantics;
+
+  /// Whether the element reacts to input.
+  bool get enabled => onPressed != null || onLongPress != null;
+
+  @override
+  State<NeoInteraction> createState() => _NeoInteractionState();
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(FlagProperty('enabled', value: enabled, ifFalse: 'disabled'))
+      ..add(DiagnosticsProperty<bool>('selected', selected, defaultValue: null))
+      ..add(DiagnosticsProperty<bool>('checked', checked, defaultValue: null))
+      ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null));
+  }
+}
+
+class _NeoInteractionState extends State<NeoInteraction>
+    with SingleTickerProviderStateMixin {
+  WidgetStatesController? _ownController;
+  WidgetStatesController get _states =>
+      widget.statesController ?? (_ownController ??= WidgetStatesController());
+
+  late final AnimationController _press = AnimationController(vsync: this);
+  late final CurvedAnimation _pressCurve = CurvedAnimation(
+    parent: _press,
+    curve: Curves.easeOut,
+  );
+
+  Duration _pressHold = Duration.zero;
+  Timer? _holdTimer;
+  bool _holding = false;
+  bool _releaseWanted = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _syncStates();
+    _states.addListener(_onStatesChanged);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final motion = context.neo.motion;
+    final reduce = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    _press.duration = reduce ? Duration.zero : motion.press;
+    _pressCurve.curve = motion.curve;
+    _pressHold = motion.pressHold;
+  }
+
+  @override
+  void didUpdateWidget(NeoInteraction oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.statesController != oldWidget.statesController) {
+      (oldWidget.statesController ?? _ownController)?.removeListener(
+        _onStatesChanged,
+      );
+      if (widget.statesController != null) {
+        _ownController?.dispose();
+        _ownController = null;
+      }
+      _states.addListener(_onStatesChanged);
+    }
+    _syncStates();
+    if (!widget.enabled) _reset();
+  }
+
+  @override
+  void dispose() {
+    _holdTimer?.cancel();
+    _states.removeListener(_onStatesChanged);
+    _ownController?.dispose();
+    _pressCurve.dispose();
+    _press.dispose();
+    super.dispose();
+  }
+
+  void _syncStates() {
+    _states
+      ..update(WidgetState.disabled, !widget.enabled)
+      ..update(WidgetState.selected, widget.selected ?? false);
+  }
+
+  void _onStatesChanged() {
+    if (mounted) setState(() {});
+  }
+
+  // Pointer down: start the press and hold it for at least `pressHold`.
+  // Inside scroll views a quick tap delivers down and up in the same
+  // frame; the hold keeps the press visible.
+  void _down() {
+    if (!widget.enabled) return;
+    _holdTimer?.cancel();
+    _holding = true;
+    _releaseWanted = false;
+    _holdTimer = Timer(_pressHold, () {
+      _holding = false;
+      if (_releaseWanted) _release();
+    });
+    _states.update(WidgetState.pressed, true);
+    _press.forward();
+  }
+
+  void _up() {
+    if (!_states.value.contains(WidgetState.pressed)) return;
+    if (_holding) {
+      _releaseWanted = true;
+    } else {
+      _release();
+    }
+  }
+
+  void _release() {
+    if (!mounted) return;
+    _releaseWanted = false;
+    _states.update(WidgetState.pressed, false);
+    _press.reverse();
+  }
+
+  void _reset() {
+    _holdTimer?.cancel();
+    _holding = false;
+    _releaseWanted = false;
+    _states
+      ..update(WidgetState.pressed, false)
+      ..update(WidgetState.hovered, false)
+      ..update(WidgetState.focused, false);
+    _press.value = 0;
+  }
+
+  void _feedback() {
+    if (widget.enableFeedback) unawaited(HapticFeedback.selectionClick());
+  }
+
+  void _handleTap() {
+    _feedback();
+    widget.onPressed?.call();
+  }
+
+  void _handleLongPress() {
+    _feedback();
+    widget.onLongPress?.call();
+  }
+
+  void _handleKeyboardActivate() {
+    if (widget.onPressed == null) return;
+    _down();
+    _up();
+    _handleTap();
+  }
+
+  late final Map<Type, Action<Intent>> _actions = {
+    ActivateIntent: CallbackAction<ActivateIntent>(
+      onInvoke: (_) {
+        _handleKeyboardActivate();
+        return null;
+      },
+    ),
+    ButtonActivateIntent: CallbackAction<ButtonActivateIntent>(
+      onInvoke: (_) {
+        _handleKeyboardActivate();
+        return null;
+      },
+    ),
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final enabled = widget.enabled;
+    final hasTap = widget.onPressed != null;
+    final hasLongPress = widget.onLongPress != null;
+
+    return Semantics(
+      container: true,
+      button: widget.isButton,
+      enabled: enabled,
+      selected: widget.selected,
+      checked: widget.checked,
+      label: widget.semanticLabel,
+      excludeSemantics: widget.excludeSemantics,
+      onTap: hasTap ? _handleTap : null,
+      onLongPress: hasLongPress ? _handleLongPress : null,
+      child: FocusableActionDetector(
+        enabled: enabled,
+        focusNode: widget.focusNode,
+        autofocus: widget.autofocus,
+        actions: _actions,
+        mouseCursor:
+            widget.mouseCursor ??
+            (enabled ? SystemMouseCursors.click : MouseCursor.defer),
+        onShowFocusHighlight: (value) =>
+            _states.update(WidgetState.focused, value),
+        onShowHoverHighlight: (value) =>
+            _states.update(WidgetState.hovered, value),
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          excludeFromSemantics: true,
+          onTapDown: enabled ? (_) => _down() : null,
+          onTapUp: enabled ? (_) => _up() : null,
+          onTapCancel: enabled ? _up : null,
+          onTap: hasTap ? _handleTap : null,
+          onLongPress: hasLongPress ? _handleLongPress : null,
+          child: widget.builder(context, _states.value, _pressCurve),
+        ),
+      ),
+    );
+  }
+}

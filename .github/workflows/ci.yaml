@@ -28,9 +28,15 @@ jobs:
       - run: flutter pub get
       - run: dart format --output=none --set-exit-if-changed .
         if: matrix.flutter == 'stable'
+      # Lint sets differ between SDK versions: analyze on stable only.
       - run: flutter analyze
-      - run: flutter test
+        if: matrix.flutter == 'stable'
+      # Goldens are checked on macOS only, see dart_test.yaml.
+      - run: flutter test --exclude-tags golden
       - run: flutter pub get && flutter analyze
+        working-directory: example
+        if: matrix.flutter == 'stable'
+      - run: flutter test
         working-directory: example
       - run: dart pub publish --dry-run
         if: matrix.flutter == 'stable'

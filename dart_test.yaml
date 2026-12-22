@@ -1,0 +1,5 @@
+tags:
+  # Pixel comparisons. Font rasterization differs between operating
+  # systems, so goldens are generated and checked on macOS only:
+  #   flutter test --tags golden --update-goldens
+  golden:

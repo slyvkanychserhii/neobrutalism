@@ -1,127 +1,21 @@
 import 'package:flutter/widgets.dart';
 import 'package:neobrutalism/neobrutalism.dart';
+import 'package:neobrutalism_example/widgets/section.dart';
 
 /// Shows the theme: colors, typography, spacing and metrics.
 class FoundationPage extends StatelessWidget {
-  const FoundationPage({
-    required this.dark,
-    required this.onToggleDark,
-    super.key,
-  });
-
-  final bool dark;
-  final VoidCallback onToggleDark;
+  const FoundationPage({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final neo = context.neo;
-    final c = neo.colors;
-    final s = neo.spacing;
-    return ColoredBox(
-      color: c.background,
-      child: DefaultTextStyle(
-        style: neo.typography.body.copyWith(color: c.onBackground),
-        child: SafeArea(
-          child: ListView(
-            padding: EdgeInsets.all(s.screen),
-            children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Text('NEOBRUTALISM', style: neo.typography.display),
-                  ),
-                  _Toggle(dark: dark, onTap: onToggleDark),
-                ],
-              ),
-              SizedBox(height: s.xl),
-              const _Section('Colors', child: _Colors()),
-              const _Section('Typography', child: _Typography()),
-              const _Section('Spacing', child: _Spacing()),
-              const _Section('Metrics', child: _Metrics()),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _Section extends StatelessWidget {
-  const _Section(this.title, {required this.child});
-
-  final String title;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    final neo = context.neo;
-    return Padding(
-      padding: EdgeInsets.only(bottom: neo.spacing.xxl),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(title.toUpperCase(), style: neo.typography.headline),
-          SizedBox(height: neo.spacing.md),
-          child,
-        ],
-      ),
-    );
-  }
-}
-
-/// Plain bordered box with a hard shadow, until NeoSurface exists.
-class _Box extends StatelessWidget {
-  const _Box({required this.child, this.color});
-
-  final Widget child;
-  final Color? color;
-
-  @override
-  Widget build(BuildContext context) {
-    final neo = context.neo;
-    final m = neo.metrics;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: color ?? neo.colors.surface,
-        border: Border.all(color: neo.colors.border, width: m.borderWidth),
-        borderRadius: BorderRadius.circular(m.radius),
-        boxShadow: [
-          BoxShadow(color: neo.colors.shadow, offset: m.shadowOffset),
-        ],
-      ),
-      child: child,
-    );
-  }
-}
-
-class _Toggle extends StatelessWidget {
-  const _Toggle({required this.dark, required this.onTap});
-
-  final bool dark;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final neo = context.neo;
-    return Semantics(
-      button: true,
-      label: 'Toggle dark theme',
-      child: GestureDetector(
-        onTap: onTap,
-        child: _Box(
-          color: neo.colors.accent,
-          child: Padding(
-            padding: EdgeInsets.symmetric(
-              horizontal: neo.spacing.md,
-              vertical: neo.spacing.sm,
-            ),
-            child: Text(
-              dark ? 'LIGHT' : 'DARK',
-              style: neo.typography.button.copyWith(color: neo.colors.onAccent),
-            ),
-          ),
-        ),
-      ),
+    return const Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        GallerySection('Colors', child: _Colors()),
+        GallerySection('Typography', child: _Typography()),
+        GallerySection('Spacing', child: _Spacing()),
+        GallerySection('Metrics', child: _Metrics()),
+      ],
     );
   }
 }
@@ -153,14 +47,12 @@ class _Colors extends StatelessWidget {
           SizedBox(
             width: 150,
             height: 72,
-            child: _Box(
+            child: NeoSurface(
               color: bg,
-              child: Padding(
-                padding: EdgeInsets.all(s.xs),
-                child: Text(
-                  name,
-                  style: context.neo.typography.label.copyWith(color: fg),
-                ),
+              padding: EdgeInsets.all(s.xs),
+              child: Text(
+                name,
+                style: context.neo.typography.label.copyWith(color: fg),
               ),
             ),
           ),
@@ -257,16 +149,14 @@ class _Metrics extends StatelessWidget {
     final m = neo.metrics;
     return Align(
       alignment: Alignment.centerLeft,
-      child: _Box(
-        child: Padding(
-          padding: EdgeInsets.all(neo.spacing.md),
-          child: Text(
-            'border ${m.borderWidth} · radius ${m.radius}\n'
-            'shadow ${m.shadowOffset.dx}, ${m.shadowOffset.dy} · '
-            'tap ${m.minTapTarget}',
-            style: neo.typography.bodyStrong.copyWith(
-              color: neo.colors.onSurface,
-            ),
+      child: NeoSurface(
+        padding: EdgeInsets.all(neo.spacing.md),
+        child: Text(
+          'border ${m.borderWidth} · radius ${m.radius}\n'
+          'shadow ${m.shadowOffset.dx}, ${m.shadowOffset.dy} · '
+          'tap ${m.minTapTarget}',
+          style: neo.typography.bodyStrong.copyWith(
+            color: neo.colors.onSurface,
           ),
         ),
       ),

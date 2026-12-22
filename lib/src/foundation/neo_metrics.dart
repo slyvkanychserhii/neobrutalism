@@ -17,11 +17,15 @@ class NeoMetrics with Diagnosticable {
     this.shadowOffsetSmall = const Offset(4, 4),
     this.minTapTarget = 44,
     this.iconSize = 24,
+    this.focusRingWidth = 3,
+    this.focusRingGap = 3,
   }) : assert(borderWidth >= 0, 'borderWidth must not be negative'),
        assert(borderWidthThin >= 0, 'borderWidthThin must not be negative'),
        assert(radius >= 0, 'radius must not be negative'),
        assert(minTapTarget >= 0, 'minTapTarget must not be negative'),
-       assert(iconSize >= 0, 'iconSize must not be negative');
+       assert(iconSize >= 0, 'iconSize must not be negative'),
+       assert(focusRingWidth >= 0, 'focusRingWidth must not be negative'),
+       assert(focusRingGap >= 0, 'focusRingGap must not be negative');
 
   /// The classic look: sharp corners, 3 px borders, 6 px shadows.
   static const classic = NeoMetrics();
@@ -48,6 +52,12 @@ class NeoMetrics with Diagnosticable {
   /// Default icon size.
   final double iconSize;
 
+  /// Stroke width of the keyboard focus ring.
+  final double focusRingWidth;
+
+  /// Gap between a focused box and its focus ring.
+  final double focusRingGap;
+
   /// Insets a clipping parent needs so that a box with [shadowOffset] is
   /// not cut off. The shadow is painted outside the box's bounds.
   EdgeInsets get shadowInsets => insetsFor(shadowOffset);
@@ -69,6 +79,8 @@ class NeoMetrics with Diagnosticable {
     Offset? shadowOffsetSmall,
     double? minTapTarget,
     double? iconSize,
+    double? focusRingWidth,
+    double? focusRingGap,
   }) {
     return NeoMetrics(
       borderWidth: borderWidth ?? this.borderWidth,
@@ -78,6 +90,8 @@ class NeoMetrics with Diagnosticable {
       shadowOffsetSmall: shadowOffsetSmall ?? this.shadowOffsetSmall,
       minTapTarget: minTapTarget ?? this.minTapTarget,
       iconSize: iconSize ?? this.iconSize,
+      focusRingWidth: focusRingWidth ?? this.focusRingWidth,
+      focusRingGap: focusRingGap ?? this.focusRingGap,
     );
   }
 
@@ -97,6 +111,8 @@ class NeoMetrics with Diagnosticable {
       )!,
       minTapTarget: d(a.minTapTarget, b.minTapTarget),
       iconSize: d(a.iconSize, b.iconSize),
+      focusRingWidth: d(a.focusRingWidth, b.focusRingWidth),
+      focusRingGap: d(a.focusRingGap, b.focusRingGap),
     );
   }
 
@@ -110,7 +126,9 @@ class NeoMetrics with Diagnosticable {
         other.shadowOffset == shadowOffset &&
         other.shadowOffsetSmall == shadowOffsetSmall &&
         other.minTapTarget == minTapTarget &&
-        other.iconSize == iconSize;
+        other.iconSize == iconSize &&
+        other.focusRingWidth == focusRingWidth &&
+        other.focusRingGap == focusRingGap;
   }
 
   @override
@@ -122,6 +140,8 @@ class NeoMetrics with Diagnosticable {
     shadowOffsetSmall,
     minTapTarget,
     iconSize,
+    focusRingWidth,
+    focusRingGap,
   );
 
   @override
@@ -161,6 +181,20 @@ class NeoMetrics with Diagnosticable {
           defaultValue: d.minTapTarget,
         ),
       )
-      ..add(DoubleProperty('iconSize', iconSize, defaultValue: d.iconSize));
+      ..add(DoubleProperty('iconSize', iconSize, defaultValue: d.iconSize))
+      ..add(
+        DoubleProperty(
+          'focusRingWidth',
+          focusRingWidth,
+          defaultValue: d.focusRingWidth,
+        ),
+      )
+      ..add(
+        DoubleProperty(
+          'focusRingGap',
+          focusRingGap,
+          defaultValue: d.focusRingGap,
+        ),
+      );
   }
 }

@@ -14,6 +14,8 @@ void main() {
     shadowOffsetSmall: Offset(3, -2),
     minTapTarget: 48,
     iconSize: 20,
+    focusRingWidth: 2,
+    focusRingGap: 4,
   );
 
   testValueClass(
@@ -28,6 +30,8 @@ void main() {
       shadowOffsetSmall: b.shadowOffsetSmall,
       minTapTarget: b.minTapTarget,
       iconSize: b.iconSize,
+      focusRingWidth: b.focusRingWidth,
+      focusRingGap: b.focusRingGap,
     ),
     withField: {
       'borderWidth': () => a.copyWith(borderWidth: b.borderWidth),
@@ -38,6 +42,8 @@ void main() {
           a.copyWith(shadowOffsetSmall: b.shadowOffsetSmall),
       'minTapTarget': () => a.copyWith(minTapTarget: b.minTapTarget),
       'iconSize': () => a.copyWith(iconSize: b.iconSize),
+      'focusRingWidth': () => a.copyWith(focusRingWidth: b.focusRingWidth),
+      'focusRingGap': () => a.copyWith(focusRingGap: b.focusRingGap),
     },
     lerp: NeoMetrics.lerp,
   );

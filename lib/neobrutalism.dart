@@ -11,5 +11,7 @@ export 'src/foundation/neo_motion.dart';
 export 'src/foundation/neo_palette.dart';
 export 'src/foundation/neo_spacing.dart';
 export 'src/foundation/neo_typography.dart';
+export 'src/primitives/neo_interaction.dart';
+export 'src/primitives/neo_surface.dart';
 export 'src/theme/neo_theme.dart';
 export 'src/theme/neo_theme_data.dart';
