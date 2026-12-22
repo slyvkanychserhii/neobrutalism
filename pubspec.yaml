@@ -1,0 +1,28 @@
+name: neobrutalism
+description: "Neobrutalism UI kit for Flutter: thick borders, hard shadows and bold type. Themeable, accessible, fast, and independent of Material."
+version: 0.0.1
+repository: https://github.com/slyvkanychserhii/neobrutalism
+issue_tracker: https://github.com/slyvkanychserhii/neobrutalism/issues
+topics: [ui, design-system, widgets, theme, neobrutalism]
+
+environment:
+  sdk: ^3.9.0
+  flutter: ">=3.35.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  very_good_analysis: ^11.0.0
+
+flutter:
+  fonts:
+    - family: Oswald
+      fonts:
+        - asset: assets/fonts/Oswald.ttf
+    - family: Manrope
+      fonts:
+        - asset: assets/fonts/Manrope.ttf

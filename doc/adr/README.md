@@ -1,0 +1,15 @@
+# Architecture decision records
+
+Each record states one decision, why it was made, and what follows from it.
+Records are not edited after acceptance; a later record supersedes an
+earlier one instead.
+
+| # | Decision | Status |
+|---|----------|--------|
+| [0001](0001-widgets-only-core.md) | Core depends on `widgets.dart` only | Accepted |
+| [0002](0002-layers.md) | Layered package structure | Accepted |
+| [0003](0003-theme-model.md) | Own `InheritedTheme` with palette, colors, metrics | Accepted |
+| [0004](0004-component-style-pattern.md) | Style + Theme + Widget per component | Accepted |
+| [0005](0005-shadow-outside-bounds.md) | Hard shadow painted outside the bounds | Accepted |
+| [0006](0006-bundled-fonts.md) | Oswald and Manrope bundled | Accepted |
+| [0007](0007-quality-gates.md) | Quality gates | Accepted |

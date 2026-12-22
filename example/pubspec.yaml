@@ -1,0 +1,19 @@
+name: neobrutalism_example
+description: Component gallery for the neobrutalism package.
+publish_to: none
+version: 0.0.1
+
+environment:
+  sdk: ^3.9.0
+  flutter: ">=3.35.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  neobrutalism:
+    path: ..
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  very_good_analysis: ^11.0.0
