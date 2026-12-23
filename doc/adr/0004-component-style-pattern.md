@@ -268,3 +268,12 @@ every interactive component at once.
   now use `NeoStyleLayers<NeoButtonStyle>` (built by `neoButtonLayers`),
   `EnabledOr`, `enabledOnly`, `lerpBoth`, `lerpStates` and `lerpPick`,
   like every other component; nothing a user sees changed.
+- **The switch of neo_ui.** The switch went back to the look of neo_ui,
+  with the kit's colors and the toggles' shadow: a track, and inside it,
+  2 px off the border, a square thumb with a thin border. The thumb is
+  the square of a checkbox, 32 px with a 24 px mark, so the track grew
+  to 76×42 from neo_ui's 60×34, keeping its shape. The block thumb as
+  high as the track, sitting on the track's border, was dropped: the
+  user preferred neo_ui's. neo_ui's switch has no shadow; tried flat, it
+  lost the press and stood apart from the checkbox and radio, so it
+  keeps theirs.

@@ -10,10 +10,9 @@ import 'package:neobrutalism/src/theme/neo_theme_data.dart';
 import 'package:neobrutalism/src/theme/style_support.dart';
 import 'package:neobrutalism/src/theme/switch/neo_switch_style.dart';
 
-/// A switch: a track with a square thumb as high as the track, at the
-/// start with a cross (off) or at the end with a check mark (on), so the
-/// state reads without color. The thumb jumps, like every press in the
-/// kit.
+/// A switch: a track with a square thumb inside it, at the start
+/// with a cross (off) or at the end with a check mark (on), so the state
+/// reads without color. The thumb jumps, like every press in the kit.
 ///
 /// A tap calls `onChanged(!value)`; the switch does not change [value]
 /// itself. With [label] the whole row toggles and the label wraps.
@@ -77,6 +76,8 @@ class NeoSwitch extends StatelessWidget {
     final innerWidth = math.max(0, width - 2 * borderWidth).toDouble();
     final innerHeight = math.max(0, height - 2 * borderWidth).toDouble();
     final restingShadow = layers.resolve((s) => s.shadowOffset, const {});
+    final thinBorder = neo.metrics.borderWidthThin;
+    final thumb = math.max(0, innerHeight - 2 * _thumbInset).toDouble();
     final onChanged = this.onChanged;
 
     return NeoToggleFrame(
@@ -104,38 +105,37 @@ class NeoSwitch extends StatelessWidget {
           shadowSpace: restingShadow,
           borderWidth: borderWidth,
           radius: radius,
-          // The thumb is a square as high as the track, over its border,
-          // so the two borders coincide at that end.
+          // The thumb: a square inside the track, a little off its
+          // border, with a thin border of its own.
           child: SizedBox(
             width: innerWidth,
             height: innerHeight,
-            child: Stack(
-              clipBehavior: Clip.none,
-              children: [
-                PositionedDirectional(
-                  top: -borderWidth,
-                  start: value ? null : -borderWidth,
-                  end: value ? -borderWidth : null,
-                  width: height,
-                  height: height,
+            child: Padding(
+              padding: const EdgeInsets.all(_thumbInset),
+              child: Align(
+                alignment: value
+                    ? AlignmentDirectional.centerEnd
+                    : AlignmentDirectional.centerStart,
+                child: SizedBox.square(
+                  dimension: thumb,
                   child: DecoratedBox(
                     decoration: BoxDecoration(
                       color: layers.resolve((s) => s.thumbColor, states),
-                      border: Border.all(color: border, width: borderWidth),
-                      borderRadius: BorderRadius.circular(radius),
+                      border: Border.all(color: border, width: thinBorder),
+                      borderRadius: BorderRadius.circular(
+                        math.max(0, radius - borderWidth - _thumbInset),
+                      ),
                     ),
                     child: Center(
                       child: Icon(
                         value ? NeoIcons.check : NeoIcons.close,
-                        // 2 px less than the inside of the thumb: 24 px by
-                        // default, the mark of a default checkbox.
-                        size: math.max(0, innerHeight - 2).toDouble(),
+                        size: math.max(0, thumb - 2 * thinBorder - 4),
                         color: layers.resolve((s) => s.markColor, states),
                       ),
                     ),
                   ),
                 ),
-              ],
+              ),
             ),
           ),
         );
@@ -151,6 +151,9 @@ class NeoSwitch extends StatelessWidget {
       ..add(StringProperty('label', label, defaultValue: null));
   }
 }
+
+/// The gap between the track's border and the thumb.
+const double _thumbInset = 2;
 
 NeoSwitchStyle _defaults(NeoThemeData neo) {
   final c = neo.colors;
@@ -179,8 +182,10 @@ NeoSwitchStyle _defaults(NeoThemeData neo) {
     labelColor: neoToggleLabelColor(neo),
     borderWidth: m.borderWidth,
     radius: m.radius,
-    width: 60,
-    height: 32,
+    // The thumb is the square of a checkbox (32 px, a 24 px mark): 2 px
+    // off the 3 px border, it needs 42; the width keeps neo_ui's shape.
+    width: 76,
+    height: 42,
     gap: neo.spacing.sm,
     textStyle: neo.typography.body,
   );

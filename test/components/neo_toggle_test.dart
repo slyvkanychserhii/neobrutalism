@@ -8,10 +8,6 @@ import '../helpers/app.dart';
 RenderNeoSurface _surface(WidgetTester tester) =>
     tester.renderObject<RenderNeoSurface>(find.byType(NeoSurfaceBox));
 
-List<RenderNeoSurface> _surfaces(WidgetTester tester) => tester
-    .renderObjectList<RenderNeoSurface>(find.byType(NeoSurfaceBox))
-    .toList();
-
 IconData? _mark(WidgetTester tester) {
   final glyphs = find.byType(Icon);
   if (glyphs.evaluate().isEmpty) return null;
@@ -319,9 +315,17 @@ void main() {
       final track = _surface(
         tester,
       ).boxRect.shift(tester.getTopLeft(find.byType(NeoSurfaceBox)));
-      // A square as high as the track, over its border at the start.
-      expect(track.size, const Size(60, 32));
-      expect(thumb(tester), Rect.fromLTWH(track.left, track.top, 32, 32));
+      // A track with the toggles' shadow; inside it, 2 px off its border,
+      // the square of a checkbox.
+      expect(track.size, const Size(76, 42));
+      expect(_surface(tester).shadowOffset, m.shadowOffsetSmall);
+      expect(
+        thumb(tester),
+        Rect.fromLTWH(track.left + 5, track.top + 5, 32, 32),
+      );
+      final thumbBorder = (thumbBox().border! as Border).top.width;
+      expect(thumbBorder, m.borderWidthThin);
+      expect(tester.widget<Icon>(find.byType(Icon)).size, 24);
       expect(thumbBox().color, c.surface);
       expect(_mark(tester), NeoIcons.close);
       expect(_surface(tester).color, c.surface);
@@ -330,14 +334,17 @@ void main() {
         testApp(NeoSwitch(value: true, onChanged: (_) {})),
       );
       expect(tester.hasRunningAnimations, isFalse);
-      expect(thumb(tester), Rect.fromLTWH(track.right - 32, track.top, 32, 32));
+      expect(
+        thumb(tester),
+        Rect.fromLTWH(track.right - 37, track.top + 5, 32, 32),
+      );
       expect(thumbBox().color, c.accent);
       expect(_mark(tester), NeoIcons.check);
       expect(tester.widget<Icon>(find.byType(Icon)).color, c.onAccent);
       expect(_surface(tester).color, c.primary);
     });
 
-    testWidgets('an on thumb matches a checked box', (tester) async {
+    testWidgets('an on thumb is the square of a checked box', (tester) async {
       await tester.pumpWidget(
         testApp(
           Column(
@@ -348,26 +355,13 @@ void main() {
           ),
         ),
       );
-      final sizes = tester
-          .widgetList<Icon>(find.byType(Icon))
-          .map((g) => g.size)
-          .toSet();
-      expect(sizes, {24});
-      final box = _surfaces(tester).first;
-      final thumbRect = thumb(tester);
-      expect(box.boxRect.size, thumbRect.size);
-      final marks = tester.widgetList(find.byType(Icon)).toList();
-      final markRects = [
-        for (final m in marks) tester.getRect(find.byWidget(m)),
-      ];
-      final boxRect = box.boxRect.shift(
-        tester.getTopLeft(find.byType(NeoSurfaceBox).first),
-      );
-      // The mark sits at the same place in both squares.
-      expect(
-        markRects[0].topLeft - boxRect.topLeft,
-        markRects[1].topLeft - thumbRect.topLeft,
-      );
+      final marks = tester.widgetList<Icon>(find.byType(Icon)).toList();
+      expect(marks.map((i) => i.size).toSet(), {24});
+      final box = tester
+          .renderObjectList<RenderNeoSurface>(find.byType(NeoSurfaceBox))
+          .first
+          .boxRect;
+      expect(thumb(tester).size, box.size);
     });
 
     testWidgets('right to left: off at the right', (tester) async {
@@ -382,7 +376,7 @@ void main() {
       final track = _surface(
         tester,
       ).boxRect.shift(tester.getTopLeft(find.byType(NeoSurfaceBox)));
-      expect(thumb(tester).right, track.right);
+      expect(thumb(tester).right, track.right - 5);
     });
 
     testWidgets('is read as a switch, on or off', (tester) async {
