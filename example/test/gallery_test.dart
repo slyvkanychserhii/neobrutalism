@@ -49,6 +49,9 @@ void main() {
     await tester.tap(find.text('Yearly'));
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.text('Plan: Yearly'), findsOneWidget);
+    await tester.tap(find.text('MONTH'));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('Period: month'), findsOneWidget);
     final rating = tester.getRect(find.bySemanticsLabel('Rating'));
     await tester.tapAt(Offset(rating.right - 20, rating.center.dy));
     await tester.pump(const Duration(milliseconds: 300));

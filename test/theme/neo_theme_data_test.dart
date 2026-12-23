@@ -26,6 +26,7 @@ void main() {
     toast: const NeoToastStyle(maxWidth: 15),
     sheet: const NeoSheetStyle(maxWidth: 16),
     slider: const NeoSliderStyle(thumbSize: 17),
+    segmentedControl: const NeoSegmentedControlStyle(height: 18),
   );
 
   testValueClass(
@@ -52,6 +53,7 @@ void main() {
       toast: b.toast,
       sheet: b.sheet,
       slider: b.slider,
+      segmentedControl: b.segmentedControl,
     ),
     withField: {
       'colors': () => a.copyWith(colors: b.colors),
@@ -73,6 +75,8 @@ void main() {
       'toast': () => a.copyWith(toast: b.toast),
       'sheet': () => a.copyWith(sheet: b.sheet),
       'slider': () => a.copyWith(slider: b.slider),
+      'segmentedControl': () =>
+          a.copyWith(segmentedControl: b.segmentedControl),
     },
     lerp: NeoThemeData.lerp,
   );

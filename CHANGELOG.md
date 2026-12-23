@@ -83,3 +83,8 @@
   `maxLabel` under the ends of the track, arrow, Page and
   Home/End keys, screen reader steps, right to left. Styled by
   `NeoSliderStyle` in `NeoThemeData.slider`.
+- `NeoSegmentedControl` and `NeoSegment`: two to a handful of choices in
+  one bordered bar with a hard shadow, the chosen one in the inverse
+  colors; labels, icons or both, a disabled segment, Tab between
+  segments, equal widths or a given width shared. Styled by
+  `NeoSegmentedControlStyle` in `NeoThemeData.segmentedControl`.

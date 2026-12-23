@@ -327,3 +327,19 @@ with the thumb in the same frame.
 track, from its start and to its end (the middles of the thumb at either
 end). They lie outside the slider's gesture area: a tap on them does not
 move the thumb. Screen readers do not read them; they read the value.
+
+## Implementation notes (segmented control)
+
+`NeoSegmentedControl` is one `NeoSurface` (border and small shadow, no
+press: it is a group, not a button) holding a row of `NeoInteraction`
+segments split by lines of the border width. The segments get equal
+widths from `IntrinsicWidth` around a row of `Expanded`, so the bar is as
+wide as its widest segment times their number, or shares a width it is
+given. Each segment is a button in a mutually exclusive group for screen
+readers, focused by Tab, chosen by Enter or Space. Chosen takes the
+inverse colors (as a chosen chip); hover and press take the primary
+ones, since in the dark theme the inverse is the accent and an accent
+hover would look chosen. The focus ring is drawn inside the segment:
+outside, it would lie on the bar's border and the neighbours. On a
+chosen segment it takes the segment's text color, as the focus color can
+be the chosen fill itself (lime in the dark theme).

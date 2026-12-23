@@ -14,6 +14,7 @@ import 'package:neobrutalism/src/theme/dialog/neo_dialog_style.dart';
 import 'package:neobrutalism/src/theme/divider/neo_divider_style.dart';
 import 'package:neobrutalism/src/theme/menu/neo_menu_style.dart';
 import 'package:neobrutalism/src/theme/radio/neo_radio_style.dart';
+import 'package:neobrutalism/src/theme/segmented/neo_segmented_control_style.dart';
 import 'package:neobrutalism/src/theme/sheet/neo_sheet_style.dart';
 import 'package:neobrutalism/src/theme/slider/neo_slider_style.dart';
 import 'package:neobrutalism/src/theme/switch/neo_switch_style.dart';
@@ -53,6 +54,8 @@ class NeoThemeData with Diagnosticable {
     NeoToastStyle toast = const NeoToastStyle(),
     NeoSheetStyle sheet = const NeoSheetStyle(),
     NeoSliderStyle slider = const NeoSliderStyle(),
+    NeoSegmentedControlStyle segmentedControl =
+        const NeoSegmentedControlStyle(),
   }) {
     return NeoThemeData.raw(
       colors:
@@ -79,6 +82,7 @@ class NeoThemeData with Diagnosticable {
       toast: toast,
       sheet: sheet,
       slider: slider,
+      segmentedControl: segmentedControl,
     );
   }
 
@@ -103,6 +107,8 @@ class NeoThemeData with Diagnosticable {
     NeoToastStyle toast = const NeoToastStyle(),
     NeoSheetStyle sheet = const NeoSheetStyle(),
     NeoSliderStyle slider = const NeoSliderStyle(),
+    NeoSegmentedControlStyle segmentedControl =
+        const NeoSegmentedControlStyle(),
   }) => NeoThemeData(
     palette: palette,
     metrics: metrics,
@@ -123,6 +129,7 @@ class NeoThemeData with Diagnosticable {
     toast: toast,
     sheet: sheet,
     slider: slider,
+    segmentedControl: segmentedControl,
   );
 
   /// A dark theme.
@@ -146,6 +153,8 @@ class NeoThemeData with Diagnosticable {
     NeoToastStyle toast = const NeoToastStyle(),
     NeoSheetStyle sheet = const NeoSheetStyle(),
     NeoSliderStyle slider = const NeoSliderStyle(),
+    NeoSegmentedControlStyle segmentedControl =
+        const NeoSegmentedControlStyle(),
   }) => NeoThemeData(
     brightness: Brightness.dark,
     palette: palette,
@@ -167,6 +176,7 @@ class NeoThemeData with Diagnosticable {
     toast: toast,
     sheet: sheet,
     slider: slider,
+    segmentedControl: segmentedControl,
   );
 
   /// Creates a theme with every part given explicitly.
@@ -190,6 +200,7 @@ class NeoThemeData with Diagnosticable {
     this.toast = const NeoToastStyle(),
     this.sheet = const NeoSheetStyle(),
     this.slider = const NeoSliderStyle(),
+    this.segmentedControl = const NeoSegmentedControlStyle(),
   });
 
   /// Semantic colors.
@@ -249,6 +260,9 @@ class NeoThemeData with Diagnosticable {
   /// Default style of sliders (`NeoSlider`).
   final NeoSliderStyle slider;
 
+  /// Default style of segmented controls (`NeoSegmentedControl`).
+  final NeoSegmentedControlStyle segmentedControl;
+
   /// Whether the theme is light or dark.
   Brightness get brightness => colors.brightness;
 
@@ -276,6 +290,7 @@ class NeoThemeData with Diagnosticable {
     NeoToastStyle? toast,
     NeoSheetStyle? sheet,
     NeoSliderStyle? slider,
+    NeoSegmentedControlStyle? segmentedControl,
   }) {
     return NeoThemeData.raw(
       colors: colors ?? this.colors,
@@ -297,6 +312,7 @@ class NeoThemeData with Diagnosticable {
       toast: toast ?? this.toast,
       sheet: sheet ?? this.sheet,
       slider: slider ?? this.slider,
+      segmentedControl: segmentedControl ?? this.segmentedControl,
     );
   }
 
@@ -323,6 +339,11 @@ class NeoThemeData with Diagnosticable {
       toast: NeoToastStyle.lerp(a.toast, b.toast, t)!,
       sheet: NeoSheetStyle.lerp(a.sheet, b.sheet, t)!,
       slider: NeoSliderStyle.lerp(a.slider, b.slider, t)!,
+      segmentedControl: NeoSegmentedControlStyle.lerp(
+        a.segmentedControl,
+        b.segmentedControl,
+        t,
+      )!,
     );
   }
 
@@ -348,7 +369,8 @@ class NeoThemeData with Diagnosticable {
         other.dialog == dialog &&
         other.toast == toast &&
         other.sheet == sheet &&
-        other.slider == slider;
+        other.slider == slider &&
+        other.segmentedControl == segmentedControl;
   }
 
   @override
@@ -372,6 +394,7 @@ class NeoThemeData with Diagnosticable {
     toast,
     sheet,
     slider,
+    segmentedControl,
   );
 
   @override
@@ -396,6 +419,12 @@ class NeoThemeData with Diagnosticable {
       ..add(DiagnosticsProperty<NeoDialogStyle>('dialog', dialog))
       ..add(DiagnosticsProperty<NeoToastStyle>('toast', toast))
       ..add(DiagnosticsProperty<NeoSheetStyle>('sheet', sheet))
-      ..add(DiagnosticsProperty<NeoSliderStyle>('slider', slider));
+      ..add(DiagnosticsProperty<NeoSliderStyle>('slider', slider))
+      ..add(
+        DiagnosticsProperty<NeoSegmentedControlStyle>(
+          'segmentedControl',
+          segmentedControl,
+        ),
+      );
   }
 }

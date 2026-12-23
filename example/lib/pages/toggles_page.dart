@@ -2,7 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:neobrutalism/neobrutalism.dart';
 import 'package:neobrutalism_example/widgets/section.dart';
 
-/// NeoCheckbox, NeoRadio, NeoSwitch and NeoSlider.
+/// NeoCheckbox, NeoRadio, NeoSwitch, NeoSegmentedControl and NeoSlider.
 class TogglesPage extends StatefulWidget {
   const TogglesPage({super.key});
 
@@ -17,6 +17,8 @@ class _TogglesPageState extends State<TogglesPage> {
   String? _plan = 'Monthly';
   bool _wifi = true;
   bool _notifications = false;
+  String _period = 'week';
+  String _view = 'list';
   double _volume = 0.4;
   double _rating = 3;
 
@@ -117,6 +119,65 @@ class _TogglesPageState extends State<TogglesPage> {
               ),
               SizedBox(height: s.sm),
               const NeoSwitch(value: true, label: 'Disabled', onChanged: null),
+            ],
+          ),
+        ),
+        GallerySection(
+          'Segmented controls',
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              NeoSegmentedControl<String>(
+                semanticLabel: 'Period',
+                segments: const [
+                  NeoSegment(value: 'day', label: 'Day'),
+                  NeoSegment(value: 'week', label: 'Week'),
+                  NeoSegment(value: 'month', label: 'Month'),
+                ],
+                value: _period,
+                onChanged: (v) => setState(() => _period = v),
+              ),
+              SizedBox(height: s.xs),
+              Text('Period: $_period', style: caption),
+              SizedBox(height: s.md),
+              NeoSegmentedControl<String>(
+                semanticLabel: 'View',
+                segments: const [
+                  NeoSegment(
+                    value: 'list',
+                    icon: NeoIcons.viewList,
+                    semanticLabel: 'List',
+                  ),
+                  NeoSegment(
+                    value: 'grid',
+                    icon: NeoIcons.gridView,
+                    semanticLabel: 'Grid',
+                  ),
+                  NeoSegment(
+                    value: 'map',
+                    icon: NeoIcons.map,
+                    label: 'Map',
+                    enabled: false,
+                  ),
+                ],
+                value: _view,
+                onChanged: (v) => setState(() => _view = v),
+              ),
+              SizedBox(height: s.md),
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 420),
+                child: const SizedBox(
+                  width: double.infinity,
+                  child: NeoSegmentedControl<String>(
+                    segments: [
+                      NeoSegment(value: 'a', label: 'Stretched'),
+                      NeoSegment(value: 'b', label: 'Disabled'),
+                    ],
+                    value: 'a',
+                    onChanged: null,
+                  ),
+                ),
+              ),
             ],
           ),
         ),
