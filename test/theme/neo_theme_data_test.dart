@@ -25,6 +25,7 @@ void main() {
     dialog: const NeoDialogStyle(maxWidth: 14),
     toast: const NeoToastStyle(maxWidth: 15),
     sheet: const NeoSheetStyle(maxWidth: 16),
+    slider: const NeoSliderStyle(thumbSize: 17),
   );
 
   testValueClass(
@@ -50,6 +51,7 @@ void main() {
       dialog: b.dialog,
       toast: b.toast,
       sheet: b.sheet,
+      slider: b.slider,
     ),
     withField: {
       'colors': () => a.copyWith(colors: b.colors),
@@ -70,6 +72,7 @@ void main() {
       'dialog': () => a.copyWith(dialog: b.dialog),
       'toast': () => a.copyWith(toast: b.toast),
       'sheet': () => a.copyWith(sheet: b.sheet),
+      'slider': () => a.copyWith(slider: b.slider),
     },
     lerp: NeoThemeData.lerp,
   );

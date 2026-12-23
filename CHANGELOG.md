@@ -77,3 +77,7 @@
 - `NeoColors.dangerText`: the red for text, such as a field's error; the
   danger color in the light theme, lifted toward white in the dark one,
   where danger reads poorly.
+- `NeoSlider`: a bordered track filled up to a square thumb with a hard
+  shadow; tap or drag to move it, optional `divisions`, arrow, Page and
+  Home/End keys, screen reader steps, right to left. Styled by
+  `NeoSliderStyle` in `NeoThemeData.slider`.

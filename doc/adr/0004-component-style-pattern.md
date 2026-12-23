@@ -300,3 +300,17 @@ at the start and end of a
 selection right triangles reaching outward, their upright side along the
 selection's edge, so the two never overlap on a short selection. The
 border is drawn inside the triangle, so its point stays on the text.
+
+## Implementation notes (slider)
+
+`NeoSlider` follows Flutter's slider for input: a tap down moves the
+thumb there, a horizontal drag moves it along, and a vertical drag loses
+to a scroll view. A tap that loses to the drag is ended in a microtask
+unless the drag started, so a change that begins as a tap and goes on as
+a drag reports one start and one end. The thumb is a `NeoSurface` that
+presses while the change goes on (and `NeoMotion.pressHold` after a press
+no frame has shown); the track is painted, filled from the start up to
+the thumb's middle, which travels between half a thumb from either end.
+Keys change the value by one division, or a twentieth of the range
+without divisions; each key or screen reader step reports a start, the
+change and an end.

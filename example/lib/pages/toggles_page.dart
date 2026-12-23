@@ -2,7 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:neobrutalism/neobrutalism.dart';
 import 'package:neobrutalism_example/widgets/section.dart';
 
-/// NeoCheckbox, NeoRadio and NeoSwitch.
+/// NeoCheckbox, NeoRadio, NeoSwitch and NeoSlider.
 class TogglesPage extends StatefulWidget {
   const TogglesPage({super.key});
 
@@ -17,6 +17,8 @@ class _TogglesPageState extends State<TogglesPage> {
   String? _plan = 'Monthly';
   bool _wifi = true;
   bool _notifications = false;
+  double _volume = 0.4;
+  double _rating = 3;
 
   bool? get _all => _chosen.isEmpty
       ? false
@@ -116,6 +118,37 @@ class _TogglesPageState extends State<TogglesPage> {
               SizedBox(height: s.sm),
               const NeoSwitch(value: true, label: 'Disabled', onChanged: null),
             ],
+          ),
+        ),
+        GallerySection(
+          'Sliders',
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 420),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text('Volume: ${(_volume * 100).round()}%', style: caption),
+                NeoSlider(
+                  value: _volume,
+                  semanticLabel: 'Volume',
+                  onChanged: (v) => setState(() => _volume = v),
+                ),
+                SizedBox(height: s.sm),
+                Text('Rating: ${_rating.round()} of 5', style: caption),
+                NeoSlider(
+                  value: _rating,
+                  min: 1,
+                  max: 5,
+                  divisions: 4,
+                  semanticLabel: 'Rating',
+                  semanticFormatterCallback: (v) => '${v.round()} of 5',
+                  onChanged: (v) => setState(() => _rating = v),
+                ),
+                SizedBox(height: s.sm),
+                Text('Disabled', style: caption),
+                const NeoSlider(value: 0.7, onChanged: null),
+              ],
+            ),
           ),
         ),
       ],

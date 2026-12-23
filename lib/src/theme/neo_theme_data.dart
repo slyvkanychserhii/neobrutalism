@@ -15,6 +15,7 @@ import 'package:neobrutalism/src/theme/divider/neo_divider_style.dart';
 import 'package:neobrutalism/src/theme/menu/neo_menu_style.dart';
 import 'package:neobrutalism/src/theme/radio/neo_radio_style.dart';
 import 'package:neobrutalism/src/theme/sheet/neo_sheet_style.dart';
+import 'package:neobrutalism/src/theme/slider/neo_slider_style.dart';
 import 'package:neobrutalism/src/theme/switch/neo_switch_style.dart';
 import 'package:neobrutalism/src/theme/text_field/neo_text_field_style.dart';
 import 'package:neobrutalism/src/theme/toast/neo_toast_style.dart';
@@ -51,6 +52,7 @@ class NeoThemeData with Diagnosticable {
     NeoDialogStyle dialog = const NeoDialogStyle(),
     NeoToastStyle toast = const NeoToastStyle(),
     NeoSheetStyle sheet = const NeoSheetStyle(),
+    NeoSliderStyle slider = const NeoSliderStyle(),
   }) {
     return NeoThemeData.raw(
       colors:
@@ -76,6 +78,7 @@ class NeoThemeData with Diagnosticable {
       dialog: dialog,
       toast: toast,
       sheet: sheet,
+      slider: slider,
     );
   }
 
@@ -99,6 +102,7 @@ class NeoThemeData with Diagnosticable {
     NeoDialogStyle dialog = const NeoDialogStyle(),
     NeoToastStyle toast = const NeoToastStyle(),
     NeoSheetStyle sheet = const NeoSheetStyle(),
+    NeoSliderStyle slider = const NeoSliderStyle(),
   }) => NeoThemeData(
     palette: palette,
     metrics: metrics,
@@ -118,6 +122,7 @@ class NeoThemeData with Diagnosticable {
     dialog: dialog,
     toast: toast,
     sheet: sheet,
+    slider: slider,
   );
 
   /// A dark theme.
@@ -140,6 +145,7 @@ class NeoThemeData with Diagnosticable {
     NeoDialogStyle dialog = const NeoDialogStyle(),
     NeoToastStyle toast = const NeoToastStyle(),
     NeoSheetStyle sheet = const NeoSheetStyle(),
+    NeoSliderStyle slider = const NeoSliderStyle(),
   }) => NeoThemeData(
     brightness: Brightness.dark,
     palette: palette,
@@ -160,6 +166,7 @@ class NeoThemeData with Diagnosticable {
     dialog: dialog,
     toast: toast,
     sheet: sheet,
+    slider: slider,
   );
 
   /// Creates a theme with every part given explicitly.
@@ -182,6 +189,7 @@ class NeoThemeData with Diagnosticable {
     this.dialog = const NeoDialogStyle(),
     this.toast = const NeoToastStyle(),
     this.sheet = const NeoSheetStyle(),
+    this.slider = const NeoSliderStyle(),
   });
 
   /// Semantic colors.
@@ -238,6 +246,9 @@ class NeoThemeData with Diagnosticable {
   /// Default style of bottom sheets (`NeoBottomSheet`).
   final NeoSheetStyle sheet;
 
+  /// Default style of sliders (`NeoSlider`).
+  final NeoSliderStyle slider;
+
   /// Whether the theme is light or dark.
   Brightness get brightness => colors.brightness;
 
@@ -264,6 +275,7 @@ class NeoThemeData with Diagnosticable {
     NeoDialogStyle? dialog,
     NeoToastStyle? toast,
     NeoSheetStyle? sheet,
+    NeoSliderStyle? slider,
   }) {
     return NeoThemeData.raw(
       colors: colors ?? this.colors,
@@ -284,6 +296,7 @@ class NeoThemeData with Diagnosticable {
       dialog: dialog ?? this.dialog,
       toast: toast ?? this.toast,
       sheet: sheet ?? this.sheet,
+      slider: slider ?? this.slider,
     );
   }
 
@@ -309,6 +322,7 @@ class NeoThemeData with Diagnosticable {
       dialog: NeoDialogStyle.lerp(a.dialog, b.dialog, t)!,
       toast: NeoToastStyle.lerp(a.toast, b.toast, t)!,
       sheet: NeoSheetStyle.lerp(a.sheet, b.sheet, t)!,
+      slider: NeoSliderStyle.lerp(a.slider, b.slider, t)!,
     );
   }
 
@@ -333,7 +347,8 @@ class NeoThemeData with Diagnosticable {
         other.menu == menu &&
         other.dialog == dialog &&
         other.toast == toast &&
-        other.sheet == sheet;
+        other.sheet == sheet &&
+        other.slider == slider;
   }
 
   @override
@@ -356,6 +371,7 @@ class NeoThemeData with Diagnosticable {
     dialog,
     toast,
     sheet,
+    slider,
   );
 
   @override
@@ -379,6 +395,7 @@ class NeoThemeData with Diagnosticable {
       ..add(DiagnosticsProperty<NeoMenuStyle>('menu', menu))
       ..add(DiagnosticsProperty<NeoDialogStyle>('dialog', dialog))
       ..add(DiagnosticsProperty<NeoToastStyle>('toast', toast))
-      ..add(DiagnosticsProperty<NeoSheetStyle>('sheet', sheet));
+      ..add(DiagnosticsProperty<NeoSheetStyle>('sheet', sheet))
+      ..add(DiagnosticsProperty<NeoSliderStyle>('slider', slider));
   }
 }
