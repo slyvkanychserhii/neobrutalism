@@ -107,3 +107,10 @@
   count), a disabled destination; padded by the system's
   insets; read as a tab bar of tabs. Styled by `NeoNavigationBarStyle` in
   `NeoThemeData.navigationBar`.
+- `NeoTopBar`: the bar at the top of a screen, as in neo_ui: a back
+  button, the title in capitals, actions at the end, on the page with no
+  fill or border. The back button shows with `onBack`, or by itself when
+  the route can be left, and pops it. A long title shrinks for its
+  longest word to fit, and wraps. Keeps out of the system's top insets;
+  the title is read as a heading. Styled by `NeoTopBarStyle` in
+  `NeoThemeData.topBar`.

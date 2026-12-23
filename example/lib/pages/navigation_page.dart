@@ -2,7 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:neobrutalism/neobrutalism.dart';
 import 'package:neobrutalism_example/widgets/section.dart';
 
-/// NeoTabBar, NeoTabView and NeoNavigationBar.
+/// NeoTopBar, NeoTabBar, NeoTabView and NeoNavigationBar.
 class NavigationPage extends StatefulWidget {
   const NavigationPage({super.key});
 
@@ -55,16 +55,52 @@ class _NavigationPageState extends State<NavigationPage> {
 
     const sections = ['Home', 'Alerts', 'Search', 'Profile'];
 
+    void toast(String message) => showNeoToast(context, message: message);
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         GallerySection(
+          'Top bar',
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const NeoTopBar(title: 'Today'),
+              SizedBox(height: s.md),
+              NeoTopBar(
+                title: 'Order #1042',
+                onBack: () => toast('Back'),
+                actions: [
+                  NeoIconButton(
+                    icon: const Icon(NeoIcons.share),
+                    semanticLabel: 'Share',
+                    onPressed: () => toast('Share'),
+                  ),
+                  NeoIconButton(
+                    icon: const Icon(NeoIcons.moreVert),
+                    semanticLabel: 'More',
+                    onPressed: () => toast('More'),
+                  ),
+                ],
+              ),
+              SizedBox(height: s.md),
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 240),
+                child: NeoTopBar(
+                  title: 'Notifications and preferences',
+                  onBack: () => toast('Back'),
+                ),
+              ),
+            ],
+          ),
+        ),
+        GallerySection(
           'Navigation bar',
           child: Center(
-            // A phone's screen, the bar at its bottom.
+            // A phone's screen: the top bar, the page, the navigation bar.
             child: Container(
               width: 360,
-              height: 260,
+              height: 320,
               decoration: BoxDecoration(
                 color: neo.colors.background,
                 border: Border.all(
@@ -74,12 +110,22 @@ class _NavigationPageState extends State<NavigationPage> {
               ),
               child: Column(
                 children: [
+                  Padding(
+                    padding: EdgeInsets.symmetric(horizontal: s.md),
+                    child: NeoTopBar(
+                      title: sections[_section],
+                      actions: [
+                        NeoIconButton(
+                          icon: const Icon(NeoIcons.search),
+                          semanticLabel: 'Search',
+                          onPressed: () => toast('Search'),
+                        ),
+                      ],
+                    ),
+                  ),
                   Expanded(
                     child: Center(
-                      child: Text(
-                        sections[_section].toUpperCase(),
-                        style: neo.typography.headline,
-                      ),
+                      child: Text('Nothing here yet', style: caption),
                     ),
                   ),
                   NeoNavigationBar(

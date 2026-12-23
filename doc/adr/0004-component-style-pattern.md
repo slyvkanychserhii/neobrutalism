@@ -387,3 +387,15 @@ corner, as far from the top as from the side; screen readers get the
 label, then the badge. The focus ring is drawn inside the border, in the
 text color on the current destination (the dark theme's focus color is
 the accent).
+
+## Implementation notes (top bar)
+
+`NeoTopBar` follows neo_ui's top bar: no surface of its own, a row at
+least 56 high of a back button (a `NeoIconButton`), the title and the
+actions. Without `onBack` it shows the back button as Flutter's app bar
+does, when `ModalRoute.impliesAppBarDismissal`, and calls
+`Navigator.maybePop`. The title is the theme's title style in capitals;
+when its longest word would not fit the width, the font shrinks so that
+it does (neo_ui's `fitLongestWord`), and the words wrap as usual, so a
+long title never breaks inside a word. The bar pads its content by the
+system's top and side insets and needs no `SafeArea` above it.

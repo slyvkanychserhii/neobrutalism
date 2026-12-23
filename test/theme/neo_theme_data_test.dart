@@ -29,6 +29,7 @@ void main() {
     segmentedControl: const NeoSegmentedControlStyle(height: 18),
     tabBar: const NeoTabBarStyle(minHeight: 19),
     navigationBar: const NeoNavigationBarStyle(itemMinHeight: 21),
+    topBar: const NeoTopBarStyle(minHeight: 22),
   );
 
   testValueClass(
@@ -58,6 +59,7 @@ void main() {
       segmentedControl: b.segmentedControl,
       tabBar: b.tabBar,
       navigationBar: b.navigationBar,
+      topBar: b.topBar,
     ),
     withField: {
       'colors': () => a.copyWith(colors: b.colors),
@@ -83,6 +85,7 @@ void main() {
           a.copyWith(segmentedControl: b.segmentedControl),
       'tabBar': () => a.copyWith(tabBar: b.tabBar),
       'navigationBar': () => a.copyWith(navigationBar: b.navigationBar),
+      'topBar': () => a.copyWith(topBar: b.topBar),
     },
     lerp: NeoThemeData.lerp,
   );

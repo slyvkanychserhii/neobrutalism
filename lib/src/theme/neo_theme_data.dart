@@ -22,6 +22,7 @@ import 'package:neobrutalism/src/theme/switch/neo_switch_style.dart';
 import 'package:neobrutalism/src/theme/tabs/neo_tab_bar_style.dart';
 import 'package:neobrutalism/src/theme/text_field/neo_text_field_style.dart';
 import 'package:neobrutalism/src/theme/toast/neo_toast_style.dart';
+import 'package:neobrutalism/src/theme/top_bar/neo_top_bar_style.dart';
 
 /// Everything that defines the look of the kit: colors, metrics, spacing,
 /// typography, motion and component themes.
@@ -60,6 +61,7 @@ class NeoThemeData with Diagnosticable {
         const NeoSegmentedControlStyle(),
     NeoTabBarStyle tabBar = const NeoTabBarStyle(),
     NeoNavigationBarStyle navigationBar = const NeoNavigationBarStyle(),
+    NeoTopBarStyle topBar = const NeoTopBarStyle(),
   }) {
     return NeoThemeData.raw(
       colors:
@@ -89,6 +91,7 @@ class NeoThemeData with Diagnosticable {
       segmentedControl: segmentedControl,
       tabBar: tabBar,
       navigationBar: navigationBar,
+      topBar: topBar,
     );
   }
 
@@ -117,6 +120,7 @@ class NeoThemeData with Diagnosticable {
         const NeoSegmentedControlStyle(),
     NeoTabBarStyle tabBar = const NeoTabBarStyle(),
     NeoNavigationBarStyle navigationBar = const NeoNavigationBarStyle(),
+    NeoTopBarStyle topBar = const NeoTopBarStyle(),
   }) => NeoThemeData(
     palette: palette,
     metrics: metrics,
@@ -140,6 +144,7 @@ class NeoThemeData with Diagnosticable {
     segmentedControl: segmentedControl,
     tabBar: tabBar,
     navigationBar: navigationBar,
+    topBar: topBar,
   );
 
   /// A dark theme.
@@ -167,6 +172,7 @@ class NeoThemeData with Diagnosticable {
         const NeoSegmentedControlStyle(),
     NeoTabBarStyle tabBar = const NeoTabBarStyle(),
     NeoNavigationBarStyle navigationBar = const NeoNavigationBarStyle(),
+    NeoTopBarStyle topBar = const NeoTopBarStyle(),
   }) => NeoThemeData(
     brightness: Brightness.dark,
     palette: palette,
@@ -191,6 +197,7 @@ class NeoThemeData with Diagnosticable {
     segmentedControl: segmentedControl,
     tabBar: tabBar,
     navigationBar: navigationBar,
+    topBar: topBar,
   );
 
   /// Creates a theme with every part given explicitly.
@@ -217,6 +224,7 @@ class NeoThemeData with Diagnosticable {
     this.segmentedControl = const NeoSegmentedControlStyle(),
     this.tabBar = const NeoTabBarStyle(),
     this.navigationBar = const NeoNavigationBarStyle(),
+    this.topBar = const NeoTopBarStyle(),
   });
 
   /// Semantic colors.
@@ -285,6 +293,9 @@ class NeoThemeData with Diagnosticable {
   /// Default style of `NeoNavigationBar`.
   final NeoNavigationBarStyle navigationBar;
 
+  /// Default style of `NeoTopBar`.
+  final NeoTopBarStyle topBar;
+
   /// Whether the theme is light or dark.
   Brightness get brightness => colors.brightness;
 
@@ -315,6 +326,7 @@ class NeoThemeData with Diagnosticable {
     NeoSegmentedControlStyle? segmentedControl,
     NeoTabBarStyle? tabBar,
     NeoNavigationBarStyle? navigationBar,
+    NeoTopBarStyle? topBar,
   }) {
     return NeoThemeData.raw(
       colors: colors ?? this.colors,
@@ -339,6 +351,7 @@ class NeoThemeData with Diagnosticable {
       segmentedControl: segmentedControl ?? this.segmentedControl,
       tabBar: tabBar ?? this.tabBar,
       navigationBar: navigationBar ?? this.navigationBar,
+      topBar: topBar ?? this.topBar,
     );
   }
 
@@ -376,6 +389,7 @@ class NeoThemeData with Diagnosticable {
         b.navigationBar,
         t,
       )!,
+      topBar: NeoTopBarStyle.lerp(a.topBar, b.topBar, t)!,
     );
   }
 
@@ -404,7 +418,8 @@ class NeoThemeData with Diagnosticable {
         other.slider == slider &&
         other.segmentedControl == segmentedControl &&
         other.tabBar == tabBar &&
-        other.navigationBar == navigationBar;
+        other.navigationBar == navigationBar &&
+        other.topBar == topBar;
   }
 
   @override
@@ -431,6 +446,7 @@ class NeoThemeData with Diagnosticable {
     segmentedControl,
     tabBar,
     navigationBar,
+    topBar,
   ]);
 
   @override
@@ -468,6 +484,7 @@ class NeoThemeData with Diagnosticable {
           'navigationBar',
           navigationBar,
         ),
-      );
+      )
+      ..add(DiagnosticsProperty<NeoTopBarStyle>('topBar', topBar));
   }
 }

@@ -126,6 +126,11 @@ void main() {
 
     await tester.tap(find.text('NAVIGATION'));
     await tester.pumpAndSettle();
+    expect(find.text('ORDER #1042'), findsOneWidget);
+    await tester.tap(find.bySemanticsLabel('Share'));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('Share'), findsOneWidget);
+    await tester.pumpAndSettle(const Duration(seconds: 10));
     expect(find.text('3'), findsOneWidget);
     await tester.tap(
       find.descendant(
