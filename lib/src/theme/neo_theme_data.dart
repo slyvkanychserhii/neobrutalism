@@ -5,6 +5,8 @@ import 'package:neobrutalism/src/foundation/neo_motion.dart';
 import 'package:neobrutalism/src/foundation/neo_palette.dart';
 import 'package:neobrutalism/src/foundation/neo_spacing.dart';
 import 'package:neobrutalism/src/foundation/neo_typography.dart';
+import 'package:neobrutalism/src/theme/accordion/neo_accordion_style.dart';
+import 'package:neobrutalism/src/theme/avatar/neo_avatar_style.dart';
 import 'package:neobrutalism/src/theme/badge/neo_badge_style.dart';
 import 'package:neobrutalism/src/theme/button/neo_button_theme.dart';
 import 'package:neobrutalism/src/theme/card/neo_card_style.dart';
@@ -12,8 +14,11 @@ import 'package:neobrutalism/src/theme/checkbox/neo_checkbox_style.dart';
 import 'package:neobrutalism/src/theme/chip/neo_chip_style.dart';
 import 'package:neobrutalism/src/theme/dialog/neo_dialog_style.dart';
 import 'package:neobrutalism/src/theme/divider/neo_divider_style.dart';
+import 'package:neobrutalism/src/theme/list/neo_list_group_style.dart';
+import 'package:neobrutalism/src/theme/list/neo_list_tile_style.dart';
 import 'package:neobrutalism/src/theme/menu/neo_menu_style.dart';
 import 'package:neobrutalism/src/theme/navigation_bar/neo_navigation_bar_style.dart';
+import 'package:neobrutalism/src/theme/progress/neo_progress_style.dart';
 import 'package:neobrutalism/src/theme/radio/neo_radio_style.dart';
 import 'package:neobrutalism/src/theme/segmented/neo_segmented_control_style.dart';
 import 'package:neobrutalism/src/theme/sheet/neo_sheet_style.dart';
@@ -22,6 +27,7 @@ import 'package:neobrutalism/src/theme/switch/neo_switch_style.dart';
 import 'package:neobrutalism/src/theme/tabs/neo_tab_bar_style.dart';
 import 'package:neobrutalism/src/theme/text_field/neo_text_field_style.dart';
 import 'package:neobrutalism/src/theme/toast/neo_toast_style.dart';
+import 'package:neobrutalism/src/theme/tooltip/neo_tooltip_style.dart';
 import 'package:neobrutalism/src/theme/top_bar/neo_top_bar_style.dart';
 
 /// Everything that defines the look of the kit: colors, metrics, spacing,
@@ -62,6 +68,12 @@ class NeoThemeData with Diagnosticable {
     NeoTabBarStyle tabBar = const NeoTabBarStyle(),
     NeoNavigationBarStyle navigationBar = const NeoNavigationBarStyle(),
     NeoTopBarStyle topBar = const NeoTopBarStyle(),
+    NeoListTileStyle listTile = const NeoListTileStyle(),
+    NeoListGroupStyle listGroup = const NeoListGroupStyle(),
+    NeoAvatarStyle avatar = const NeoAvatarStyle(),
+    NeoProgressStyle progress = const NeoProgressStyle(),
+    NeoAccordionStyle accordion = const NeoAccordionStyle(),
+    NeoTooltipStyle tooltip = const NeoTooltipStyle(),
   }) {
     return NeoThemeData.raw(
       colors:
@@ -92,6 +104,12 @@ class NeoThemeData with Diagnosticable {
       tabBar: tabBar,
       navigationBar: navigationBar,
       topBar: topBar,
+      listTile: listTile,
+      listGroup: listGroup,
+      avatar: avatar,
+      progress: progress,
+      accordion: accordion,
+      tooltip: tooltip,
     );
   }
 
@@ -121,6 +139,12 @@ class NeoThemeData with Diagnosticable {
     NeoTabBarStyle tabBar = const NeoTabBarStyle(),
     NeoNavigationBarStyle navigationBar = const NeoNavigationBarStyle(),
     NeoTopBarStyle topBar = const NeoTopBarStyle(),
+    NeoListTileStyle listTile = const NeoListTileStyle(),
+    NeoListGroupStyle listGroup = const NeoListGroupStyle(),
+    NeoAvatarStyle avatar = const NeoAvatarStyle(),
+    NeoProgressStyle progress = const NeoProgressStyle(),
+    NeoAccordionStyle accordion = const NeoAccordionStyle(),
+    NeoTooltipStyle tooltip = const NeoTooltipStyle(),
   }) => NeoThemeData(
     palette: palette,
     metrics: metrics,
@@ -145,6 +169,12 @@ class NeoThemeData with Diagnosticable {
     tabBar: tabBar,
     navigationBar: navigationBar,
     topBar: topBar,
+    listTile: listTile,
+    listGroup: listGroup,
+    avatar: avatar,
+    progress: progress,
+    accordion: accordion,
+    tooltip: tooltip,
   );
 
   /// A dark theme.
@@ -173,6 +203,12 @@ class NeoThemeData with Diagnosticable {
     NeoTabBarStyle tabBar = const NeoTabBarStyle(),
     NeoNavigationBarStyle navigationBar = const NeoNavigationBarStyle(),
     NeoTopBarStyle topBar = const NeoTopBarStyle(),
+    NeoListTileStyle listTile = const NeoListTileStyle(),
+    NeoListGroupStyle listGroup = const NeoListGroupStyle(),
+    NeoAvatarStyle avatar = const NeoAvatarStyle(),
+    NeoProgressStyle progress = const NeoProgressStyle(),
+    NeoAccordionStyle accordion = const NeoAccordionStyle(),
+    NeoTooltipStyle tooltip = const NeoTooltipStyle(),
   }) => NeoThemeData(
     brightness: Brightness.dark,
     palette: palette,
@@ -198,6 +234,12 @@ class NeoThemeData with Diagnosticable {
     tabBar: tabBar,
     navigationBar: navigationBar,
     topBar: topBar,
+    listTile: listTile,
+    listGroup: listGroup,
+    avatar: avatar,
+    progress: progress,
+    accordion: accordion,
+    tooltip: tooltip,
   );
 
   /// Creates a theme with every part given explicitly.
@@ -225,6 +267,12 @@ class NeoThemeData with Diagnosticable {
     this.tabBar = const NeoTabBarStyle(),
     this.navigationBar = const NeoNavigationBarStyle(),
     this.topBar = const NeoTopBarStyle(),
+    this.listTile = const NeoListTileStyle(),
+    this.listGroup = const NeoListGroupStyle(),
+    this.avatar = const NeoAvatarStyle(),
+    this.progress = const NeoProgressStyle(),
+    this.accordion = const NeoAccordionStyle(),
+    this.tooltip = const NeoTooltipStyle(),
   });
 
   /// Semantic colors.
@@ -296,6 +344,24 @@ class NeoThemeData with Diagnosticable {
   /// Default style of `NeoTopBar`.
   final NeoTopBarStyle topBar;
 
+  /// Default style of `NeoListTile`.
+  final NeoListTileStyle listTile;
+
+  /// Default style of `NeoListGroup`.
+  final NeoListGroupStyle listGroup;
+
+  /// Default style of `NeoAvatar`.
+  final NeoAvatarStyle avatar;
+
+  /// Default style of `NeoProgressBar`, `NeoStepsProgress` and `NeoSpinner`.
+  final NeoProgressStyle progress;
+
+  /// Default style of `NeoAccordion`.
+  final NeoAccordionStyle accordion;
+
+  /// Default style of `NeoTooltip`.
+  final NeoTooltipStyle tooltip;
+
   /// Whether the theme is light or dark.
   Brightness get brightness => colors.brightness;
 
@@ -327,6 +393,12 @@ class NeoThemeData with Diagnosticable {
     NeoTabBarStyle? tabBar,
     NeoNavigationBarStyle? navigationBar,
     NeoTopBarStyle? topBar,
+    NeoListTileStyle? listTile,
+    NeoListGroupStyle? listGroup,
+    NeoAvatarStyle? avatar,
+    NeoProgressStyle? progress,
+    NeoAccordionStyle? accordion,
+    NeoTooltipStyle? tooltip,
   }) {
     return NeoThemeData.raw(
       colors: colors ?? this.colors,
@@ -352,6 +424,12 @@ class NeoThemeData with Diagnosticable {
       tabBar: tabBar ?? this.tabBar,
       navigationBar: navigationBar ?? this.navigationBar,
       topBar: topBar ?? this.topBar,
+      listTile: listTile ?? this.listTile,
+      listGroup: listGroup ?? this.listGroup,
+      avatar: avatar ?? this.avatar,
+      progress: progress ?? this.progress,
+      accordion: accordion ?? this.accordion,
+      tooltip: tooltip ?? this.tooltip,
     );
   }
 
@@ -390,6 +468,12 @@ class NeoThemeData with Diagnosticable {
         t,
       )!,
       topBar: NeoTopBarStyle.lerp(a.topBar, b.topBar, t)!,
+      listTile: NeoListTileStyle.lerp(a.listTile, b.listTile, t)!,
+      listGroup: NeoListGroupStyle.lerp(a.listGroup, b.listGroup, t)!,
+      avatar: NeoAvatarStyle.lerp(a.avatar, b.avatar, t)!,
+      progress: NeoProgressStyle.lerp(a.progress, b.progress, t)!,
+      accordion: NeoAccordionStyle.lerp(a.accordion, b.accordion, t)!,
+      tooltip: NeoTooltipStyle.lerp(a.tooltip, b.tooltip, t)!,
     );
   }
 
@@ -419,7 +503,13 @@ class NeoThemeData with Diagnosticable {
         other.segmentedControl == segmentedControl &&
         other.tabBar == tabBar &&
         other.navigationBar == navigationBar &&
-        other.topBar == topBar;
+        other.topBar == topBar &&
+        other.listTile == listTile &&
+        other.listGroup == listGroup &&
+        other.avatar == avatar &&
+        other.progress == progress &&
+        other.accordion == accordion &&
+        other.tooltip == tooltip;
   }
 
   @override
@@ -447,6 +537,12 @@ class NeoThemeData with Diagnosticable {
     tabBar,
     navigationBar,
     topBar,
+    listTile,
+    listGroup,
+    avatar,
+    progress,
+    accordion,
+    tooltip,
   ]);
 
   @override
@@ -485,6 +581,12 @@ class NeoThemeData with Diagnosticable {
           navigationBar,
         ),
       )
-      ..add(DiagnosticsProperty<NeoTopBarStyle>('topBar', topBar));
+      ..add(DiagnosticsProperty<NeoTopBarStyle>('topBar', topBar))
+      ..add(DiagnosticsProperty<NeoListTileStyle>('listTile', listTile))
+      ..add(DiagnosticsProperty<NeoListGroupStyle>('listGroup', listGroup))
+      ..add(DiagnosticsProperty<NeoAvatarStyle>('avatar', avatar))
+      ..add(DiagnosticsProperty<NeoProgressStyle>('progress', progress))
+      ..add(DiagnosticsProperty<NeoAccordionStyle>('accordion', accordion))
+      ..add(DiagnosticsProperty<NeoTooltipStyle>('tooltip', tooltip));
   }
 }

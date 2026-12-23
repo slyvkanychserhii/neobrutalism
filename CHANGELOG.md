@@ -114,3 +114,23 @@
   longest word to fit, and wraps. Keeps out of the system's top insets;
   the title is read as a heading. Styled by `NeoTopBarStyle` in
   `NeoThemeData.topBar`.
+- `NeoListTile` and `NeoListGroup`, after neo_ui's list row and group: an
+  icon or a leading widget, a title and a subtitle, a value and a chevron
+  or any trailing widget; a button with `onTap` (the accent when hovered
+  or pressed), `destructive`, disabled. A group puts rows in a bordered
+  box with a small hard shadow, split by thin lines, under a capital
+  title. Styled by `NeoListTileStyle` and `NeoListGroupStyle`.
+- `NeoAvatar` and `NeoAvatarSize`: a square of the accent in a border
+  with a photo, initials or an icon; the photo falls back to them when
+  it fails. Styled by `NeoAvatarStyle`.
+- `NeoProgressBar` (determinate, or a sliding block when indeterminate),
+  `NeoStepsProgress` (a row of squares) and `NeoSpinner` (three squares
+  lit in turn), as in neo_ui; all still when animations are off. Styled by
+  `NeoProgressStyle`.
+- `NeoAccordion`: a bordered section whose header opens and closes its
+  content, the header turning to the accent and the chevron over, as in
+  neo_ui; read as expanded or not. Styled by `NeoAccordionStyle`.
+- `NeoTooltip`: a short message in a small inverse box with a hard
+  shadow, under its child or above it, shown by a resting mouse or a long
+  press, one at a time, following the page as it scrolls. Styled by
+  `NeoTooltipStyle`.

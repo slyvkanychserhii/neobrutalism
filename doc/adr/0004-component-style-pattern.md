@@ -399,3 +399,28 @@ when its longest word would not fit the width, the font shrinks so that
 it does (neo_ui's `fitLongestWord`), and the words wrap as usual, so a
 long title never breaks inside a word. The bar pads its content by the
 system's top and side insets and needs no `SafeArea` above it.
+
+## Implementation notes (data display)
+
+The list row and group, the avatar, the three progress widgets and the
+accordion follow neo_ui. Where neo_ui had no states, ours take the kit's:
+a tappable row is a `NeoInteraction` (the accent when hovered or
+pressed, as a menu item; the focus ring inside, off the group's lines);
+the accordion's header is one too, read as expanded or not, with the
+open state passed to its colors as `WidgetState.selected`. A destructive
+row paints only its leading icon in the danger text color; its text and
+chevron stay readable. The accordion slides with `AnimatedSize`, which
+cannot take a zero duration, so with animations off it shows and hides
+its content at once. The progress widgets stop their animations then:
+the sliding block rests in the middle, the spinner lights its middle
+square.
+
+neo_ui used Material's tooltip; `NeoTooltip` is the kit's own, in the
+overlays layer: an `OverlayPortal` whose box is placed by a
+`CustomSingleChildLayout` (under the child, above it when there is no
+room, within the screen's margins) inside a `CompositedTransformFollower`
+offset back to the overlay's origin, so it moves with the child as the
+page scrolls. It shows after a resting mouse's wait or on a long press
+(a recogniser that loses to a quick tap), hides when the mouse leaves or
+a while after the finger lifts, and one shows at a time. It takes no
+pointer and is read by screen readers as the child's tooltip.

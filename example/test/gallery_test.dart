@@ -154,6 +154,27 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Month: February'), findsOneWidget);
 
+    // The spinner and the sliding bar run for ever: no settling here.
+    await tester.tap(find.text('DISPLAY'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('ACCOUNT'), findsOneWidget);
+    await tester.ensureVisible(find.text('NEXT'));
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.tap(find.text('NEXT'));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('Step 3 of 4'), findsOneWidget);
+    await tester.ensureVisible(find.text('RETURNS'));
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.tap(find.text('RETURNS'));
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(
+      find.text('Send it back within 30 days, no questions.'),
+      findsOneWidget,
+    );
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, 5000));
+    await tester.pump(const Duration(milliseconds: 300));
+
     await tester.tap(find.text('OVERLAYS'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('CONFIRM'));

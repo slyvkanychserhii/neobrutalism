@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:neobrutalism/neobrutalism.dart';
 import 'package:neobrutalism_example/pages/buttons_page.dart';
 import 'package:neobrutalism_example/pages/content_page.dart';
+import 'package:neobrutalism_example/pages/display_page.dart';
 import 'package:neobrutalism_example/pages/fields_page.dart';
 import 'package:neobrutalism_example/pages/foundation_page.dart';
 import 'package:neobrutalism_example/pages/navigation_page.dart';
@@ -84,6 +85,7 @@ class _GalleryShellState extends State<GalleryShell> {
     ('Toggles', TogglesPage()),
     ('Fields', FieldsPage()),
     ('Navigation', NavigationPage()),
+    ('Display', DisplayPage()),
     ('Overlays', OverlaysPage()),
   ];
 

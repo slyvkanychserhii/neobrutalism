@@ -30,6 +30,12 @@ void main() {
     tabBar: const NeoTabBarStyle(minHeight: 19),
     navigationBar: const NeoNavigationBarStyle(itemMinHeight: 21),
     topBar: const NeoTopBarStyle(minHeight: 22),
+    listTile: const NeoListTileStyle(padding: EdgeInsets.all(23)),
+    listGroup: const NeoListGroupStyle(titleGap: 24),
+    avatar: const NeoAvatarStyle(borderWidth: 25),
+    progress: const NeoProgressStyle(height: 26),
+    accordion: const NeoAccordionStyle(gap: 27),
+    tooltip: const NeoTooltipStyle(margin: 28),
   );
 
   testValueClass(
@@ -60,6 +66,12 @@ void main() {
       tabBar: b.tabBar,
       navigationBar: b.navigationBar,
       topBar: b.topBar,
+      listTile: b.listTile,
+      listGroup: b.listGroup,
+      avatar: b.avatar,
+      progress: b.progress,
+      accordion: b.accordion,
+      tooltip: b.tooltip,
     ),
     withField: {
       'colors': () => a.copyWith(colors: b.colors),
@@ -86,6 +98,12 @@ void main() {
       'tabBar': () => a.copyWith(tabBar: b.tabBar),
       'navigationBar': () => a.copyWith(navigationBar: b.navigationBar),
       'topBar': () => a.copyWith(topBar: b.topBar),
+      'listTile': () => a.copyWith(listTile: b.listTile),
+      'listGroup': () => a.copyWith(listGroup: b.listGroup),
+      'avatar': () => a.copyWith(avatar: b.avatar),
+      'progress': () => a.copyWith(progress: b.progress),
+      'accordion': () => a.copyWith(accordion: b.accordion),
+      'tooltip': () => a.copyWith(tooltip: b.tooltip),
     },
     lerp: NeoThemeData.lerp,
   );
