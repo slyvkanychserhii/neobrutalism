@@ -2,6 +2,7 @@ import 'dart:ui' show lerpDouble;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
+import 'package:neobrutalism/src/theme/style_support.dart';
 
 /// Visual properties of `NeoButton`, `NeoIconButton` and `NeoLinkButton`.
 ///
@@ -52,14 +53,12 @@ class NeoButtonStyle with Diagnosticable {
     TextStyle? textStyle,
     bool? uppercase,
   }) {
-    WidgetStateProperty<T?>? enabled<T>(T? value) =>
-        value == null ? null : _EnabledOnly<T>(value);
     return NeoButtonStyle(
-      backgroundColor: enabled(backgroundColor),
-      foregroundColor: enabled(foregroundColor),
-      borderColor: enabled(borderColor),
-      shadowColor: enabled(shadowColor),
-      shadowOffset: enabled(shadowOffset),
+      backgroundColor: enabledOnly(backgroundColor),
+      foregroundColor: enabledOnly(foregroundColor),
+      borderColor: enabledOnly(borderColor),
+      shadowColor: enabledOnly(shadowColor),
+      shadowOffset: enabledOnly(shadowOffset),
       borderWidth: borderWidth,
       radius: radius,
       padding: padding,
@@ -178,23 +177,13 @@ class NeoButtonStyle with Diagnosticable {
     if (identical(a, b)) return a;
     if (a == null || b == null) return t < 0.5 ? a : b;
 
-    T? pick<T>(T? x, T? y) => t < 0.5 ? x : y;
-    T? both<T extends Object>(T? x, T? y, T? Function(T, T, double) lerp) =>
-        x == null || y == null ? pick(x, y) : lerp(x, y, t);
+    T? both<T extends Object>(T? x, T? y, T? Function(T, T, double) f) =>
+        lerpBoth(x, y, t, f);
     WidgetStateProperty<T?>? states<T extends Object>(
       WidgetStateProperty<T?>? x,
       WidgetStateProperty<T?>? y,
-      T? Function(T, T, double) lerp,
-    ) => x == null || y == null
-        ? pick(x, y)
-        : WidgetStateProperty.lerp<T?>(
-            x,
-            y,
-            t,
-            // Per state, too: a null state value falls through.
-            (p, q, t) =>
-                p == null || q == null ? (t < 0.5 ? p : q) : lerp(p, q, t),
-          );
+      T? Function(T, T, double) f,
+    ) => lerpStates(x, y, t, f);
 
     return NeoButtonStyle(
       backgroundColor: states(a.backgroundColor, b.backgroundColor, Color.lerp),
@@ -209,7 +198,7 @@ class NeoButtonStyle with Diagnosticable {
       iconSize: both(a.iconSize, b.iconSize, lerpDouble),
       gap: both(a.gap, b.gap, lerpDouble),
       textStyle: both(a.textStyle, b.textStyle, TextStyle.lerp),
-      uppercase: pick(a.uppercase, b.uppercase),
+      uppercase: lerpPick(a.uppercase, b.uppercase, t),
     );
   }
 
@@ -295,27 +284,4 @@ class NeoButtonStyle with Diagnosticable {
         DiagnosticsProperty<bool>('uppercase', uppercase, defaultValue: null),
       );
   }
-}
-
-/// A value for every state but [WidgetState.disabled], which resolves to
-/// null so the next source supplies the disabled look.
-@immutable
-class _EnabledOnly<T> implements WidgetStateProperty<T?> {
-  const _EnabledOnly(this.value);
-
-  final T value;
-
-  @override
-  T? resolve(Set<WidgetState> states) =>
-      states.contains(WidgetState.disabled) ? null : value;
-
-  @override
-  bool operator ==(Object other) =>
-      other is _EnabledOnly<T> && other.value == value;
-
-  @override
-  int get hashCode => value.hashCode;
-
-  @override
-  String toString() => 'enabled: $value';
 }

@@ -262,3 +262,9 @@ every interactive component at once.
   a slot after them is filled, so the text never ends in them. A hint
   with the remaining template drawn inside the field was left for later:
   it has to follow the text as it scrolls.
+- **Buttons on the shared support.** Buttons came before
+  `style_support.dart` and kept their own copies: `NeoButtonLayers`,
+  the enabled-only and enabled-or properties, and the lerp helpers. They
+  now use `NeoStyleLayers<NeoButtonStyle>` (built by `neoButtonLayers`),
+  `EnabledOr`, `enabledOnly`, `lerpBoth`, `lerpStates` and `lerpPick`,
+  like every other component; nothing a user sees changed.

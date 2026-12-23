@@ -152,7 +152,7 @@ class NeoButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final layers = NeoButtonLayers.of(
+    final layers = neoButtonLayers(
       neo: context.neo,
       theme: NeoButtonTheme.of(context),
       kind: NeoButtonKind.button,

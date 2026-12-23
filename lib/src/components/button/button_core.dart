@@ -8,6 +8,7 @@ import 'package:neobrutalism/src/theme/button/neo_button_style.dart';
 import 'package:neobrutalism/src/theme/button/neo_button_theme.dart';
 import 'package:neobrutalism/src/theme/neo_theme.dart';
 import 'package:neobrutalism/src/theme/neo_theme_data.dart';
+import 'package:neobrutalism/src/theme/style_support.dart';
 
 /// Size of a `NeoButton` or `NeoIconButton`. Heights never go below
 /// `NeoMetrics.minTapTarget`.
@@ -49,64 +50,33 @@ enum NeoButtonKind {
   link,
 }
 
-/// The style sources of one button, strongest first.
-@immutable
-class NeoButtonLayers {
-  const NeoButtonLayers._(this._layers);
-
-  /// Sources for a button or icon button of [variant], with [style] from
-  /// the widget and [theme] from the context.
-  factory NeoButtonLayers.of({
-    required NeoThemeData neo,
-    required NeoButtonThemeData theme,
-    required NeoButtonKind kind,
-    required NeoButtonVariant variant,
-    required NeoButtonSize size,
-    required NeoButtonStyle? style,
-  }) {
-    if (kind == NeoButtonKind.link) {
-      return NeoButtonLayers._([style, theme.link, _linkDefaults(neo)]);
-    }
-    final themed = switch (variant) {
-      NeoButtonVariant.primary => theme.primary,
-      NeoButtonVariant.secondary => theme.secondary,
-      NeoButtonVariant.accent => theme.accent,
-      NeoButtonVariant.danger => theme.danger,
-    };
-    return NeoButtonLayers._([
-      style,
-      if (kind == NeoButtonKind.icon) theme.icon,
-      themed,
-      theme.style,
-      _defaults(neo, kind, variant, size),
-    ]);
+/// The style sources of one button, strongest first: [style] from the
+/// widget, then [theme]'s styles for [kind] and [variant], then the
+/// defaults.
+NeoStyleLayers<NeoButtonStyle> neoButtonLayers({
+  required NeoThemeData neo,
+  required NeoButtonThemeData theme,
+  required NeoButtonKind kind,
+  required NeoButtonVariant variant,
+  required NeoButtonSize size,
+  required NeoButtonStyle? style,
+}) {
+  if (kind == NeoButtonKind.link) {
+    return NeoStyleLayers([style, theme.link, _linkDefaults(neo)]);
   }
-
-  final List<NeoButtonStyle?> _layers;
-
-  /// The first non-null value of a plain property.
-  T value<T extends Object>(T? Function(NeoButtonStyle style) get) {
-    for (final layer in _layers) {
-      if (layer == null) continue;
-      final result = get(layer);
-      if (result != null) return result;
-    }
-    throw StateError('Button defaults define every property.');
-  }
-
-  /// The first non-null value of a state property for [states]. Resolves
-  /// per state, so a layer that returns null for a state falls through.
-  T resolve<T extends Object>(
-    WidgetStateProperty<T?>? Function(NeoButtonStyle style) get,
-    Set<WidgetState> states,
-  ) {
-    for (final layer in _layers) {
-      if (layer == null) continue;
-      final result = get(layer)?.resolve(states);
-      if (result != null) return result;
-    }
-    throw StateError('Button defaults define every state property.');
-  }
+  final themed = switch (variant) {
+    NeoButtonVariant.primary => theme.primary,
+    NeoButtonVariant.secondary => theme.secondary,
+    NeoButtonVariant.accent => theme.accent,
+    NeoButtonVariant.danger => theme.danger,
+  };
+  return NeoStyleLayers([
+    style,
+    if (kind == NeoButtonKind.icon) theme.icon,
+    themed,
+    theme.style,
+    _defaults(neo, kind, variant, size),
+  ]);
 }
 
 NeoButtonStyle _defaults(
@@ -136,9 +106,9 @@ NeoButtonStyle _defaults(
   final lifted = offset + Offset(offset.dx.sign * 2, offset.dy.sign * 2);
 
   return NeoButtonStyle(
-    backgroundColor: _Enabled(background, c.disabled),
-    foregroundColor: _Enabled(foreground, c.onDisabled),
-    borderColor: _Enabled(c.border, c.onDisabled),
+    backgroundColor: EnabledOr(background, c.disabled),
+    foregroundColor: EnabledOr(foreground, c.onDisabled),
+    borderColor: EnabledOr(c.border, c.onDisabled),
     shadowColor: WidgetStatePropertyAll(c.shadow),
     shadowOffset: WidgetStateProperty.fromMap({
       WidgetState.disabled: Offset.zero,
@@ -187,18 +157,6 @@ NeoButtonStyle _linkDefaults(NeoThemeData neo) {
     textStyle: neo.typography.label,
     uppercase: true,
   );
-}
-
-/// [enabled] in every state but disabled.
-class _Enabled implements WidgetStateProperty<Color> {
-  const _Enabled(this.enabled, this.disabled);
-
-  final Color enabled;
-  final Color disabled;
-
-  @override
-  Color resolve(Set<WidgetState> states) =>
-      states.contains(WidgetState.disabled) ? disabled : enabled;
 }
 
 /// The label of a button: optional icons around text, as one paragraph so
@@ -275,7 +233,7 @@ class NeoButtonCore extends StatelessWidget {
   });
 
   /// Style sources, strongest first.
-  final NeoButtonLayers layers;
+  final NeoStyleLayers<NeoButtonStyle> layers;
 
   /// See `NeoInteraction.onPressed`.
   final VoidCallback? onPressed;

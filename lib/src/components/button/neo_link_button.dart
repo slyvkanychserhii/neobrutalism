@@ -67,7 +67,7 @@ class NeoLinkButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final neo = context.neo;
-    final layers = NeoButtonLayers.of(
+    final layers = neoButtonLayers(
       neo: neo,
       theme: NeoButtonTheme.of(context),
       kind: NeoButtonKind.link,
