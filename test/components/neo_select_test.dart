@@ -417,7 +417,8 @@ void main() {
     });
   });
 
-  testWidgets('scrolling the page closes it', (tester) async {
+  testWidgets('the menu stays open and follows the box as the page '
+      'scrolls', (tester) async {
     final focus = FocusNode();
     addTearDown(focus.dispose);
     final scroll = ScrollController();
@@ -439,22 +440,85 @@ void main() {
     );
     await tester.tap(find.text('Pick one'));
     await tester.pumpAndSettle();
-    expect(_menu, findsOneWidget);
-    // A scroll that is not a tap, as with a mouse wheel or a fling.
-    scroll.animateTo(
-      200,
-      duration: const Duration(milliseconds: 100),
-      curve: Curves.linear,
+    Rect box() => tester.getRect(
+      find
+          .descendant(
+            of: find.byType(NeoSelect<String>),
+            matching: find.byType(NeoSurfaceBox),
+          )
+          .first,
     );
+    Rect menu() => tester.getRect(
+      find.descendant(of: _menu, matching: find.byType(NeoSurfaceBox)).first,
+    );
+    final gap = menu().top - box().bottom;
+
+    // A drag on the page scrolls it: no tap, so nothing closes.
+    // Below the menu, on the page.
+    await tester.dragFrom(Offset(box().center.dx, 550), const Offset(0, -60));
+    await tester.pumpAndSettle();
+    expect(scroll.offset, greaterThan(0));
+    expect(_menu, findsOneWidget);
+    expect(menu().top - box().bottom, gap);
+    expect(menu().left, box().left);
+
+    // A scroll that is not a drag, as with a mouse wheel.
+    scroll.jumpTo(10);
+    await tester.pump();
+    expect(_menu, findsOneWidget);
+    expect(menu().top - box().bottom, gap);
+
+    // The items still take taps where they are now.
+    await tester.tap(_item('Date'));
     await tester.pumpAndSettle();
     expect(_menu, findsNothing);
-    // The focus stays on the box, as on a text field.
+    expect(find.text('Date'), findsOneWidget);
     expect(focus.hasFocus, isTrue);
+  });
 
-    // A drag on the page scrolls it and keeps the focus too.
-    await tester.dragFrom(const Offset(20, 500), const Offset(0, 100));
+  testWidgets('moving in a long menu does not scroll the page', (tester) async {
+    final focus = FocusNode();
+    addTearDown(focus.dispose);
+    final scroll = ScrollController();
+    addTearDown(scroll.dispose);
+    final many = [
+      for (var i = 0; i < 40; i++)
+        NeoSelectItem(value: 'v$i', label: 'Item $i'),
+    ];
+    await tester.pumpWidget(
+      overlayApp(
+        SingleChildScrollView(
+          controller: scroll,
+          child: Column(
+            children: [
+              const SizedBox(height: 40),
+              _Host(items: many, focusNode: focus),
+              const SizedBox(height: 2000),
+            ],
+          ),
+        ),
+        alignment: Alignment.topCenter,
+      ),
+    );
+    focus.requestFocus();
+    await tester.pump();
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     await tester.pumpAndSettle();
-    expect(focus.hasFocus, isTrue);
+    for (var i = 0; i < 12; i++) {
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      await tester.pumpAndSettle();
+    }
+    expect(scroll.offset, 0);
+    final menu = tester.getRect(
+      find.descendant(of: _menu, matching: find.byType(NeoSurfaceBox)).first,
+    );
+    final focused = tester.getRect(
+      find.ancestor(
+        of: _item('Item 12'),
+        matching: find.byType(NeoInteraction),
+      ),
+    );
+    expect(menu.top <= focused.top && focused.bottom <= menu.bottom, isTrue);
   });
 
   testWidgets('disabled: no menu, the disabled look', (tester) async {

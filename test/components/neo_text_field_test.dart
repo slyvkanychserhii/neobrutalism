@@ -644,9 +644,12 @@ void main() {
     testWidgets('a scroll keeps the focus', (tester) async {
       final focus = FocusNode();
       addTearDown(focus.dispose);
+      final scroll = ScrollController();
+      addTearDown(scroll.dispose);
       await tester.pumpWidget(
         overlayApp(
           SingleChildScrollView(
+            controller: scroll,
             child: Column(
               children: [
                 const SizedBox(height: 200),
@@ -661,9 +664,13 @@ void main() {
       await tester.tap(_editable);
       await tester.pumpAndSettle();
       expect(focus.hasFocus, isTrue);
-      // A drag that starts outside the field scrolls the page.
-      await tester.dragFrom(const Offset(20, 500), const Offset(0, -150));
+      // A drag that starts outside the field, on the page, scrolls it.
+      await tester.dragFrom(
+        Offset(tester.getCenter(_editable).dx, 500),
+        const Offset(0, -150),
+      );
       await tester.pumpAndSettle();
+      expect(scroll.offset, greaterThan(0));
       expect(focus.hasFocus, isTrue);
     }, variant: TargetPlatformVariant.all());
 

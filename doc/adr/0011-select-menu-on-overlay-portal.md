@@ -61,3 +61,19 @@ place; Material's `DropdownMenu` closes then, and so should the select.
   keyboard) and goldens.
 - Type-to-search and a filterable select are not included; they can be
   added later on the same menu.
+
+## Implementation notes (the menu follows a scroll)
+
+Closing the menu when the page scrolls proved wrong in use: a drag to
+see what is around the select closed what was just opened. The menu now
+stays open and moves with the box instead:
+
+- It follows the box with a `CompositedTransformFollower` linked to the
+  box (as `RawAutocomplete` does), so it keeps its place under or above
+  the box while the page scrolls, with no frame of lag, and its items
+  take taps where they are drawn.
+- The room around the box when the menu opens still decides its side
+  and height; they do not change while it is open.
+- A scroll or a drag of the page keeps the menu and the focus; only a
+  tap outside closes it and takes the focus away. The bullet on closing
+  when the nearest `Scrollable` scrolls no longer holds.

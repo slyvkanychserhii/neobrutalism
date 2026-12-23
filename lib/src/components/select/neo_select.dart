@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:neobrutalism/src/components/text_field/text_field_defaults.dart';
@@ -46,8 +47,9 @@ class NeoSelectItem<T> {
 ///
 /// * A tap, Enter, Space or an arrow key opens the menu; the arrows move
 ///   between the items, Enter or Space chooses one, Escape closes it.
-/// * A tap outside the menu, Tab or scrolling the page closes it. A tap
-///   outside also takes the focus away; a scroll leaves it on the box.
+/// * A tap outside the menu or Tab closes it; a tap outside also takes
+///   the focus away. While the page scrolls the menu stays open and moves
+///   with the box.
 /// * The box shows the focus ring while its menu is open and while it has
 ///   the keyboard's focus; after a tap chose an item it keeps the focus
 ///   without the ring.
@@ -135,6 +137,8 @@ class NeoSelect<T> extends StatefulWidget {
 class _NeoSelectState<T> extends State<NeoSelect<T>> {
   final OverlayPortalController _menu = OverlayPortalController();
   final GlobalKey _boxKey = GlobalKey();
+  // The menu follows the box, also while the page scrolls.
+  final LayerLink _link = LayerLink();
   // Taps on the box and on the menu are not "outside".
   final Object _tapGroup = Object();
   final FocusScopeNode _menuScope = FocusScopeNode(debugLabel: 'Select menu');
@@ -142,7 +146,6 @@ class _NeoSelectState<T> extends State<NeoSelect<T>> {
     if (mounted) _dismiss();
   });
   FocusNode? _ownFocusNode;
-  ScrollPosition? _scroll;
 
   FocusNode get _focusNode =>
       widget.focusNode ?? (_ownFocusNode ??= FocusNode(debugLabel: 'Select'));
@@ -157,17 +160,6 @@ class _NeoSelectState<T> extends State<NeoSelect<T>> {
   }
 
   @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    // Scrolling the page would leave the menu behind: it closes instead.
-    final scroll = Scrollable.maybeOf(context)?.position;
-    if (scroll != _scroll) {
-      _scroll?.isScrollingNotifier.removeListener(_scrolled);
-      _scroll = scroll?..isScrollingNotifier.addListener(_scrolled);
-    }
-  }
-
-  @override
   void didUpdateWidget(NeoSelect<T> oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (!_enabled && _menu.isShowing) {
@@ -179,15 +171,9 @@ class _NeoSelectState<T> extends State<NeoSelect<T>> {
 
   @override
   void dispose() {
-    _scroll?.isScrollingNotifier.removeListener(_scrolled);
     _ownFocusNode?.dispose();
     _menuScope.dispose();
     super.dispose();
-  }
-
-  void _scrolled() {
-    // The focus stays on the box, as on a text field.
-    if (_scroll?.isScrollingNotifier.value ?? false) _close();
   }
 
   // A tap outside closes the menu and leaves the select, as it leaves a
@@ -267,6 +253,7 @@ class _NeoSelectState<T> extends State<NeoSelect<T>> {
       controller: _menu,
       overlayChildBuilder: (context) => _MenuHost<T>(
         anchorKey: _boxKey,
+        link: _link,
         tapGroup: _tapGroup,
         items: widget.items,
         value: widget.value,
@@ -356,7 +343,7 @@ class _NeoSelectState<T> extends State<NeoSelect<T>> {
     final textStyle = layers.value((s) => s.textStyle);
     final hint = widget.hint;
     final prefix = widget.prefix ?? chosen?.icon;
-    return NeoSurface(
+    final surface = NeoSurface(
       key: _boxKey,
       focused: states.contains(WidgetState.focused),
       color: color((s) => s.backgroundColor),
@@ -405,13 +392,15 @@ class _NeoSelectState<T> extends State<NeoSelect<T>> {
         ),
       ),
     );
+    return CompositedTransformTarget(link: _link, child: surface);
   }
 }
 
-/// The menu, placed by the box in the overlay.
+/// The menu, in the overlay, following the box.
 class _MenuHost<T> extends StatelessWidget {
   const _MenuHost({
     required this.anchorKey,
+    required this.link,
     required this.tapGroup,
     required this.items,
     required this.value,
@@ -423,6 +412,7 @@ class _MenuHost<T> extends StatelessWidget {
   });
 
   final GlobalKey anchorKey;
+  final LayerLink link;
   final Object tapGroup;
   final List<NeoSelectItem<T>> items;
   final T? value;
@@ -438,84 +428,173 @@ class _MenuHost<T> extends StatelessWidget {
     final overlayBox = Overlay.of(context).context.findRenderObject();
     if (anchorBox is! RenderBox ||
         overlayBox is! RenderBox ||
-        !anchorBox.hasSize) {
+        !anchorBox.hasSize ||
+        !overlayBox.hasSize) {
       return const SizedBox.shrink();
     }
-    final anchor =
-        anchorBox.localToGlobal(Offset.zero, ancestor: overlayBox) &
-        anchorBox.size;
+    // The room around the box when the menu opens decides its side and
+    // its height; then it follows the box, as the page scrolls too.
+    final top = anchorBox.localToGlobal(Offset.zero, ancestor: overlayBox).dy;
     final media = MediaQuery.of(context);
-    return CustomSingleChildLayout(
-      delegate: _MenuLayout(
-        anchor: anchor,
-        gap: style.value((s) => s.gap),
-        maxHeight: style.value((s) => s.maxHeight),
-        margin: media.padding + media.viewInsets,
-      ),
-      child: TapRegion(
-        groupId: tapGroup,
-        child: _Menu<T>(
-          items: items,
-          value: value,
-          style: style,
-          scope: scope,
-          onChosen: onChosen,
-          onDismiss: onDismiss,
-          onLeave: onLeave,
+    final margin = media.padding + media.viewInsets;
+    final gap = style.value((s) => s.gap);
+    return Align(
+      alignment: AlignmentDirectional.topStart,
+      child: CompositedTransformFollower(
+        link: link,
+        showWhenUnlinked: false,
+        child: _MenuPlacement(
+          anchor: Size.copy(anchorBox.size),
+          gap: gap,
+          maxHeight: style.value((s) => s.maxHeight),
+          below:
+              overlayBox.size.height -
+              margin.bottom -
+              top -
+              anchorBox.size.height -
+              gap,
+          above: top - gap - margin.top,
+          child: TapRegion(
+            groupId: tapGroup,
+            child: _Menu<T>(
+              items: items,
+              value: value,
+              style: style,
+              scope: scope,
+              onChosen: onChosen,
+              onDismiss: onDismiss,
+              onLeave: onLeave,
+            ),
+          ),
         ),
       ),
     );
   }
 }
 
-/// Below the anchor, as wide as it, or above it when the menu does not fit
-/// below and there is more room above; never past the screen's padding.
-class _MenuLayout extends SingleChildLayoutDelegate {
-  _MenuLayout({
+/// Places the menu below the box, as wide as it, or above it when the menu
+/// does not fit below and there is more room above. Sized as the box, it
+/// paints and takes taps outside itself.
+class _MenuPlacement extends SingleChildRenderObjectWidget {
+  const _MenuPlacement({
     required this.anchor,
     required this.gap,
     required this.maxHeight,
-    required this.margin,
+    required this.below,
+    required this.above,
+    required super.child,
   });
 
-  final Rect anchor;
+  final Size anchor;
   final double gap;
   final double maxHeight;
-  final EdgeInsets margin;
-
-  double _below(Size size) => size.height - margin.bottom - anchor.bottom - gap;
-
-  double _above() => anchor.top - gap - margin.top;
+  final double below;
+  final double above;
 
   @override
-  BoxConstraints getConstraintsForChild(BoxConstraints constraints) {
-    final room = math.max(_below(constraints.biggest), _above());
-    return BoxConstraints.tightFor(
-      width: anchor.width,
-    ).copyWith(maxHeight: math.max(0, math.min(maxHeight, room)));
+  _RenderMenuPlacement createRenderObject(BuildContext context) =>
+      _RenderMenuPlacement(
+        anchor: anchor,
+        gap: gap,
+        maxHeight: maxHeight,
+        below: below,
+        above: above,
+      );
+
+  @override
+  void updateRenderObject(
+    BuildContext context,
+    _RenderMenuPlacement renderObject,
+  ) {
+    renderObject
+      ..anchor = anchor
+      ..gap = gap
+      ..maxHeight = maxHeight
+      ..below = below
+      ..above = above;
+  }
+}
+
+class _RenderMenuPlacement extends RenderShiftedBox {
+  _RenderMenuPlacement({
+    required Size anchor,
+    required double gap,
+    required double maxHeight,
+    required double below,
+    required double above,
+  }) : _anchor = anchor,
+       _gap = gap,
+       _maxHeight = maxHeight,
+       _below = below,
+       _above = above,
+       super(null);
+
+  Size get anchor => _anchor;
+  Size _anchor;
+  set anchor(Size value) {
+    if (value == _anchor) return;
+    _anchor = value;
+    markNeedsLayout();
+  }
+
+  double get gap => _gap;
+  double _gap;
+  set gap(double value) {
+    if (value == _gap) return;
+    _gap = value;
+    markNeedsLayout();
+  }
+
+  double get maxHeight => _maxHeight;
+  double _maxHeight;
+  set maxHeight(double value) {
+    if (value == _maxHeight) return;
+    _maxHeight = value;
+    markNeedsLayout();
+  }
+
+  double get below => _below;
+  double _below;
+  set below(double value) {
+    if (value == _below) return;
+    _below = value;
+    markNeedsLayout();
+  }
+
+  double get above => _above;
+  double _above;
+  set above(double value) {
+    if (value == _above) return;
+    _above = value;
+    markNeedsLayout();
   }
 
   @override
-  Offset getPositionForChild(Size size, Size childSize) {
-    final below = _below(size);
-    final top = childSize.height <= below || below >= _above()
-        ? anchor.bottom + gap
-        : anchor.top - gap - childSize.height;
-    final left = anchor.left
-        .clamp(
-          margin.left,
-          math.max(margin.left, size.width - margin.right - childSize.width),
-        )
-        .toDouble();
-    return Offset(left, top);
+  void performLayout() {
+    size = constraints.constrain(anchor);
+    final child = this.child;
+    if (child == null) return;
+    final room = math.max(below, above);
+    child.layout(
+      BoxConstraints(
+        minWidth: anchor.width,
+        maxWidth: anchor.width,
+        maxHeight: math.max(0, math.min(maxHeight, room)),
+      ),
+      parentUsesSize: true,
+    );
+    final height = child.size.height;
+    final up = height > below && above > below;
+    (child.parentData! as BoxParentData).offset = Offset(
+      0,
+      up ? -gap - height : anchor.height + gap,
+    );
   }
 
+  // The menu lies outside this box, which has the box's size.
   @override
-  bool shouldRelayout(_MenuLayout oldDelegate) =>
-      anchor != oldDelegate.anchor ||
-      gap != oldDelegate.gap ||
-      maxHeight != oldDelegate.maxHeight ||
-      margin != oldDelegate.margin;
+  bool hitTest(BoxHitTestResult result, {required Offset position}) =>
+      hitTestChildren(result, position: position);
 }
 
 class _Menu<T> extends StatefulWidget {
