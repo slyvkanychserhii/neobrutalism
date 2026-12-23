@@ -29,12 +29,9 @@ class _Colors extends StatelessWidget {
     final pairs = <(String, Color, Color)>[
       ('background', c.background, c.onBackground),
       ('surface', c.surface, c.onSurface),
-      ('surfaceMuted', c.surfaceMuted, c.onSurfaceMuted),
       ('primary', c.primary, c.onPrimary),
       ('accent', c.accent, c.onAccent),
       ('danger', c.danger, c.onDanger),
-      ('success', c.success, c.onSuccess),
-      ('warning', c.warning, c.onWarning),
       ('inverse', c.inverse, c.onInverse),
       ('disabled', c.disabled, c.onDisabled),
     ];

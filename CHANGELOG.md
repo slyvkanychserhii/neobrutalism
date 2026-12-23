@@ -3,7 +3,8 @@
 - Package skeleton: lints, CI, bundled Oswald and Manrope fonts, example gallery.
 - Theme: `NeoPalette`, `NeoColors` (light and dark), `NeoMetrics`,
   `NeoSpacing`, `NeoTypography`, `NeoMotion`, `NeoThemeData`, `NeoTheme`,
-  `AnimatedNeoTheme` and `context.neo`.
+  `AnimatedNeoTheme` and `context.neo`. `NeoColors` has only the roles
+  components use: a color comes with the component that needs it.
 - Primitives: `NeoSurface` (border, hard shadow that is part of its size,
   paint-only press, focus ring) on a custom `RenderNeoSurface`, and
   `NeoInteraction` (pointer, keyboard, focus, hover, instant press,

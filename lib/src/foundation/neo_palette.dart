@@ -23,10 +23,6 @@ class NeoPalette with Diagnosticable {
     this.primary = const Color(0xFF1A4BFF),
     this.accent = const Color(0xFFD4F534),
     this.danger = const Color(0xFFD12B13),
-    this.success = const Color(0xFF1E7A3C),
-    this.warning = const Color(0xFFFFB800),
-    this.hairlineLight = const Color(0xFFCFCABE),
-    this.hairlineDark = const Color(0xFF4A4843),
   });
 
   /// The default palette.
@@ -38,8 +34,7 @@ class NeoPalette with Diagnosticable {
   /// Light background.
   final Color paper;
 
-  /// Light surfaces (cards, fields); text on [primary], [danger] and
-  /// [success].
+  /// Light surfaces (cards, fields); text on [primary] and [danger].
   final Color white;
 
   /// Quiet light fills: disabled controls, tracks.
@@ -71,18 +66,6 @@ class NeoPalette with Diagnosticable {
   /// Destructive actions and errors. [white] on it must reach 4.5:1.
   final Color danger;
 
-  /// Positive status. [white] on it must reach 4.5:1.
-  final Color success;
-
-  /// Caution status. [ink] on it must reach 4.5:1.
-  final Color warning;
-
-  /// Decorative lines in the light theme; never text.
-  final Color hairlineLight;
-
-  /// Decorative lines in the dark theme; never text.
-  final Color hairlineDark;
-
   /// Returns a copy with the given colors replaced.
   NeoPalette copyWith({
     Color? ink,
@@ -97,10 +80,6 @@ class NeoPalette with Diagnosticable {
     Color? primary,
     Color? accent,
     Color? danger,
-    Color? success,
-    Color? warning,
-    Color? hairlineLight,
-    Color? hairlineDark,
   }) {
     return NeoPalette(
       ink: ink ?? this.ink,
@@ -115,10 +94,6 @@ class NeoPalette with Diagnosticable {
       primary: primary ?? this.primary,
       accent: accent ?? this.accent,
       danger: danger ?? this.danger,
-      success: success ?? this.success,
-      warning: warning ?? this.warning,
-      hairlineLight: hairlineLight ?? this.hairlineLight,
-      hairlineDark: hairlineDark ?? this.hairlineDark,
     );
   }
 
@@ -137,11 +112,7 @@ class NeoPalette with Diagnosticable {
         other.paperOnNightMuted == paperOnNightMuted &&
         other.primary == primary &&
         other.accent == accent &&
-        other.danger == danger &&
-        other.success == success &&
-        other.warning == warning &&
-        other.hairlineLight == hairlineLight &&
-        other.hairlineDark == hairlineDark;
+        other.danger == danger;
   }
 
   @override
@@ -158,10 +129,6 @@ class NeoPalette with Diagnosticable {
     primary,
     accent,
     danger,
-    success,
-    warning,
-    hairlineLight,
-    hairlineDark,
   );
 
   @override
@@ -192,22 +159,6 @@ class NeoPalette with Diagnosticable {
       )
       ..add(ColorProperty('primary', primary, defaultValue: d.primary))
       ..add(ColorProperty('accent', accent, defaultValue: d.accent))
-      ..add(ColorProperty('danger', danger, defaultValue: d.danger))
-      ..add(ColorProperty('success', success, defaultValue: d.success))
-      ..add(ColorProperty('warning', warning, defaultValue: d.warning))
-      ..add(
-        ColorProperty(
-          'hairlineLight',
-          hairlineLight,
-          defaultValue: d.hairlineLight,
-        ),
-      )
-      ..add(
-        ColorProperty(
-          'hairlineDark',
-          hairlineDark,
-          defaultValue: d.hairlineDark,
-        ),
-      );
+      ..add(ColorProperty('danger', danger, defaultValue: d.danger));
   }
 }

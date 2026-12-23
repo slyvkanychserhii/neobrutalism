@@ -105,7 +105,7 @@ class _Sheet extends StatelessWidget {
                 child: SizedBox(
                   width: 140,
                   height: 48,
-                  child: ColoredBox(color: c.warning),
+                  child: ColoredBox(color: c.accent),
                 ),
               ),
             ),

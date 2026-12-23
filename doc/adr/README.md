@@ -15,3 +15,4 @@ earlier one instead.
 | [0007](0007-quality-gates.md) | Quality gates | Accepted |
 | [0008](0008-shadow-inside-bounds.md) | Hard shadow is part of the surface's size | Accepted |
 | [0009](0009-material-symbols-icons.md) | Icons from Material Symbols Sharp | Accepted |
+| [0010](0010-colors-follow-components.md) | A color comes with the component that needs it | Accepted |

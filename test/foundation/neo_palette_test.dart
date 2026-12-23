@@ -19,10 +19,6 @@ void main() {
     primary: Color(0xFF01010A),
     accent: Color(0xFF01010B),
     danger: Color(0xFF01010C),
-    success: Color(0xFF01010D),
-    warning: Color(0xFF01010E),
-    hairlineLight: Color(0xFF01010F),
-    hairlineDark: Color(0xFF010110),
   );
 
   testValueClass(
@@ -42,10 +38,6 @@ void main() {
       primary: b.primary,
       accent: b.accent,
       danger: b.danger,
-      success: b.success,
-      warning: b.warning,
-      hairlineLight: b.hairlineLight,
-      hairlineDark: b.hairlineDark,
     ),
     withField: {
       'ink': () => a.copyWith(ink: b.ink),
@@ -61,10 +53,6 @@ void main() {
       'primary': () => a.copyWith(primary: b.primary),
       'accent': () => a.copyWith(accent: b.accent),
       'danger': () => a.copyWith(danger: b.danger),
-      'success': () => a.copyWith(success: b.success),
-      'warning': () => a.copyWith(warning: b.warning),
-      'hairlineLight': () => a.copyWith(hairlineLight: b.hairlineLight),
-      'hairlineDark': () => a.copyWith(hairlineDark: b.hairlineDark),
     },
   );
 }
