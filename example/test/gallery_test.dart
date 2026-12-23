@@ -87,6 +87,16 @@ void main() {
     // Digits and spaces only.
     expect(find.text('3012345678'), findsOneWidget);
 
+    final country = find.text('Choose a country');
+    await tester.ensureVisible(country);
+    await tester.pumpAndSettle();
+    await tester.tap(country);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Germany').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Choose a country'), findsNothing);
+    expect(find.text('Germany'), findsOneWidget);
+
     await tester.tap(find.text('DARK'));
     await tester.pumpAndSettle();
     final context = tester.element(find.text('LIGHT'));

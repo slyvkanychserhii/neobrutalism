@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -579,7 +578,11 @@ void main() {
       await gesture.up();
     }, variant: const TargetPlatformVariant({TargetPlatform.macOS}));
 
-    testWidgets('a tap elsewhere does what Flutter fields do', (tester) async {
+    testWidgets('a tap elsewhere leaves the field, on every platform', (
+      tester,
+    ) async {
+      final focus = FocusNode();
+      addTearDown(focus.dispose);
       await tester.pumpWidget(
         overlayApp(
           ColoredBox(
@@ -589,6 +592,7 @@ void main() {
                 child: SizedBox(
                   width: 300,
                   child: NeoTextField(
+                    focusNode: focus,
                     controller: TextEditingController(text: 'hello world'),
                   ),
                 ),
@@ -602,19 +606,65 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.byType(NeoTextSelectionToolbar), findsOneWidget);
+      expect(focus.hasFocus, isTrue);
       await tester.tapAt(const Offset(5, 590));
       await tester.pumpAndSettle();
-      // Phones keep the focus, and the menu; desktops drop both.
-      final phone = switch (defaultTargetPlatform) {
-        TargetPlatform.android ||
-        TargetPlatform.iOS ||
-        TargetPlatform.fuchsia => true,
-        _ => false,
-      };
-      expect(
-        find.byType(NeoTextSelectionToolbar),
-        phone ? findsOneWidget : findsNothing,
+      expect(focus.hasFocus, isFalse);
+      expect(find.byType(NeoTextSelectionToolbar), findsNothing);
+    }, variant: TargetPlatformVariant.all());
+
+    testWidgets('a tap on another field moves the focus there', (tester) async {
+      final first = FocusNode();
+      final second = FocusNode();
+      addTearDown(first.dispose);
+      addTearDown(second.dispose);
+      await tester.pumpWidget(
+        overlayApp(
+          SizedBox(
+            width: 300,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                NeoTextField(focusNode: first),
+                NeoTextField(focusNode: second),
+              ],
+            ),
+          ),
+        ),
       );
+      await tester.tap(find.byType(EditableText).first);
+      await tester.pumpAndSettle();
+      expect(first.hasFocus, isTrue);
+      await tester.tap(find.byType(EditableText).last);
+      await tester.pumpAndSettle();
+      expect(first.hasFocus, isFalse);
+      expect(second.hasFocus, isTrue);
+    }, variant: TargetPlatformVariant.all());
+
+    testWidgets('a scroll keeps the focus', (tester) async {
+      final focus = FocusNode();
+      addTearDown(focus.dispose);
+      await tester.pumpWidget(
+        overlayApp(
+          SingleChildScrollView(
+            child: Column(
+              children: [
+                const SizedBox(height: 200),
+                SizedBox(width: 300, child: NeoTextField(focusNode: focus)),
+                const SizedBox(height: 2000),
+              ],
+            ),
+          ),
+          alignment: Alignment.topCenter,
+        ),
+      );
+      await tester.tap(_editable);
+      await tester.pumpAndSettle();
+      expect(focus.hasFocus, isTrue);
+      // A drag that starts outside the field scrolls the page.
+      await tester.dragFrom(const Offset(20, 500), const Offset(0, -150));
+      await tester.pumpAndSettle();
+      expect(focus.hasFocus, isTrue);
     }, variant: TargetPlatformVariant.all());
 
     testWidgets('a tap shows the cursor handle, as Flutter fields do', (

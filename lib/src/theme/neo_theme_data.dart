@@ -11,6 +11,7 @@ import 'package:neobrutalism/src/theme/card/neo_card_style.dart';
 import 'package:neobrutalism/src/theme/checkbox/neo_checkbox_style.dart';
 import 'package:neobrutalism/src/theme/chip/neo_chip_style.dart';
 import 'package:neobrutalism/src/theme/divider/neo_divider_style.dart';
+import 'package:neobrutalism/src/theme/menu/neo_menu_style.dart';
 import 'package:neobrutalism/src/theme/radio/neo_radio_style.dart';
 import 'package:neobrutalism/src/theme/switch/neo_switch_style.dart';
 import 'package:neobrutalism/src/theme/text_field/neo_text_field_style.dart';
@@ -43,6 +44,7 @@ class NeoThemeData with Diagnosticable {
     NeoRadioStyle radio = const NeoRadioStyle(),
     NeoSwitchStyle switchStyle = const NeoSwitchStyle(),
     NeoTextFieldStyle textField = const NeoTextFieldStyle(),
+    NeoMenuStyle menu = const NeoMenuStyle(),
   }) {
     return NeoThemeData.raw(
       colors:
@@ -64,6 +66,7 @@ class NeoThemeData with Diagnosticable {
       radio: radio,
       switchStyle: switchStyle,
       textField: textField,
+      menu: menu,
     );
   }
 
@@ -83,6 +86,7 @@ class NeoThemeData with Diagnosticable {
     NeoRadioStyle radio = const NeoRadioStyle(),
     NeoSwitchStyle switchStyle = const NeoSwitchStyle(),
     NeoTextFieldStyle textField = const NeoTextFieldStyle(),
+    NeoMenuStyle menu = const NeoMenuStyle(),
   }) => NeoThemeData(
     palette: palette,
     metrics: metrics,
@@ -98,6 +102,7 @@ class NeoThemeData with Diagnosticable {
     radio: radio,
     switchStyle: switchStyle,
     textField: textField,
+    menu: menu,
   );
 
   /// A dark theme.
@@ -116,6 +121,7 @@ class NeoThemeData with Diagnosticable {
     NeoRadioStyle radio = const NeoRadioStyle(),
     NeoSwitchStyle switchStyle = const NeoSwitchStyle(),
     NeoTextFieldStyle textField = const NeoTextFieldStyle(),
+    NeoMenuStyle menu = const NeoMenuStyle(),
   }) => NeoThemeData(
     brightness: Brightness.dark,
     palette: palette,
@@ -132,6 +138,7 @@ class NeoThemeData with Diagnosticable {
     radio: radio,
     switchStyle: switchStyle,
     textField: textField,
+    menu: menu,
   );
 
   /// Creates a theme with every part given explicitly.
@@ -150,6 +157,7 @@ class NeoThemeData with Diagnosticable {
     this.radio = const NeoRadioStyle(),
     this.switchStyle = const NeoSwitchStyle(),
     this.textField = const NeoTextFieldStyle(),
+    this.menu = const NeoMenuStyle(),
   });
 
   /// Semantic colors.
@@ -194,6 +202,9 @@ class NeoThemeData with Diagnosticable {
   /// Style of `NeoTextField`.
   final NeoTextFieldStyle textField;
 
+  /// Default style of menus, such as the list of a `NeoSelect`.
+  final NeoMenuStyle menu;
+
   /// Whether the theme is light or dark.
   Brightness get brightness => colors.brightness;
 
@@ -216,6 +227,7 @@ class NeoThemeData with Diagnosticable {
     NeoRadioStyle? radio,
     NeoSwitchStyle? switchStyle,
     NeoTextFieldStyle? textField,
+    NeoMenuStyle? menu,
   }) {
     return NeoThemeData.raw(
       colors: colors ?? this.colors,
@@ -232,6 +244,7 @@ class NeoThemeData with Diagnosticable {
       radio: radio ?? this.radio,
       switchStyle: switchStyle ?? this.switchStyle,
       textField: textField ?? this.textField,
+      menu: menu ?? this.menu,
     );
   }
 
@@ -253,6 +266,7 @@ class NeoThemeData with Diagnosticable {
       radio: NeoRadioStyle.lerp(a.radio, b.radio, t)!,
       switchStyle: NeoSwitchStyle.lerp(a.switchStyle, b.switchStyle, t)!,
       textField: NeoTextFieldStyle.lerp(a.textField, b.textField, t)!,
+      menu: NeoMenuStyle.lerp(a.menu, b.menu, t)!,
     );
   }
 
@@ -273,7 +287,8 @@ class NeoThemeData with Diagnosticable {
         other.checkbox == checkbox &&
         other.radio == radio &&
         other.switchStyle == switchStyle &&
-        other.textField == textField;
+        other.textField == textField &&
+        other.menu == menu;
   }
 
   @override
@@ -292,6 +307,7 @@ class NeoThemeData with Diagnosticable {
     radio,
     switchStyle,
     textField,
+    menu,
   );
 
   @override
@@ -311,6 +327,7 @@ class NeoThemeData with Diagnosticable {
       ..add(DiagnosticsProperty<NeoCheckboxStyle>('checkbox', checkbox))
       ..add(DiagnosticsProperty<NeoRadioStyle>('radio', radio))
       ..add(DiagnosticsProperty<NeoSwitchStyle>('switchStyle', switchStyle))
-      ..add(DiagnosticsProperty<NeoTextFieldStyle>('textField', textField));
+      ..add(DiagnosticsProperty<NeoTextFieldStyle>('textField', textField))
+      ..add(DiagnosticsProperty<NeoMenuStyle>('menu', menu));
   }
 }

@@ -6,11 +6,12 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:neobrutalism/src/components/text_field/neo_text_magnifier.dart';
 import 'package:neobrutalism/src/components/text_field/neo_text_selection.dart';
+import 'package:neobrutalism/src/components/text_field/text_field_defaults.dart';
 import 'package:neobrutalism/src/foundation/neo_icons.dart';
 import 'package:neobrutalism/src/primitives/neo_interaction.dart';
+import 'package:neobrutalism/src/primitives/neo_outside_tap.dart';
 import 'package:neobrutalism/src/primitives/neo_surface.dart';
 import 'package:neobrutalism/src/theme/neo_theme.dart';
-import 'package:neobrutalism/src/theme/neo_theme_data.dart';
 import 'package:neobrutalism/src/theme/style_support.dart';
 import 'package:neobrutalism/src/theme/text_field/neo_text_field_style.dart';
 
@@ -32,7 +33,8 @@ import 'package:neobrutalism/src/theme/text_field/neo_text_field_style.dart';
 ///
 /// Its look comes from [style], then `NeoThemeData.textField`, then
 /// defaults derived from the theme. A focused field shows the focus ring
-/// of the kit, as every control does.
+/// of the kit, as every control does. A tap outside the field takes the
+/// focus away, on every platform; a scroll or a drag does not.
 class NeoTextField extends StatefulWidget {
   /// Creates a text field.
   const NeoTextField({
@@ -224,6 +226,10 @@ class _NeoTextFieldState extends State<NeoTextField>
   bool _showSelectionHandles = false;
   bool _revealed = false;
   Timer? _cursorHandleTimer;
+  // A tap outside leaves the field; a scroll does not.
+  late final _outsideTap = NeoOutsideTap(() {
+    if (mounted && _focusNode.hasFocus) _focusNode.unfocus();
+  });
   Set<String> _translateLabels = const {};
   // Kept: a new menu builder or magnifier makes EditableText recreate its
   // selection overlay, which hides the handles.
@@ -383,7 +389,7 @@ class _NeoTextFieldState extends State<NeoTextField>
     final layers = NeoStyleLayers<NeoTextFieldStyle>([
       widget.style,
       neo.textField,
-      _defaults(neo),
+      neoTextFieldDefaults(neo),
     ]);
     final states = _states;
     Color color(WidgetStateProperty<Color?>? Function(NeoTextFieldStyle) get) =>
@@ -423,6 +429,8 @@ class _NeoTextFieldState extends State<NeoTextField>
       key: editableTextKey,
       controller: _controller,
       focusNode: _focusNode,
+      onTapOutside: _outsideTap.down,
+      onTapUpOutside: _outsideTap.up,
       readOnly: widget.readOnly || !widget.enabled,
       obscureText: widget.obscureText && !_revealed,
       obscuringCharacter: widget.obscuringCharacter,
@@ -758,48 +766,4 @@ class _FieldButton extends StatelessWidget {
       ),
     );
   }
-}
-
-NeoTextFieldStyle _defaults(NeoThemeData neo) {
-  final c = neo.colors;
-  final m = neo.metrics;
-  final s = neo.spacing;
-  final offset = m.shadowOffsetSmall;
-  return NeoTextFieldStyle(
-    backgroundColor: EnabledOr(c.surface, c.disabled),
-    foregroundColor: EnabledOr(c.onSurface, c.onDisabled),
-    hintColor: EnabledOr(c.onSurfaceMuted, c.onDisabled),
-    borderColor: WidgetStateProperty.fromMap({
-      WidgetState.disabled: c.onDisabled,
-      WidgetState.error: c.danger,
-      WidgetState.any: c.border,
-    }),
-    shadowColor: WidgetStateProperty.fromMap({
-      WidgetState.error: c.danger,
-      WidgetState.any: c.shadow,
-    }),
-    shadowOffset: WidgetStateProperty.fromMap({
-      WidgetState.disabled: Offset.zero,
-      WidgetState.any: offset,
-    }),
-    iconColor: EnabledOr(c.onSurface, c.onDisabled),
-    labelColor: EnabledOr(c.onBackground, c.onDisabled),
-    helperColor: WidgetStateProperty.fromMap({
-      WidgetState.disabled: c.onDisabled,
-      WidgetState.error: c.danger,
-      WidgetState.any: c.onSurfaceMuted,
-    }),
-    cursorColor: c.onSurface,
-    selectionColor: c.accent.withValues(alpha: 0.6),
-    handleColor: c.accent,
-    borderWidth: m.borderWidth,
-    radius: m.radius,
-    padding: EdgeInsets.symmetric(horizontal: s.sm, vertical: s.xs),
-    minHeight: 48,
-    gap: s.xs,
-    iconSize: 24,
-    textStyle: neo.typography.body,
-    labelStyle: neo.typography.label,
-    helperStyle: neo.typography.caption,
-  );
 }

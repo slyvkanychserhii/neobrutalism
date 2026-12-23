@@ -21,6 +21,7 @@ void main() {
     radio: const NeoRadioStyle(size: 10),
     switchStyle: const NeoSwitchStyle(width: 11),
     textField: const NeoTextFieldStyle(minHeight: 12),
+    menu: const NeoMenuStyle(maxHeight: 13),
   );
 
   testValueClass(
@@ -42,6 +43,7 @@ void main() {
       radio: b.radio,
       switchStyle: b.switchStyle,
       textField: b.textField,
+      menu: b.menu,
     ),
     withField: {
       'colors': () => a.copyWith(colors: b.colors),
@@ -58,6 +60,7 @@ void main() {
       'radio': () => a.copyWith(radio: b.radio),
       'switchStyle': () => a.copyWith(switchStyle: b.switchStyle),
       'textField': () => a.copyWith(textField: b.textField),
+      'menu': () => a.copyWith(menu: b.menu),
     },
     lerp: NeoThemeData.lerp,
   );

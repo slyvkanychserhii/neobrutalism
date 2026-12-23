@@ -16,3 +16,4 @@ earlier one instead.
 | [0008](0008-shadow-inside-bounds.md) | Hard shadow is part of the surface's size | Accepted |
 | [0009](0009-material-symbols-icons.md) | Icons from Material Symbols Sharp | Accepted |
 | [0010](0010-colors-follow-components.md) | A color comes with the component that needs it | Accepted |
+| [0011](0011-select-menu-on-overlay-portal.md) | The select's menu is an `OverlayPortal` | Accepted |

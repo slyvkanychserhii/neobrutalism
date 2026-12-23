@@ -43,3 +43,11 @@
   `format` and `hint`.
 - `NeoTextMagnifier`: the magnifier over the text under the finger on
   Android and iOS, a bordered box with a hard shadow.
+- `NeoSelect` and `NeoSelectItem`: a field like `NeoTextField` that opens
+  a menu of choices below it, or above when there is more room there;
+  keyboard, outside tap and page scroll handled; the menu is styled by
+  `NeoMenuStyle` in `NeoThemeData.menu`.
+- `NeoInteraction.expanded`, `semanticValue` and `semanticHint` for
+  screen readers.
+- A tap outside a `NeoTextField` or a `NeoSelect` takes the focus away,
+  on every platform; scrolling the page keeps it.

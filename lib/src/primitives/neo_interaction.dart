@@ -43,6 +43,7 @@ class NeoInteraction extends StatefulWidget {
     this.mixed,
     this.toggled,
     this.inMutuallyExclusiveGroup,
+    this.expanded,
     this.focusNode,
     this.autofocus = false,
     this.statesController,
@@ -50,6 +51,8 @@ class NeoInteraction extends StatefulWidget {
     this.enableFeedback = true,
     this.isButton = true,
     this.semanticLabel,
+    this.semanticValue,
+    this.semanticHint,
     this.excludeSemantics = false,
   });
 
@@ -81,6 +84,10 @@ class NeoInteraction extends StatefulWidget {
   /// for radios.
   final bool? inMutuallyExclusiveGroup;
 
+  /// Whether what it opens (a menu, a list) is open, for screen readers.
+  /// Null for elements that open nothing.
+  final bool? expanded;
+
   /// Focus node; one is created when null.
   final FocusNode? focusNode;
 
@@ -105,6 +112,12 @@ class NeoInteraction extends StatefulWidget {
   /// [excludeSemantics] is true.
   final String? semanticLabel;
 
+  /// Value for screen readers, such as the chosen item of a select.
+  final String? semanticValue;
+
+  /// Hint for screen readers, such as helper or error text.
+  final String? semanticHint;
+
   /// Whether to hide the child's semantics, e.g. when [semanticLabel]
   /// already describes an icon-only button.
   final bool excludeSemantics;
@@ -124,7 +137,10 @@ class NeoInteraction extends StatefulWidget {
       ..add(DiagnosticsProperty<bool>('checked', checked, defaultValue: null))
       ..add(DiagnosticsProperty<bool>('mixed', mixed, defaultValue: null))
       ..add(DiagnosticsProperty<bool>('toggled', toggled, defaultValue: null))
-      ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null));
+      ..add(DiagnosticsProperty<bool>('expanded', expanded, defaultValue: null))
+      ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
+      ..add(StringProperty('semanticValue', semanticValue, defaultValue: null))
+      ..add(StringProperty('semanticHint', semanticHint, defaultValue: null));
   }
 }
 
@@ -285,7 +301,10 @@ class _NeoInteractionState extends State<NeoInteraction> {
       mixed: widget.mixed,
       toggled: widget.toggled,
       inMutuallyExclusiveGroup: widget.inMutuallyExclusiveGroup,
+      expanded: widget.expanded,
       label: widget.semanticLabel,
+      value: widget.semanticValue,
+      hint: widget.semanticHint,
       onTap: hasTap ? _handleTap : null,
       onLongPress: hasLongPress ? _handleLongPress : null,
       child: FocusableActionDetector(

@@ -22,6 +22,9 @@ class _FieldsPageState extends State<FieldsPage> {
   final _cardMask = NeoMaskFormatter('#### #### #### ####');
   String _phone = '';
   String _card = '';
+  String? _country;
+  String? _size = 'm';
+  String? _plan;
 
   @override
   void dispose() {
@@ -99,6 +102,71 @@ class _FieldsPageState extends State<FieldsPage> {
             Text(
               _search.isEmpty ? 'Nothing searched' : 'Searching: $_search',
               style: caption,
+            ),
+          ]),
+        ),
+        GallerySection(
+          'Select',
+          child: column([
+            NeoSelect<String>(
+              label: 'Country',
+              hint: 'Choose a country',
+              helper: 'Opens below, or above near the bottom',
+              value: _country,
+              items: const [
+                NeoSelectItem(value: 'ua', label: 'Ukraine'),
+                NeoSelectItem(value: 'de', label: 'Germany'),
+                NeoSelectItem(value: 'pl', label: 'Poland'),
+                NeoSelectItem(value: 'us', label: 'United States'),
+                NeoSelectItem(value: 'gb', label: 'United Kingdom'),
+                NeoSelectItem(value: 'fr', label: 'France'),
+                NeoSelectItem(value: 'es', label: 'Spain'),
+                NeoSelectItem(value: 'it', label: 'Italy'),
+                NeoSelectItem(value: 'nl', label: 'Netherlands'),
+                NeoSelectItem(value: 'se', label: 'Sweden'),
+              ],
+              onChanged: (v) => setState(() => _country = v),
+            ),
+            NeoSelect<String>(
+              label: 'Size',
+              value: _size,
+              items: const [
+                NeoSelectItem(value: 's', label: 'Small'),
+                NeoSelectItem(value: 'm', label: 'Medium'),
+                NeoSelectItem(value: 'l', label: 'Large'),
+                NeoSelectItem(
+                  value: 'xl',
+                  label: 'Extra large (sold out)',
+                  enabled: false,
+                ),
+              ],
+              onChanged: (v) => setState(() => _size = v),
+            ),
+            NeoSelect<String>(
+              label: 'Plan',
+              hint: 'Choose a plan',
+              error: _plan == null ? 'Choose a plan to go on' : null,
+              value: _plan,
+              items: const [
+                NeoSelectItem(
+                  value: 'free',
+                  label: 'Free',
+                  icon: Icon(NeoIcons.person),
+                ),
+                NeoSelectItem(
+                  value: 'team',
+                  label: 'Team',
+                  icon: Icon(NeoIcons.group),
+                ),
+              ],
+              onChanged: (v) => setState(() => _plan = v),
+            ),
+            const NeoSelect<String>(
+              label: 'Disabled',
+              hint: 'Cannot be changed',
+              value: null,
+              items: [],
+              onChanged: null,
             ),
           ]),
         ),
