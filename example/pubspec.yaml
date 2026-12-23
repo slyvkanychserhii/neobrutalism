@@ -17,3 +17,8 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   very_good_analysis: ^11.0.0
+
+flutter:
+  # Only for the Material Icons font used by the gallery's icons. The
+  # gallery imports no Material widgets.
+  uses-material-design: true

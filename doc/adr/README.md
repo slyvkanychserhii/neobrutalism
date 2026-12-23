@@ -10,6 +10,7 @@ earlier one instead.
 | [0002](0002-layers.md) | Layered package structure | Accepted |
 | [0003](0003-theme-model.md) | Own `InheritedTheme` with palette, colors, metrics | Accepted |
 | [0004](0004-component-style-pattern.md) | Style + Theme + Widget per component | Accepted |
-| [0005](0005-shadow-outside-bounds.md) | Hard shadow painted outside the bounds | Accepted |
+| [0005](0005-shadow-outside-bounds.md) | Hard shadow painted outside the bounds | Superseded by 0008 |
 | [0006](0006-bundled-fonts.md) | Oswald and Manrope bundled | Accepted |
 | [0007](0007-quality-gates.md) | Quality gates | Accepted |
+| [0008](0008-shadow-inside-bounds.md) | Hard shadow is part of the surface's size | Accepted |

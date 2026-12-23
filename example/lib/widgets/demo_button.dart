@@ -33,7 +33,7 @@ class DemoButton extends StatelessWidget {
       onPressed: onPressed,
       onLongPress: onLongPress,
       selected: selected,
-      builder: (context, states, press) {
+      builder: (context, states) {
         final disabled = states.contains(WidgetState.disabled);
         final isSelected = states.contains(WidgetState.selected);
         final hovered = states.contains(WidgetState.hovered);
@@ -49,15 +49,18 @@ class DemoButton extends StatelessWidget {
             : foregroundColor ?? c.onSurface;
         final offset = shadowOffset ?? neo.metrics.shadowOffset;
         return NeoSurface(
-          press: press,
+          pressed: states.contains(WidgetState.pressed),
           focused: states.contains(WidgetState.focused),
           color: fill,
           borderColor: disabled ? c.onDisabled : null,
           radius: radius,
-          // Hover lifts the box a little higher.
+          // Room for the resting shadow, so hover and disabling never
+          // change the size. Hover lifts the box a little higher; a
+          // press moves by the resting shadow.
+          shadowSpace: offset,
           shadowOffset: disabled
               ? Offset.zero
-              : hovered
+              : hovered && !states.contains(WidgetState.pressed)
               ? offset * 1.34
               : offset,
           padding: EdgeInsets.symmetric(

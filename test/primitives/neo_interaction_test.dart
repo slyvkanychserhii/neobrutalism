@@ -10,8 +10,11 @@ import '../helpers/app.dart';
 class _Log {
   int builds = 0;
   Set<WidgetState> states = {};
-  Animation<double>? press;
 }
+
+/// Whether the surface is painted pressed into its shadow.
+bool _down(WidgetTester tester) =>
+    tester.renderObject<RenderNeoSurface>(find.byType(NeoSurfaceBox)).pressed;
 
 Widget _button(
   _Log log, {
@@ -33,13 +36,12 @@ Widget _button(
     statesController: controller,
     enableFeedback: enableFeedback,
     semanticLabel: semanticLabel,
-    builder: (context, states, press) {
+    builder: (context, states) {
       log
         ..builds += 1
-        ..states = {...states}
-        ..press = press;
+        ..states = {...states};
       return NeoSurface(
-        press: press,
+        pressed: states.contains(WidgetState.pressed),
         focused: states.contains(WidgetState.focused),
         child: const SizedBox(width: 100, height: 40, child: Text('OK')),
       );
@@ -48,9 +50,8 @@ Widget _button(
 }
 
 void main() {
-  // press 90 ms, hold 140 ms by default.
-  const press = Duration(milliseconds: 90);
-  const hold = Duration(milliseconds: 140);
+  // How long a press no frame has shown yet stays down.
+  const hold = Duration(milliseconds: 80);
 
   group('pointer', () {
     testWidgets('a tap calls onPressed once', (tester) async {
@@ -59,41 +60,6 @@ void main() {
       await tester.pumpWidget(testApp(_button(log, onPressed: () => taps++)));
       await tester.tap(find.text('OK'));
       expect(taps, 1);
-    });
-
-    testWidgets('a quick tap stays visibly pressed for the hold time', (
-      tester,
-    ) async {
-      final log = _Log();
-      await tester.pumpWidget(testApp(_button(log, onPressed: () {})));
-      await tester.tap(find.text('OK'));
-      await tester.pump(); // the press animation starts on this frame
-      await tester.pump(press);
-      expect(log.states, contains(WidgetState.pressed));
-      expect(log.press!.value, 1);
-
-      await tester.pump(hold - press);
-      expect(log.states, isNot(contains(WidgetState.pressed)));
-      await tester.pumpAndSettle();
-      expect(log.press!.value, 0);
-    });
-
-    testWidgets('holding keeps it pressed until release', (tester) async {
-      final log = _Log();
-      await tester.pumpWidget(testApp(_button(log, onPressed: () {})));
-      final gesture = await tester.startGesture(
-        tester.getCenter(find.text('OK')),
-      );
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 500));
-      expect(log.states, contains(WidgetState.pressed));
-      expect(log.press!.value, 1);
-
-      await gesture.up();
-      await tester.pump();
-      expect(log.states, isNot(contains(WidgetState.pressed)));
-      await tester.pumpAndSettle();
-      expect(log.press!.value, 0);
     });
 
     testWidgets('dragging away cancels without calling onPressed', (
@@ -113,25 +79,6 @@ void main() {
       expect(log.states, isNot(contains(WidgetState.pressed)));
     });
 
-    testWidgets('the press moves the surface by its shadow offset', (
-      tester,
-    ) async {
-      final log = _Log();
-      await tester.pumpWidget(testApp(_button(log, onPressed: () {})));
-      final box = tester.renderObject<RenderNeoSurface>(
-        find.byType(NeoSurfaceBox),
-      );
-      final gesture = await tester.startGesture(
-        tester.getCenter(find.text('OK')),
-      );
-      await tester.pump();
-      await tester.pump(press);
-      expect(box.press!.value, 1);
-      await gesture.up();
-      await tester.pumpAndSettle();
-      expect(box.press!.value, 0);
-    });
-
     testWidgets('long press calls onLongPress', (tester) async {
       var longPresses = 0;
       final log = _Log();
@@ -140,6 +87,62 @@ void main() {
       );
       await tester.longPress(find.text('OK'));
       expect(longPresses, 1);
+    });
+
+    testWidgets('goes down at the touch, with no animation', (tester) async {
+      final log = _Log();
+      await tester.pumpWidget(testApp(_button(log, onPressed: () {})));
+      final gesture = await tester.startGesture(
+        tester.getCenter(find.text('OK')),
+      );
+      await tester.pump();
+      expect(log.states, contains(WidgetState.pressed));
+      expect(_down(tester), isTrue);
+      expect(tester.hasRunningAnimations, isFalse);
+      await gesture.up();
+    });
+
+    testWidgets('rises the moment the finger lifts', (tester) async {
+      final log = _Log();
+      await tester.pumpWidget(testApp(_button(log, onPressed: () {})));
+      final gesture = await tester.startGesture(
+        tester.getCenter(find.text('OK')),
+      );
+      await tester.pump(const Duration(milliseconds: 16));
+      expect(_down(tester), isTrue);
+      await gesture.up();
+      await tester.pump();
+      expect(log.states, isNot(contains(WidgetState.pressed)));
+      expect(_down(tester), isFalse);
+    });
+
+    testWidgets('down and up together are still seen', (tester) async {
+      final log = _Log();
+      await tester.pumpWidget(testApp(_button(log, onPressed: () {})));
+      // As in a scroll view: no frame between down and up.
+      await tester.tap(find.text('OK'));
+      await tester.pump();
+      expect(log.states, contains(WidgetState.pressed));
+      expect(_down(tester), isTrue);
+      await tester.pump(hold);
+      expect(log.states, isNot(contains(WidgetState.pressed)));
+    });
+
+    testWidgets('rapid taps follow the finger and never stick', (tester) async {
+      var taps = 0;
+      final log = _Log();
+      await tester.pumpWidget(testApp(_button(log, onPressed: () => taps++)));
+      final center = tester.getCenter(find.text('OK'));
+      for (var i = 0; i < 8; i++) {
+        final gesture = await tester.startGesture(center);
+        await tester.pump(const Duration(milliseconds: 20));
+        expect(_down(tester), isTrue, reason: 'tap $i is down');
+        await gesture.up();
+        await tester.pump();
+        expect(_down(tester), isFalse, reason: 'tap $i is up at once');
+        await tester.pump(const Duration(milliseconds: 30));
+      }
+      expect(taps, 8);
     });
   });
 
@@ -165,7 +168,7 @@ void main() {
 
       await tester.pumpWidget(testApp(_button(log)));
       expect(log.states, {WidgetState.disabled});
-      expect(log.press!.value, 0);
+      expect(_down(tester), isFalse);
       await gesture.up();
     });
   });
@@ -207,9 +210,8 @@ void main() {
         await tester.pump();
         expect(taps, 1);
         expect(log.states, contains(WidgetState.pressed));
-        // pumpAndSettle waits for frames, not for the hold timer.
+        // Shown for the minimum time, then up.
         await tester.pump(hold);
-        await tester.pumpAndSettle();
         expect(log.states, isNot(contains(WidgetState.pressed)));
       });
     }
@@ -314,6 +316,35 @@ void main() {
       handle.dispose();
     });
 
+    testWidgets('excludeSemantics hides the content but stays focusable', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      await tester.pumpWidget(
+        testApp(
+          NeoInteraction(
+            onPressed: () {},
+            semanticLabel: 'Close',
+            excludeSemantics: true,
+            builder: (context, states) => const Text('×'),
+          ),
+        ),
+      );
+      expect(
+        tester.getSemantics(find.byType(NeoInteraction)),
+        matchesSemantics(
+          label: 'Close',
+          isButton: true,
+          hasEnabledState: true,
+          isEnabled: true,
+          isFocusable: true,
+          hasTapAction: true,
+          hasFocusAction: true,
+        ),
+      );
+      handle.dispose();
+    });
+
     testWidgets('semanticLabel adds to the child text', (tester) async {
       final handle = tester.ensureSemantics();
       final log = _Log();
@@ -371,21 +402,6 @@ void main() {
       );
       expect(calls, isEmpty);
     });
-  });
-
-  testWidgets('with reduced motion the press jumps', (tester) async {
-    final log = _Log();
-    await tester.pumpWidget(
-      testApp(_button(log, onPressed: () {}), disableAnimations: true),
-    );
-    final gesture = await tester.startGesture(
-      tester.getCenter(find.text('OK')),
-    );
-    await tester.pump(const Duration(milliseconds: 200));
-    expect(log.press!.value, 1);
-    await gesture.up();
-    await tester.pump();
-    expect(log.press!.value, 0);
   });
 
   testWidgets('the builder runs on state changes, not per frame', (

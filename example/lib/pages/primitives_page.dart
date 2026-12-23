@@ -39,8 +39,8 @@ class _PrimitivesPageState extends State<PrimitivesPage> {
               ),
               SizedBox(height: s.md),
               Wrap(
-                spacing: s.lg,
-                runSpacing: s.lg,
+                spacing: s.md,
+                runSpacing: s.md,
                 children: [
                   DemoButton(label: 'Surface', onPressed: tap),
                   DemoButton(

@@ -3,16 +3,18 @@ import 'dart:ui' show lerpDouble;
 import 'package:flutter/animation.dart';
 import 'package:flutter/foundation.dart';
 
-/// Durations and curves of the kit's animations.
+/// Timing of the kit's state changes.
 ///
-/// Components use [Duration.zero] instead when the platform asks for
-/// reduced motion (`MediaQuery.disableAnimationsOf`).
+/// Pressing is instant: a control switches into its shadow at the touch and
+/// back at the release, like a hard mechanical key. [standard] and [slow]
+/// are for components that do animate (expanding, sheets, dialogs), which
+/// should skip the animation when the platform asks for reduced motion
+/// (`MediaQuery.disableAnimationsOf`).
 @immutable
 class NeoMotion with Diagnosticable {
   /// Creates motion settings.
   const NeoMotion({
-    this.press = const Duration(milliseconds: 90),
-    this.pressHold = const Duration(milliseconds: 140),
+    this.pressHold = const Duration(milliseconds: 80),
     this.standard = const Duration(milliseconds: 200),
     this.slow = const Duration(milliseconds: 320),
     this.curve = Curves.easeOut,
@@ -22,20 +24,19 @@ class NeoMotion with Diagnosticable {
   /// The default motion.
   static const defaults = NeoMotion();
 
-  /// A control moving into its shadow and back.
-  final Duration press;
-
-  /// Minimum time a tapped control stays visibly pressed, so a quick tap is
-  /// still seen.
+  /// How long a press is shown when it is released before any frame could
+  /// show it: a quick tap in a scroll view delivers down and up together,
+  /// and so do Enter and Space. Every other press follows the finger
+  /// exactly.
   final Duration pressHold;
 
-  /// Most state changes: toggles, fades, expanding.
+  /// Most animated state changes: toggles, fades, expanding.
   final Duration standard;
 
   /// Large movements: sheets, dialogs, page-sized changes.
   final Duration slow;
 
-  /// Curve for [press] and [standard].
+  /// Curve for [standard].
   final Curve curve;
 
   /// Curve for [slow], entering elements.
@@ -43,7 +44,6 @@ class NeoMotion with Diagnosticable {
 
   /// Returns a copy with the given values replaced.
   NeoMotion copyWith({
-    Duration? press,
     Duration? pressHold,
     Duration? standard,
     Duration? slow,
@@ -51,7 +51,6 @@ class NeoMotion with Diagnosticable {
     Curve? emphasizedCurve,
   }) {
     return NeoMotion(
-      press: press ?? this.press,
       pressHold: pressHold ?? this.pressHold,
       standard: standard ?? this.standard,
       slow: slow ?? this.slow,
@@ -67,7 +66,6 @@ class NeoMotion with Diagnosticable {
       microseconds: lerpDouble(x.inMicroseconds, y.inMicroseconds, t)!.round(),
     );
     return NeoMotion(
-      press: d(a.press, b.press),
       pressHold: d(a.pressHold, b.pressHold),
       standard: d(a.standard, b.standard),
       slow: d(a.slow, b.slow),
@@ -80,7 +78,6 @@ class NeoMotion with Diagnosticable {
   bool operator ==(Object other) {
     if (identical(this, other)) return true;
     return other is NeoMotion &&
-        other.press == press &&
         other.pressHold == pressHold &&
         other.standard == standard &&
         other.slow == slow &&
@@ -90,16 +87,13 @@ class NeoMotion with Diagnosticable {
 
   @override
   int get hashCode =>
-      Object.hash(press, pressHold, standard, slow, curve, emphasizedCurve);
+      Object.hash(pressHold, standard, slow, curve, emphasizedCurve);
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     const d = NeoMotion.defaults;
     properties
-      ..add(
-        DiagnosticsProperty<Duration>('press', press, defaultValue: d.press),
-      )
       ..add(
         DiagnosticsProperty<Duration>(
           'pressHold',

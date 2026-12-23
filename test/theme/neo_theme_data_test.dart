@@ -12,6 +12,7 @@ void main() {
     spacing: NeoSpacing.defaults.scale(2),
     typography: NeoTypography.standard(package: null),
     motion: const NeoMotion(standard: Duration(seconds: 1)),
+    button: const NeoButtonThemeData(style: NeoButtonStyle(radius: 4)),
   );
 
   testValueClass(
@@ -24,6 +25,7 @@ void main() {
       spacing: b.spacing,
       typography: b.typography,
       motion: b.motion,
+      button: b.button,
     ),
     withField: {
       'colors': () => a.copyWith(colors: b.colors),
@@ -31,6 +33,7 @@ void main() {
       'spacing': () => a.copyWith(spacing: b.spacing),
       'typography': () => a.copyWith(typography: b.typography),
       'motion': () => a.copyWith(motion: b.motion),
+      'button': () => a.copyWith(button: b.button),
     },
     lerp: NeoThemeData.lerp,
   );

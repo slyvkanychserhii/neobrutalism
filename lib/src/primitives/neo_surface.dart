@@ -1,20 +1,22 @@
 import 'dart:math' as math;
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
+import 'package:neobrutalism/src/foundation/neo_metrics.dart';
 import 'package:neobrutalism/src/theme/neo_theme.dart';
 
 /// A neobrutalist box: a fill, a thick border and a hard shadow.
 ///
-/// The shadow is painted outside the box's bounds, like CSS `box-shadow`,
-/// so it does not take part in layout; give clipping parents room with
-/// `NeoMetrics.shadowInsets`. The border is inside the bounds and the child
-/// is laid out inside the border.
+/// The shadow is part of the surface: its size is the box together with
+/// the room for its shadow ([shadowSpace]), and it reacts to touches on
+/// the whole of it. The box sits in that room away from the shadow side,
+/// the border is inside the box, and the child is laid out inside the
+/// border.
 ///
-/// [press] (0 to 1) moves the box into its shadow. The render object
-/// listens to it directly, so an animated press repaints the box without
-/// rebuilding or laying out anything.
+/// [pressed] moves the box toward its shadow by `NeoMetrics.pressDepth`
+/// and hides the shadow. That only repaints. So does a [shadowOffset] that
+/// differs from [shadowSpace], e.g. a longer shadow on hover; the room
+/// never changes with state, so neighbours never move.
 ///
 /// Unset properties come from the nearest `NeoTheme`.
 class NeoSurface extends StatelessWidget {
@@ -29,7 +31,8 @@ class NeoSurface extends StatelessWidget {
     this.radius,
     this.shadowColor,
     this.shadowOffset,
-    this.press,
+    this.shadowSpace,
+    this.pressed = false,
     this.focused = false,
     this.focusColor,
     this.padding,
@@ -61,9 +64,13 @@ class NeoSurface extends StatelessWidget {
   /// shadow.
   final Offset? shadowOffset;
 
-  /// How far the box has moved into its shadow, from 0 (resting) to 1
-  /// (pressed flat). Usually an `Animation<double>`.
-  final ValueListenable<double>? press;
+  /// The shadow offset the surface makes room for. Defaults to
+  /// [shadowOffset]. Give the resting offset here when [shadowOffset]
+  /// changes with state, so the size stays the same.
+  final Offset? shadowSpace;
+
+  /// Whether the box is pressed into its shadow.
+  final bool pressed;
 
   /// Whether to paint the keyboard focus ring.
   final bool focused;
@@ -93,14 +100,17 @@ class NeoSurface extends StatelessWidget {
         ),
       );
     }
+    final offset = shadowOffset ?? neo.metrics.shadowOffset;
     return NeoSurfaceBox(
       color: color ?? neo.colors.surface,
       borderColor: borderColor ?? neo.colors.border,
       borderWidth: borderWidth ?? neo.metrics.borderWidth,
       radius: radius ?? neo.metrics.radius,
       shadowColor: shadowColor ?? neo.colors.shadow,
-      shadowOffset: shadowOffset ?? neo.metrics.shadowOffset,
-      press: press,
+      shadowOffset: offset,
+      shadowSpace: shadowSpace ?? offset,
+      pressed: pressed,
+      pressDepth: neo.metrics.pressDepth,
       focusColor: focused ? (focusColor ?? neo.colors.focus) : null,
       focusRingWidth: neo.metrics.focusRingWidth,
       focusRingGap: neo.metrics.focusRingGap,
@@ -128,6 +138,14 @@ class NeoSurface extends StatelessWidget {
           defaultValue: null,
         ),
       )
+      ..add(
+        DiagnosticsProperty<Offset>(
+          'shadowSpace',
+          shadowSpace,
+          defaultValue: null,
+        ),
+      )
+      ..add(FlagProperty('pressed', value: pressed, ifTrue: 'pressed'))
       ..add(FlagProperty('focused', value: focused, ifTrue: 'focused'))
       ..add(
         DiagnosticsProperty<EdgeInsetsGeometry>(
@@ -158,13 +176,15 @@ class NeoSurfaceBox extends SingleChildRenderObjectWidget {
     required this.shadowColor,
     required this.shadowOffset,
     super.key,
-    this.press,
+    Offset? shadowSpace,
+    this.pressed = false,
+    this.pressDepth = 1,
     this.focusColor,
     this.focusRingWidth = 3,
     this.focusRingGap = 3,
     this.clipBehavior = Clip.none,
     super.child,
-  });
+  }) : shadowSpace = shadowSpace ?? shadowOffset;
 
   /// See [RenderNeoSurface.color].
   final Color color;
@@ -184,8 +204,14 @@ class NeoSurfaceBox extends SingleChildRenderObjectWidget {
   /// See [RenderNeoSurface.shadowOffset].
   final Offset shadowOffset;
 
-  /// See [RenderNeoSurface.press].
-  final ValueListenable<double>? press;
+  /// See [RenderNeoSurface.shadowSpace]. Defaults to [shadowOffset].
+  final Offset shadowSpace;
+
+  /// See [RenderNeoSurface.pressed].
+  final bool pressed;
+
+  /// See [RenderNeoSurface.pressDepth].
+  final double pressDepth;
 
   /// See [RenderNeoSurface.focusColor].
   final Color? focusColor;
@@ -199,6 +225,11 @@ class NeoSurfaceBox extends SingleChildRenderObjectWidget {
   /// See [RenderNeoSurface.clipBehavior].
   final Clip clipBehavior;
 
+  static double _devicePixelRatio(BuildContext context) =>
+      MediaQuery.maybeDevicePixelRatioOf(context) ??
+      View.maybeOf(context)?.devicePixelRatio ??
+      1;
+
   @override
   RenderNeoSurface createRenderObject(BuildContext context) {
     return RenderNeoSurface(
@@ -208,7 +239,10 @@ class NeoSurfaceBox extends SingleChildRenderObjectWidget {
       radius: radius,
       shadowColor: shadowColor,
       shadowOffset: shadowOffset,
-      press: press,
+      shadowSpace: shadowSpace,
+      pressed: pressed,
+      pressDepth: pressDepth,
+      devicePixelRatio: _devicePixelRatio(context),
       focusColor: focusColor,
       focusRingWidth: focusRingWidth,
       focusRingGap: focusRingGap,
@@ -225,7 +259,10 @@ class NeoSurfaceBox extends SingleChildRenderObjectWidget {
       ..radius = radius
       ..shadowColor = shadowColor
       ..shadowOffset = shadowOffset
-      ..press = press
+      ..shadowSpace = shadowSpace
+      ..pressed = pressed
+      ..pressDepth = pressDepth
+      ..devicePixelRatio = _devicePixelRatio(context)
       ..focusColor = focusColor
       ..focusRingWidth = focusRingWidth
       ..focusRingGap = focusRingGap
@@ -233,11 +270,11 @@ class NeoSurfaceBox extends SingleChildRenderObjectWidget {
   }
 }
 
-/// Lays its child out inside a border and paints fill, border, hard shadow
-/// and focus ring.
+/// Lays its child out inside a border, with room for a hard shadow, and
+/// paints fill, border, shadow and focus ring.
 ///
-/// Only [borderWidth] affects layout. Everything else, including [press],
-/// only repaints.
+/// Only [borderWidth] and [shadowSpace] affect layout. Everything else,
+/// including [pressed] and [shadowOffset], only repaints.
 class RenderNeoSurface extends RenderShiftedBox {
   /// Creates the render object.
   RenderNeoSurface({
@@ -247,7 +284,10 @@ class RenderNeoSurface extends RenderShiftedBox {
     required double radius,
     required Color shadowColor,
     required Offset shadowOffset,
-    ValueListenable<double>? press,
+    Offset? shadowSpace,
+    bool pressed = false,
+    double pressDepth = 1,
+    double devicePixelRatio = 1,
     Color? focusColor,
     double focusRingWidth = 3,
     double focusRingGap = 3,
@@ -261,7 +301,10 @@ class RenderNeoSurface extends RenderShiftedBox {
        _radius = radius,
        _shadowColor = shadowColor,
        _shadowOffset = shadowOffset,
-       _press = press,
+       _shadowSpace = shadowSpace ?? shadowOffset,
+       _pressed = pressed,
+       _pressDepth = pressDepth,
+       _devicePixelRatio = devicePixelRatio,
        _focusColor = focusColor,
        _focusRingWidth = focusRingWidth,
        _focusRingGap = focusRingGap,
@@ -315,7 +358,8 @@ class RenderNeoSurface extends RenderShiftedBox {
     markNeedsPaint();
   }
 
-  /// Offset of the hard shadow, painted outside the bounds.
+  /// Offset of the hard shadow from the box. Only repaints; the part
+  /// beyond [shadowSpace] is painted outside the bounds.
   Offset get shadowOffset => _shadowOffset;
   Offset _shadowOffset;
   set shadowOffset(Offset value) {
@@ -324,16 +368,53 @@ class RenderNeoSurface extends RenderShiftedBox {
     markNeedsPaint();
   }
 
-  /// Press progress from 0 to 1; the box moves by `shadowOffset * press`.
-  /// Listened to while attached; a change only repaints.
-  ValueListenable<double>? get press => _press;
-  ValueListenable<double>? _press;
-  set press(ValueListenable<double>? value) {
-    if (value == _press) return;
-    if (attached) _press?.removeListener(markNeedsPaint);
-    _press = value;
-    if (attached) _press?.addListener(markNeedsPaint);
+  /// The shadow offset this surface makes room for: its size is the box
+  /// plus `|shadowSpace|` on the shadow's sides, and the box sits on the
+  /// opposite sides.
+  Offset get shadowSpace => _shadowSpace;
+  Offset _shadowSpace;
+  set shadowSpace(Offset value) {
+    if (value == _shadowSpace) return;
+    _shadowSpace = value;
+    markNeedsLayout();
+  }
+
+  /// Whether the box is pressed: painted moved by [shadowOffset] times
+  /// [pressDepth], with no shadow. Only repaints.
+  bool get pressed => _pressed;
+  bool _pressed;
+  set pressed(bool value) {
+    if (value == _pressed) return;
+    _pressed = value;
     markNeedsPaint();
+  }
+
+  /// How far a pressed box moves, as a fraction of [shadowOffset]: 1 lays
+  /// it exactly where the shadow was. The move is rounded to whole device
+  /// pixels, so edges stay sharp. Only repaints.
+  double get pressDepth => _pressDepth;
+  double _pressDepth;
+  set pressDepth(double value) {
+    if (value == _pressDepth) return;
+    _pressDepth = value;
+    markNeedsPaint();
+  }
+
+  /// Device pixels per logical pixel, for rounding the press move.
+  double get devicePixelRatio => _devicePixelRatio;
+  double _devicePixelRatio;
+  set devicePixelRatio(double value) {
+    if (value == _devicePixelRatio) return;
+    _devicePixelRatio = value;
+    markNeedsPaint();
+  }
+
+  /// Where a pressed box is painted relative to its resting place.
+  Offset get pressShift {
+    if (!_pressed) return Offset.zero;
+    final r = _devicePixelRatio;
+    double snap(double v) => (v * _pressDepth * r).roundToDouble() / r;
+    return Offset(snap(_shadowOffset.dx), snap(_shadowOffset.dy));
   }
 
   /// Color of the focus ring; no ring when null.
@@ -376,52 +457,57 @@ class RenderNeoSurface extends RenderShiftedBox {
   final _ringPaint = Paint()..style = PaintingStyle.stroke;
   final _clipLayer = LayerHandle<ClipRRectLayer>();
 
-  double get _pressValue => clampDouble(_press?.value ?? 0, 0, 1);
-
-  @override
-  void attach(PipelineOwner owner) {
-    super.attach(owner);
-    _press?.addListener(markNeedsPaint);
-  }
-
-  @override
-  void detach() {
-    _press?.removeListener(markNeedsPaint);
-    super.detach();
-  }
-
   @override
   void dispose() {
     _clipLayer.layer = null;
     super.dispose();
   }
 
-  // Layout: like RenderPadding with EdgeInsets.all(borderWidth).
+  // Layout: like RenderPadding with the border on every side plus the
+  // room for the shadow.
 
-  double get _inset => 2 * _borderWidth;
+  EdgeInsets get _space => NeoMetrics.insetsFor(_shadowSpace);
 
-  @override
-  double computeMinIntrinsicWidth(double height) =>
-      (child?.getMinIntrinsicWidth(math.max(0, height - _inset)) ?? 0) + _inset;
-
-  @override
-  double computeMaxIntrinsicWidth(double height) =>
-      (child?.getMaxIntrinsicWidth(math.max(0, height - _inset)) ?? 0) + _inset;
+  EdgeInsets get _padding => _space + EdgeInsets.all(_borderWidth);
 
   @override
-  double computeMinIntrinsicHeight(double width) =>
-      (child?.getMinIntrinsicHeight(math.max(0, width - _inset)) ?? 0) + _inset;
+  double computeMinIntrinsicWidth(double height) {
+    final p = _padding;
+    return (child?.getMinIntrinsicWidth(math.max(0, height - p.vertical)) ??
+            0) +
+        p.horizontal;
+  }
 
   @override
-  double computeMaxIntrinsicHeight(double width) =>
-      (child?.getMaxIntrinsicHeight(math.max(0, width - _inset)) ?? 0) + _inset;
+  double computeMaxIntrinsicWidth(double height) {
+    final p = _padding;
+    return (child?.getMaxIntrinsicWidth(math.max(0, height - p.vertical)) ??
+            0) +
+        p.horizontal;
+  }
+
+  @override
+  double computeMinIntrinsicHeight(double width) {
+    final p = _padding;
+    return (child?.getMinIntrinsicHeight(math.max(0, width - p.horizontal)) ??
+            0) +
+        p.vertical;
+  }
+
+  @override
+  double computeMaxIntrinsicHeight(double width) {
+    final p = _padding;
+    return (child?.getMaxIntrinsicHeight(math.max(0, width - p.horizontal)) ??
+            0) +
+        p.vertical;
+  }
 
   @override
   Size computeDryLayout(covariant BoxConstraints constraints) {
-    final inner = constraints.deflate(EdgeInsets.all(_borderWidth));
-    final childSize = child?.getDryLayout(inner) ?? Size.zero;
+    final p = _padding;
+    final childSize = child?.getDryLayout(constraints.deflate(p)) ?? Size.zero;
     return constraints.constrain(
-      Size(childSize.width + _inset, childSize.height + _inset),
+      Size(childSize.width + p.horizontal, childSize.height + p.vertical),
     );
   }
 
@@ -430,50 +516,57 @@ class RenderNeoSurface extends RenderShiftedBox {
     covariant BoxConstraints constraints,
     TextBaseline baseline,
   ) {
-    final inner = constraints.deflate(EdgeInsets.all(_borderWidth));
-    final result = child?.getDryBaseline(inner, baseline);
-    return result == null ? null : result + _borderWidth;
+    final p = _padding;
+    final result = child?.getDryBaseline(constraints.deflate(p), baseline);
+    return result == null ? null : result + p.top;
   }
 
   @override
   void performLayout() {
+    final p = _padding;
     final child = this.child;
     if (child == null) {
-      size = constraints.constrain(Size(_inset, _inset));
+      size = constraints.constrain(Size(p.horizontal, p.vertical));
       return;
     }
-    child.layout(
-      constraints.deflate(EdgeInsets.all(_borderWidth)),
-      parentUsesSize: true,
-    );
-    (child.parentData! as BoxParentData).offset = Offset(
-      _borderWidth,
-      _borderWidth,
-    );
+    child.layout(constraints.deflate(p), parentUsesSize: true);
+    (child.parentData! as BoxParentData).offset = Offset(p.left, p.top);
     size = constraints.constrain(
-      Size(child.size.width + _inset, child.size.height + _inset),
+      Size(child.size.width + p.horizontal, child.size.height + p.vertical),
     );
   }
 
-  // Hit testing covers the box at rest, not its shadow, so a moving press
-  // never changes what is under the pointer.
+  /// The box at rest, in local coordinates: the bounds without the room
+  /// for the shadow.
+  Rect get boxRect {
+    final space = _space;
+    return Rect.fromLTWH(
+      space.left,
+      space.top,
+      math.max(0, size.width - space.horizontal),
+      math.max(0, size.height - space.vertical),
+    );
+  }
+
+  // Hit testing covers the whole surface, box and shadow: both are what
+  // the eye sees as the control.
 
   @override
   bool hitTestSelf(Offset position) => true;
 
   // Painting.
 
-  RRect _outer(Offset origin) => RRect.fromRectAndRadius(
-    origin & size,
-    Radius.circular(math.min(_radius, size.shortestSide / 2)),
+  RRect _outer(Rect box) => RRect.fromRectAndRadius(
+    box,
+    Radius.circular(math.min(_radius, box.shortestSide / 2)),
   );
 
   @override
   Rect get paintBounds {
-    var bounds = Offset.zero & size;
-    if (_shadowOffset != Offset.zero) {
-      bounds = bounds.expandToInclude(bounds.shift(_shadowOffset));
-    }
+    final box = boxRect;
+    // A shadow beyond the room kept for it (e.g. longer on hover) is
+    // painted outside the bounds.
+    var bounds = (Offset.zero & size).expandToInclude(box.shift(_shadowOffset));
     if (_focusColor != null) {
       bounds = bounds.inflate(_focusRingGap + _focusRingWidth);
     }
@@ -483,17 +576,17 @@ class RenderNeoSurface extends RenderShiftedBox {
   @override
   void paint(PaintingContext context, Offset offset) {
     final canvas = context.canvas;
-    final press = _pressValue;
-    final shift = _shadowOffset * press;
-    final outer = _outer(offset + shift);
+    final shift = pressShift;
+    final box = boxRect.shift(offset);
+    final outer = _outer(box.shift(shift));
     final inner = outer.deflate(_borderWidth);
 
     final hasBorder = _borderWidth > 0 && _borderColor.a > 0;
     final opaque = _color.a == 1 && (_borderWidth == 0 || _borderColor.a == 1);
 
-    // The shadow stays put; the box slides over it and covers it at 1.
-    if (press < 1 && _shadowOffset != Offset.zero && _shadowColor.a > 0) {
-      final shadow = _outer(offset + _shadowOffset);
+    // A pressed box has no shadow.
+    if (!_pressed && _shadowOffset != Offset.zero && _shadowColor.a > 0) {
+      final shadow = _outer(box.shift(_shadowOffset));
       _paint.color = _shadowColor;
       if (opaque) {
         canvas.drawRRect(shadow, _paint);
@@ -548,10 +641,11 @@ class RenderNeoSurface extends RenderShiftedBox {
       // corners of a sharp box.
       final grow = _focusRingGap + _focusRingWidth / 2;
       final corner = outer.tlRadiusX;
-      final rest = offset & size;
       canvas.drawRRect(
         RRect.fromRectAndRadius(
-          rest.expandToInclude(rest.shift(_shadowOffset)).inflate(grow),
+          (offset & size)
+              .expandToInclude(box.shift(_shadowOffset))
+              .inflate(grow),
           Radius.circular(corner == 0 ? 0 : corner + grow),
         ),
         _ringPaint
@@ -571,7 +665,9 @@ class RenderNeoSurface extends RenderShiftedBox {
       ..add(DoubleProperty('radius', radius))
       ..add(ColorProperty('shadowColor', shadowColor))
       ..add(DiagnosticsProperty<Offset>('shadowOffset', shadowOffset))
-      ..add(DoubleProperty('press', _pressValue))
+      ..add(DiagnosticsProperty<Offset>('shadowSpace', shadowSpace))
+      ..add(FlagProperty('pressed', value: pressed, ifTrue: 'pressed'))
+      ..add(DoubleProperty('pressDepth', pressDepth))
       ..add(ColorProperty('focusColor', focusColor, defaultValue: null))
       ..add(EnumProperty<Clip>('clipBehavior', clipBehavior));
   }

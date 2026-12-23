@@ -5,9 +5,10 @@ import 'package:neobrutalism/src/foundation/neo_motion.dart';
 import 'package:neobrutalism/src/foundation/neo_palette.dart';
 import 'package:neobrutalism/src/foundation/neo_spacing.dart';
 import 'package:neobrutalism/src/foundation/neo_typography.dart';
+import 'package:neobrutalism/src/theme/button/neo_button_theme.dart';
 
 /// Everything that defines the look of the kit: colors, metrics, spacing,
-/// typography and motion.
+/// typography, motion and component themes.
 ///
 /// Provide it to a subtree with `NeoTheme`, read it with
 /// `NeoTheme.of(context)` or `context.neo`.
@@ -25,6 +26,7 @@ class NeoThemeData with Diagnosticable {
     NeoSpacing spacing = NeoSpacing.defaults,
     NeoTypography? typography,
     NeoMotion motion = NeoMotion.defaults,
+    NeoButtonThemeData button = const NeoButtonThemeData(),
   }) {
     return NeoThemeData.raw(
       colors:
@@ -37,6 +39,7 @@ class NeoThemeData with Diagnosticable {
       spacing: spacing,
       typography: typography ?? NeoTypography.standard(),
       motion: motion,
+      button: button,
     );
   }
 
@@ -47,12 +50,14 @@ class NeoThemeData with Diagnosticable {
     NeoSpacing spacing = NeoSpacing.defaults,
     NeoTypography? typography,
     NeoMotion motion = NeoMotion.defaults,
+    NeoButtonThemeData button = const NeoButtonThemeData(),
   }) => NeoThemeData(
     palette: palette,
     metrics: metrics,
     spacing: spacing,
     typography: typography,
     motion: motion,
+    button: button,
   );
 
   /// A dark theme.
@@ -62,6 +67,7 @@ class NeoThemeData with Diagnosticable {
     NeoSpacing spacing = NeoSpacing.defaults,
     NeoTypography? typography,
     NeoMotion motion = NeoMotion.defaults,
+    NeoButtonThemeData button = const NeoButtonThemeData(),
   }) => NeoThemeData(
     brightness: Brightness.dark,
     palette: palette,
@@ -69,6 +75,7 @@ class NeoThemeData with Diagnosticable {
     spacing: spacing,
     typography: typography,
     motion: motion,
+    button: button,
   );
 
   /// Creates a theme with every part given explicitly.
@@ -78,6 +85,7 @@ class NeoThemeData with Diagnosticable {
     required this.spacing,
     required this.typography,
     required this.motion,
+    this.button = const NeoButtonThemeData(),
   });
 
   /// Semantic colors.
@@ -95,6 +103,9 @@ class NeoThemeData with Diagnosticable {
   /// Animation durations and curves.
   final NeoMotion motion;
 
+  /// Theme of `NeoButton`, `NeoIconButton` and `NeoLinkButton`.
+  final NeoButtonThemeData button;
+
   /// Whether the theme is light or dark.
   Brightness get brightness => colors.brightness;
 
@@ -108,6 +119,7 @@ class NeoThemeData with Diagnosticable {
     NeoSpacing? spacing,
     NeoTypography? typography,
     NeoMotion? motion,
+    NeoButtonThemeData? button,
   }) {
     return NeoThemeData.raw(
       colors: colors ?? this.colors,
@@ -115,6 +127,7 @@ class NeoThemeData with Diagnosticable {
       spacing: spacing ?? this.spacing,
       typography: typography ?? this.typography,
       motion: motion ?? this.motion,
+      button: button ?? this.button,
     );
   }
 
@@ -127,6 +140,7 @@ class NeoThemeData with Diagnosticable {
       spacing: NeoSpacing.lerp(a.spacing, b.spacing, t),
       typography: NeoTypography.lerp(a.typography, b.typography, t),
       motion: NeoMotion.lerp(a.motion, b.motion, t),
+      button: NeoButtonThemeData.lerp(a.button, b.button, t),
     );
   }
 
@@ -138,11 +152,13 @@ class NeoThemeData with Diagnosticable {
         other.metrics == metrics &&
         other.spacing == spacing &&
         other.typography == typography &&
-        other.motion == motion;
+        other.motion == motion &&
+        other.button == button;
   }
 
   @override
-  int get hashCode => Object.hash(colors, metrics, spacing, typography, motion);
+  int get hashCode =>
+      Object.hash(colors, metrics, spacing, typography, motion, button);
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
@@ -152,6 +168,7 @@ class NeoThemeData with Diagnosticable {
       ..add(DiagnosticsProperty<NeoMetrics>('metrics', metrics))
       ..add(DiagnosticsProperty<NeoSpacing>('spacing', spacing))
       ..add(DiagnosticsProperty<NeoTypography>('typography', typography))
-      ..add(DiagnosticsProperty<NeoMotion>('motion', motion));
+      ..add(DiagnosticsProperty<NeoMotion>('motion', motion))
+      ..add(DiagnosticsProperty<NeoButtonThemeData>('button', button));
   }
 }

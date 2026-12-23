@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -16,7 +15,9 @@ NeoSurfaceBox _box({
   Color color = _fill,
   double radius = 0,
   Offset shadowOffset = const Offset(6, 6),
-  ValueListenable<double>? press,
+  Offset? shadowSpace,
+  bool pressed = false,
+  double pressDepth = 1,
   Color? focusColor,
   Clip clipBehavior = Clip.none,
 }) => NeoSurfaceBox(
@@ -26,7 +27,9 @@ NeoSurfaceBox _box({
   radius: radius,
   shadowColor: _shadow,
   shadowOffset: shadowOffset,
-  press: press,
+  shadowSpace: shadowSpace,
+  pressed: pressed,
+  pressDepth: pressDepth,
   focusColor: focusColor,
   clipBehavior: clipBehavior,
   child: child,
@@ -40,12 +43,12 @@ RRect _r(double l, double t, double r, double b, [double radius = 0]) =>
 
 void main() {
   group('layout', () {
-    testWidgets('insets the child by the border; shadow takes no space', (
-      tester,
-    ) async {
+    testWidgets('the size is the box plus room for its shadow', (tester) async {
       await tester.pumpWidget(testApp(_box()));
       final box = _render(tester);
-      expect(box.size, const Size(56, 26));
+      // 50 × 20 child, 3 px border, 6 px shadow.
+      expect(box.size, const Size(62, 32));
+      expect(box.boxRect, const Rect.fromLTRB(0, 0, 56, 26));
       expect(
         tester.getTopLeft(find.byType(SizedBox)) -
             tester.getTopLeft(find.byType(NeoSurfaceBox)),
@@ -53,20 +56,72 @@ void main() {
       );
     });
 
-    testWidgets('without a child is just the border', (tester) async {
-      await tester.pumpWidget(testApp(_box(child: null)));
-      expect(_render(tester).size, const Size(6, 6));
+    testWidgets('a shadow to the left keeps its room on the left', (
+      tester,
+    ) async {
+      await tester.pumpWidget(testApp(_box(shadowOffset: const Offset(-6, 4))));
+      final box = _render(tester);
+      expect(box.size, const Size(62, 30));
+      expect(box.boxRect, const Rect.fromLTRB(6, 0, 62, 26));
+      expect(
+        tester.getTopLeft(find.byType(SizedBox)) -
+            tester.getTopLeft(find.byType(NeoSurfaceBox)),
+        const Offset(9, 3),
+      );
+      expect(
+        box,
+        paints
+          ..rrect(rrect: _r(0, 4, 56, 30), color: _shadow)
+          ..rrect(rrect: _r(6, 0, 62, 26), color: _border),
+      );
     });
 
-    testWidgets('intrinsics and dry layout add the border', (tester) async {
+    testWidgets('tight constraints include the shadow', (tester) async {
+      await tester.pumpWidget(
+        testApp(SizedBox(width: 100, height: 40, child: _box())),
+      );
+      final box = _render(tester);
+      expect(box.size, const Size(100, 40));
+      expect(box.boxRect, const Rect.fromLTRB(0, 0, 94, 34));
+    });
+
+    testWidgets('without a child is the border and the shadow room', (
+      tester,
+    ) async {
+      await tester.pumpWidget(testApp(_box(child: null)));
+      expect(_render(tester).size, const Size(12, 12));
+    });
+
+    testWidgets('intrinsics and dry layout add border and shadow room', (
+      tester,
+    ) async {
       await tester.pumpWidget(testApp(_box()));
       final box = _render(tester);
-      expect(box.getMinIntrinsicWidth(double.infinity), 56);
-      expect(box.getMaxIntrinsicHeight(double.infinity), 26);
+      expect(box.getMinIntrinsicWidth(double.infinity), 62);
+      expect(box.getMaxIntrinsicHeight(double.infinity), 32);
       expect(
         box.getDryLayout(const BoxConstraints(maxWidth: 200, maxHeight: 200)),
-        const Size(56, 26),
+        const Size(62, 32),
       );
+    });
+
+    testWidgets('shadowSpace sets the room; shadowOffset only repaints', (
+      tester,
+    ) async {
+      await tester.pumpWidget(testApp(_box(shadowSpace: const Offset(6, 6))));
+      final box = _render(tester)..shadowOffset = const Offset(8, 8);
+      expect(box.debugNeedsLayout, isFalse);
+      expect(box.debugNeedsPaint, isTrue);
+      await tester.pump();
+      expect(box.size, const Size(62, 32));
+      // The longer shadow is painted 2 px past the bounds.
+      expect(box, paints..rrect(rrect: _r(8, 8, 64, 34), color: _shadow));
+      expect(box.paintBounds, const Rect.fromLTRB(0, 0, 64, 34));
+
+      box.shadowSpace = Offset.zero;
+      expect(box.debugNeedsLayout, isTrue);
+      await tester.pump();
+      expect(box.size, const Size(56, 26));
     });
 
     testWidgets('passes the child baseline through', (tester) async {
@@ -201,25 +256,13 @@ void main() {
       await tester.pumpWidget(
         testApp(_box(shadowOffset: const Offset(-4, 2), focusColor: _focus)),
       );
-      expect(_render(tester).paintBounds, const Rect.fromLTRB(-10, -6, 62, 34));
+      expect(_render(tester).paintBounds, const Rect.fromLTRB(-6, -6, 66, 34));
     });
   });
 
-  group('press', () {
-    testWidgets('halfway moves the box half into its shadow', (tester) async {
-      await tester.pumpWidget(testApp(_box(press: ValueNotifier(0.5))));
-      expect(
-        _render(tester),
-        paints
-          ..rrect(rrect: _r(6, 6, 62, 32), color: _shadow)
-          ..rrect(rrect: _r(3, 3, 59, 29), color: _border),
-      );
-    });
-
-    testWidgets('fully pressed covers the shadow and skips painting it', (
-      tester,
-    ) async {
-      await tester.pumpWidget(testApp(_box(press: ValueNotifier(1))));
+  group('pressed', () {
+    testWidgets('covers the shadow and skips painting it', (tester) async {
+      await tester.pumpWidget(testApp(_box(pressed: true)));
       expect(
         _render(tester),
         paints
@@ -229,58 +272,92 @@ void main() {
       expect(_render(tester), paintsExactlyCountTimes(#drawRRect, 2));
     });
 
+    testWidgets('pressDepth moves it part of the way, with no shadow', (
+      tester,
+    ) async {
+      await tester.pumpWidget(testApp(_box(pressed: true, pressDepth: 0.5)));
+      expect(
+        _render(tester),
+        paints
+          ..rrect(rrect: _r(3, 3, 59, 29), color: _border)
+          ..rrect(rrect: _r(6, 6, 56, 26), color: _fill),
+      );
+      expect(_render(tester), paintsExactlyCountTimes(#drawRRect, 2));
+    });
+
+    testWidgets('the move is rounded to whole device pixels', (tester) async {
+      Future<Offset> shift(double ratio) async {
+        await tester.pumpWidget(
+          MediaQuery(
+            data: MediaQueryData(devicePixelRatio: ratio),
+            child: _box(pressed: true, pressDepth: 0.3),
+          ),
+        );
+        return _render(tester).pressShift;
+      }
+
+      // 0.3 × 6 = 1.8 logical px.
+      expect(await shift(1), const Offset(2, 2));
+      expect(await shift(2), const Offset(2, 2)); // 3.6 → 4 device px
+      final three = await shift(3); // 5.4 → 5 device px
+      expect(three.dx, closeTo(5 / 3, 1e-9));
+      expect(three.dy, closeTo(5 / 3, 1e-9));
+    });
+
+    testWidgets('NeoSurface takes pressDepth from the theme', (tester) async {
+      await tester.pumpWidget(testApp(const NeoSurface(pressed: true)));
+      expect(_render(tester).pressDepth, 0.5);
+      await tester.pumpWidget(
+        testApp(
+          const NeoSurface(pressed: true),
+          theme: NeoThemeData.light(metrics: const NeoMetrics(pressDepth: 1)),
+        ),
+      );
+      expect(_render(tester).pressDepth, 1);
+    });
+
     testWidgets('moves the child with the box', (tester) async {
       await tester.pumpWidget(
-        testApp(_box(press: ValueNotifier(1), child: const Text('x'))),
+        testApp(_box(pressed: true, child: const Text('x'))),
       );
       expect(_render(tester), paints..paragraph(offset: const Offset(9, 9)));
     });
 
-    testWidgets('a changing value repaints without layout or rebuild', (
-      tester,
-    ) async {
-      final press = ValueNotifier<double>(0);
-      addTearDown(press.dispose);
-      await tester.pumpWidget(testApp(_box(press: press)));
-      final box = _render(tester);
-
-      press.value = 0.5;
+    testWidgets('a change only repaints', (tester) async {
+      await tester.pumpWidget(testApp(_box()));
+      final box = _render(tester)..pressed = true;
       expect(box.debugNeedsPaint, isTrue);
       expect(box.debugNeedsLayout, isFalse);
-      expect(tester.binding.hasScheduledFrame, isTrue);
       await tester.pump();
+      expect(box, paintsExactlyCountTimes(#drawRRect, 2));
+    });
+
+    testWidgets('hit testing does not change', (tester) async {
+      await tester.pumpWidget(testApp(_box(pressed: true)));
+      final box = _render(tester);
       expect(
-        box,
-        paints
-          ..rrect(color: _shadow)
-          ..rrect(rrect: _r(3, 3, 59, 29)),
+        box.hitTest(BoxHitTestResult(), position: const Offset(2, 2)),
+        isTrue,
       );
-    });
-
-    testWidgets('stops listening when removed', (tester) async {
-      final press = ValueNotifier<double>(0);
-      addTearDown(press.dispose);
-      await tester.pumpWidget(testApp(_box(press: press)));
-      await tester.pumpWidget(testApp(const SizedBox()));
-      // ignore: invalid_use_of_protected_member, testing listener cleanup
-      expect(press.hasListeners, isFalse);
-    });
-
-    testWidgets('values outside 0..1 are clamped', (tester) async {
-      await tester.pumpWidget(testApp(_box(press: ValueNotifier(3))));
-      expect(_render(tester), paints..rrect(rrect: _r(6, 6, 62, 32)));
+      expect(
+        box.hitTest(BoxHitTestResult(), position: const Offset(60, 30)),
+        isTrue,
+      );
     });
   });
 
-  testWidgets('hit testing covers the box but not its shadow', (tester) async {
+  testWidgets('hit testing covers the box and its shadow', (tester) async {
     await tester.pumpWidget(testApp(_box()));
     final box = _render(tester);
+    for (final inside in const [Offset(55, 25), Offset(60, 30)]) {
+      expect(
+        box.hitTest(BoxHitTestResult(), position: inside),
+        isTrue,
+        reason: '$inside',
+      );
+    }
     expect(
-      box.hitTest(BoxHitTestResult(), position: const Offset(55, 25)),
-      isTrue,
-    );
-    expect(
-      box.hitTest(BoxHitTestResult(), position: const Offset(58, 28)),
+      box.hitTest(BoxHitTestResult(), position: const Offset(63, 33)),
       isFalse,
     );
   });
@@ -340,7 +417,8 @@ void main() {
           ),
         ),
       );
-      expect(tester.getSize(find.byType(NeoSurfaceBox)), const Size(46, 46));
+      // 20 + 2 × 10 padding + 2 × 3 border + 6 shadow.
+      expect(tester.getSize(find.byType(NeoSurfaceBox)), const Size(52, 52));
       final context = tester.element(find.text('A'));
       expect(DefaultTextStyle.of(context).style.color, blue);
       expect(IconTheme.of(context).color, blue);

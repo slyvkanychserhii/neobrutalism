@@ -19,13 +19,18 @@ class NeoMetrics with Diagnosticable {
     this.iconSize = 24,
     this.focusRingWidth = 3,
     this.focusRingGap = 3,
+    this.pressDepth = 0.5,
   }) : assert(borderWidth >= 0, 'borderWidth must not be negative'),
        assert(borderWidthThin >= 0, 'borderWidthThin must not be negative'),
        assert(radius >= 0, 'radius must not be negative'),
        assert(minTapTarget >= 0, 'minTapTarget must not be negative'),
        assert(iconSize >= 0, 'iconSize must not be negative'),
        assert(focusRingWidth >= 0, 'focusRingWidth must not be negative'),
-       assert(focusRingGap >= 0, 'focusRingGap must not be negative');
+       assert(focusRingGap >= 0, 'focusRingGap must not be negative'),
+       assert(
+         pressDepth >= 0 && pressDepth <= 1,
+         'pressDepth must be between 0 and 1',
+       );
 
   /// The classic look: sharp corners, 3 px borders, 6 px shadows.
   static const classic = NeoMetrics();
@@ -39,8 +44,7 @@ class NeoMetrics with Diagnosticable {
   /// Corner radius of boxes. 0 is the classic sharp look.
   final double radius;
 
-  /// Offset of the hard shadow of regular boxes. A pressed control moves
-  /// by this offset into its shadow.
+  /// Offset of the hard shadow of regular boxes.
   final Offset shadowOffset;
 
   /// Offset of the hard shadow of small elements.
@@ -58,11 +62,17 @@ class NeoMetrics with Diagnosticable {
   /// Gap between a focused box and its focus ring.
   final double focusRingGap;
 
-  /// Insets a clipping parent needs so that a box with [shadowOffset] is
-  /// not cut off. The shadow is painted outside the box's bounds.
+  /// How far a pressed control moves toward its shadow, as a fraction of
+  /// the shadow offset; its shadow disappears. 0.5 moves it halfway, 1
+  /// lays it exactly where the shadow was.
+  final double pressDepth;
+
+  /// The room a surface keeps for a shadow with [shadowOffset], beside
+  /// its box.
   EdgeInsets get shadowInsets => insetsFor(shadowOffset);
 
-  /// Insets a clipping parent needs for a shadow with [offset].
+  /// The room a surface keeps for a shadow with [offset], beside its box:
+  /// on the sides the shadow falls to.
   static EdgeInsets insetsFor(Offset offset) => EdgeInsets.only(
     left: math.max(0, -offset.dx),
     top: math.max(0, -offset.dy),
@@ -81,6 +91,7 @@ class NeoMetrics with Diagnosticable {
     double? iconSize,
     double? focusRingWidth,
     double? focusRingGap,
+    double? pressDepth,
   }) {
     return NeoMetrics(
       borderWidth: borderWidth ?? this.borderWidth,
@@ -92,6 +103,7 @@ class NeoMetrics with Diagnosticable {
       iconSize: iconSize ?? this.iconSize,
       focusRingWidth: focusRingWidth ?? this.focusRingWidth,
       focusRingGap: focusRingGap ?? this.focusRingGap,
+      pressDepth: pressDepth ?? this.pressDepth,
     );
   }
 
@@ -113,6 +125,7 @@ class NeoMetrics with Diagnosticable {
       iconSize: d(a.iconSize, b.iconSize),
       focusRingWidth: d(a.focusRingWidth, b.focusRingWidth),
       focusRingGap: d(a.focusRingGap, b.focusRingGap),
+      pressDepth: d(a.pressDepth, b.pressDepth),
     );
   }
 
@@ -128,7 +141,8 @@ class NeoMetrics with Diagnosticable {
         other.minTapTarget == minTapTarget &&
         other.iconSize == iconSize &&
         other.focusRingWidth == focusRingWidth &&
-        other.focusRingGap == focusRingGap;
+        other.focusRingGap == focusRingGap &&
+        other.pressDepth == pressDepth;
   }
 
   @override
@@ -142,6 +156,7 @@ class NeoMetrics with Diagnosticable {
     iconSize,
     focusRingWidth,
     focusRingGap,
+    pressDepth,
   );
 
   @override
@@ -195,6 +210,9 @@ class NeoMetrics with Diagnosticable {
           focusRingGap,
           defaultValue: d.focusRingGap,
         ),
+      )
+      ..add(
+        DoubleProperty('pressDepth', pressDepth, defaultValue: d.pressDepth),
       );
   }
 }

@@ -4,8 +4,12 @@
 - Theme: `NeoPalette`, `NeoColors` (light and dark), `NeoMetrics`,
   `NeoSpacing`, `NeoTypography`, `NeoMotion`, `NeoThemeData`, `NeoTheme`,
   `AnimatedNeoTheme` and `context.neo`.
-- Primitives: `NeoSurface` (border, hard shadow painted outside the bounds,
+- Primitives: `NeoSurface` (border, hard shadow that is part of its size,
   paint-only press, focus ring) on a custom `RenderNeoSurface`, and
-  `NeoInteraction` (pointer, keyboard, focus, hover, press animation,
+  `NeoInteraction` (pointer, keyboard, focus, hover, instant press,
   haptics, semantics) on `WidgetStatesController`.
-- `NeoMetrics.focusRingWidth` and `focusRingGap`.
+- `NeoMetrics.focusRingWidth`, `focusRingGap` and `pressDepth`.
+- Buttons: `NeoButton` (primary, secondary, accent, danger; small, medium,
+  large; icons), `NeoIconButton` and `NeoLinkButton`, styled by
+  `NeoButtonStyle` and `NeoButtonThemeData` / `NeoButtonTheme`, available
+  as `NeoThemeData.button`.

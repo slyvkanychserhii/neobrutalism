@@ -1,7 +1,6 @@
 @Tags(['golden'])
 library;
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neobrutalism/neobrutalism.dart';
@@ -62,12 +61,8 @@ class _Sheet extends StatelessWidget {
               NeoSurface(radius: 12, child: content(c.onSurface)),
             ),
             cell(
-              'press 0.5',
-              NeoSurface(press: const _Fixed(0.5), child: content(c.onSurface)),
-            ),
-            cell(
-              'press 1',
-              NeoSurface(press: const _Fixed(1), child: content(c.onSurface)),
+              'pressed',
+              NeoSurface(pressed: true, child: content(c.onSurface)),
             ),
             cell(
               'focused',
@@ -122,18 +117,6 @@ class _Sheet extends StatelessWidget {
 }
 
 /// A press value that never changes.
-class _Fixed implements ValueListenable<double> {
-  const _Fixed(this.value);
-
-  @override
-  final double value;
-
-  @override
-  void addListener(VoidCallback listener) {}
-
-  @override
-  void removeListener(VoidCallback listener) {}
-}
 
 void main() {
   for (final (name, theme) in [

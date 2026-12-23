@@ -16,6 +16,7 @@ void main() {
     iconSize: 20,
     focusRingWidth: 2,
     focusRingGap: 4,
+    pressDepth: 1,
   );
 
   testValueClass(
@@ -32,6 +33,7 @@ void main() {
       iconSize: b.iconSize,
       focusRingWidth: b.focusRingWidth,
       focusRingGap: b.focusRingGap,
+      pressDepth: b.pressDepth,
     ),
     withField: {
       'borderWidth': () => a.copyWith(borderWidth: b.borderWidth),
@@ -44,6 +46,7 @@ void main() {
       'iconSize': () => a.copyWith(iconSize: b.iconSize),
       'focusRingWidth': () => a.copyWith(focusRingWidth: b.focusRingWidth),
       'focusRingGap': () => a.copyWith(focusRingGap: b.focusRingGap),
+      'pressDepth': () => a.copyWith(pressDepth: b.pressDepth),
     },
     lerp: NeoMetrics.lerp,
   );

@@ -1,6 +1,6 @@
 # 0005. Hard shadow painted outside the bounds
 
-**Status:** Accepted · 2026-12-22
+**Status:** Superseded by [0008](0008-shadow-inside-bounds.md) · 2026-12-22
 
 ## Context
 

@@ -24,6 +24,14 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.textContaining('Taps: 1'), findsOneWidget);
 
+    await tester.tap(find.text('BUTTONS'));
+    await tester.pumpAndSettle();
+    expect(find.text('VARIANTS'), findsOneWidget);
+    await tester.tap(find.text('ACCENT').first);
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pumpAndSettle();
+    expect(find.text('Last pressed: Accent'), findsOneWidget);
+
     await tester.tap(find.text('DARK'));
     await tester.pumpAndSettle();
     final context = tester.element(find.text('LIGHT'));

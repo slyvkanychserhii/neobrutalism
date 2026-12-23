@@ -1,39 +1,33 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:neobrutalism/src/theme/neo_theme.dart';
 
-/// Builds the look of an interactive element from its current states and
-/// press progress.
-///
-/// [press] runs from 0 (resting) to 1 (pressed); pass it to
-/// `NeoSurface.press` so the press animates without rebuilds.
+/// Builds the look of an interactive element from its current states.
 typedef NeoInteractionBuilder =
-    Widget Function(
-      BuildContext context,
-      Set<WidgetState> states,
-      Animation<double> press,
-    );
+    Widget Function(BuildContext context, Set<WidgetState> states);
 
 /// The behaviour shared by every interactive component: pointer, keyboard,
-/// focus, hover, press animation, haptics and semantics.
+/// focus, hover, press, haptics and semantics.
 ///
 /// It has no look of its own; [builder] draws one from the current
 /// [WidgetState]s:
 ///
 /// * [WidgetState.disabled] when both [onPressed] and [onLongPress] are
 ///   null;
-/// * [WidgetState.pressed] while held, and for at least
-///   `NeoMotion.pressHold` after any activation so a quick tap is seen;
+/// * [WidgetState.pressed] exactly while held, like a hard key. A press no
+///   frame has shown yet when it ends — a quick tap in a scroll view
+///   delivers down and up together, and so do Enter and Space — stays for
+///   `NeoMotion.pressHold` so it is seen;
 /// * [WidgetState.hovered] while a mouse is over it;
 /// * [WidgetState.focused] while it has keyboard focus and focus should be
 ///   shown (not after a tap);
 /// * [WidgetState.selected] when [selected] is true.
 ///
-/// [builder] runs only when these states change, never per animation
-/// frame.
+/// [builder] runs only when these states change.
 ///
 /// Enter and Space activate it when the app provides the default shortcuts
 /// (`WidgetsApp` and its descendants do).
@@ -118,22 +112,20 @@ class NeoInteraction extends StatefulWidget {
   }
 }
 
-class _NeoInteractionState extends State<NeoInteraction>
-    with SingleTickerProviderStateMixin {
+class _NeoInteractionState extends State<NeoInteraction> {
   WidgetStatesController? _ownController;
   WidgetStatesController get _states =>
       widget.statesController ?? (_ownController ??= WidgetStatesController());
 
-  late final AnimationController _press = AnimationController(vsync: this);
-  late final CurvedAnimation _pressCurve = CurvedAnimation(
-    parent: _press,
-    curve: Curves.easeOut,
-  );
-
   Duration _pressHold = Duration.zero;
   Timer? _holdTimer;
-  bool _holding = false;
-  bool _releaseWanted = false;
+
+  // Whether a frame has been drawn since the current press began; the id
+  // ignores callbacks left over from earlier presses.
+  bool _frameSinceDown = false;
+  int _pressId = 0;
+
+  bool get _pressed => _states.value.contains(WidgetState.pressed);
 
   @override
   void initState() {
@@ -145,11 +137,7 @@ class _NeoInteractionState extends State<NeoInteraction>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final motion = context.neo.motion;
-    final reduce = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
-    _press.duration = reduce ? Duration.zero : motion.press;
-    _pressCurve.curve = motion.curve;
-    _pressHold = motion.pressHold;
+    _pressHold = context.neo.motion.pressHold;
   }
 
   @override
@@ -174,8 +162,6 @@ class _NeoInteractionState extends State<NeoInteraction>
     _holdTimer?.cancel();
     _states.removeListener(_onStatesChanged);
     _ownController?.dispose();
-    _pressCurve.dispose();
-    _press.dispose();
     super.dispose();
   }
 
@@ -189,47 +175,47 @@ class _NeoInteractionState extends State<NeoInteraction>
     if (mounted) setState(() {});
   }
 
-  // Pointer down: start the press and hold it for at least `pressHold`.
-  // Inside scroll views a quick tap delivers down and up in the same
-  // frame; the hold keeps the press visible.
   void _down() {
     if (!widget.enabled) return;
     _holdTimer?.cancel();
-    _holding = true;
-    _releaseWanted = false;
-    _holdTimer = Timer(_pressHold, () {
-      _holding = false;
-      if (_releaseWanted) _release();
+    _frameSinceDown = false;
+    final id = ++_pressId;
+    SchedulerBinding.instance.addPostFrameCallback((_) {
+      if (id == _pressId) _frameSinceDown = true;
     });
     _states.update(WidgetState.pressed, true);
-    _press.forward();
   }
 
+  // Release when the finger lifts, unless no frame has shown the press yet.
   void _up() {
-    if (!_states.value.contains(WidgetState.pressed)) return;
-    if (_holding) {
-      _releaseWanted = true;
-    } else {
+    if (!_pressed) return;
+    _holdTimer?.cancel();
+    if (_frameSinceDown) {
       _release();
+    } else {
+      _holdTimer = Timer(_pressHold, _release);
     }
+  }
+
+  // The pointer left or the gesture lost to another (e.g. a scroll): it
+  // was not a tap, so nothing needs to stay visible.
+  void _cancel() {
+    if (_pressed) _release();
   }
 
   void _release() {
     if (!mounted) return;
-    _releaseWanted = false;
+    _holdTimer?.cancel();
     _states.update(WidgetState.pressed, false);
-    _press.reverse();
   }
 
   void _reset() {
     _holdTimer?.cancel();
-    _holding = false;
-    _releaseWanted = false;
+    _pressId++;
     _states
       ..update(WidgetState.pressed, false)
       ..update(WidgetState.hovered, false)
       ..update(WidgetState.focused, false);
-    _press.value = 0;
   }
 
   void _feedback() {
@@ -281,7 +267,6 @@ class _NeoInteractionState extends State<NeoInteraction>
       selected: widget.selected,
       checked: widget.checked,
       label: widget.semanticLabel,
-      excludeSemantics: widget.excludeSemantics,
       onTap: hasTap ? _handleTap : null,
       onLongPress: hasLongPress ? _handleLongPress : null,
       child: FocusableActionDetector(
@@ -301,10 +286,15 @@ class _NeoInteractionState extends State<NeoInteraction>
           excludeFromSemantics: true,
           onTapDown: enabled ? (_) => _down() : null,
           onTapUp: enabled ? (_) => _up() : null,
-          onTapCancel: enabled ? _up : null,
+          onTapCancel: enabled ? _cancel : null,
           onTap: hasTap ? _handleTap : null,
           onLongPress: hasLongPress ? _handleLongPress : null,
-          child: widget.builder(context, _states.value, _pressCurve),
+          // Exclude only the content: excluding at the Semantics above
+          // would also drop the focus semantics of FocusableActionDetector.
+          child: ExcludeSemantics(
+            excluding: widget.excludeSemantics,
+            child: widget.builder(context, _states.value),
+          ),
         ),
       ),
     );

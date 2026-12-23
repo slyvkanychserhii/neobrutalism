@@ -1,8 +1,8 @@
 import 'package:flutter/widgets.dart';
 import 'package:neobrutalism/neobrutalism.dart';
+import 'package:neobrutalism_example/pages/buttons_page.dart';
 import 'package:neobrutalism_example/pages/foundation_page.dart';
 import 'package:neobrutalism_example/pages/primitives_page.dart';
-import 'package:neobrutalism_example/widgets/demo_button.dart';
 
 void main() => runApp(const GalleryApp());
 
@@ -58,6 +58,7 @@ class _GalleryShellState extends State<GalleryShell> {
   static const _pages = <(String, Widget)>[
     ('Foundation', FoundationPage()),
     ('Primitives', PrimitivesPage()),
+    ('Buttons', ButtonsPage()),
   ];
 
   int _page = 0;
@@ -80,25 +81,25 @@ class _GalleryShellState extends State<GalleryShell> {
                   Expanded(
                     child: Text('NEOBRUTALISM', style: neo.typography.display),
                   ),
-                  DemoButton(
+                  NeoButton.accent(
                     label: widget.isDark ? 'Light' : 'Dark',
-                    color: c.accent,
-                    foregroundColor: c.onAccent,
                     onPressed: widget.onToggleDark,
                   ),
                 ],
               ),
               SizedBox(height: s.lg),
               Wrap(
-                spacing: s.md,
-                runSpacing: s.md,
+                spacing: s.sm,
+                runSpacing: s.sm,
                 children: [
                   for (final (i, (name, _)) in _pages.indexed)
-                    DemoButton(
-                      label: name,
-                      selected: i == _page,
-                      onPressed: () => setState(() => _page = i),
-                    ),
+                    if (i == _page)
+                      NeoButton(label: name, onPressed: () {})
+                    else
+                      NeoButton.secondary(
+                        label: name,
+                        onPressed: () => setState(() => _page = i),
+                      ),
                 ],
               ),
               SizedBox(height: s.xl),
