@@ -126,6 +126,22 @@ void main() {
 
     await tester.tap(find.text('NAVIGATION'));
     await tester.pumpAndSettle();
+    expect(find.text('3'), findsOneWidget);
+    await tester.tap(
+      find.descendant(
+        of: find.byType(NeoNavigationBar),
+        matching: find.text('ALERTS'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      tester
+          .widget<NeoNavigationBar>(find.byType(NeoNavigationBar))
+          .selectedIndex,
+      1,
+    );
+    // The badge stays on the current destination.
+    expect(find.text('3'), findsOneWidget);
     await tester.tap(find.text('REVIEWS'));
     await tester.pumpAndSettle();
     expect(find.text('Five stars: sits like a brick.'), findsOneWidget);

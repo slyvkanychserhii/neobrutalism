@@ -13,6 +13,7 @@ import 'package:neobrutalism/src/theme/chip/neo_chip_style.dart';
 import 'package:neobrutalism/src/theme/dialog/neo_dialog_style.dart';
 import 'package:neobrutalism/src/theme/divider/neo_divider_style.dart';
 import 'package:neobrutalism/src/theme/menu/neo_menu_style.dart';
+import 'package:neobrutalism/src/theme/navigation_bar/neo_navigation_bar_style.dart';
 import 'package:neobrutalism/src/theme/radio/neo_radio_style.dart';
 import 'package:neobrutalism/src/theme/segmented/neo_segmented_control_style.dart';
 import 'package:neobrutalism/src/theme/sheet/neo_sheet_style.dart';
@@ -58,6 +59,7 @@ class NeoThemeData with Diagnosticable {
     NeoSegmentedControlStyle segmentedControl =
         const NeoSegmentedControlStyle(),
     NeoTabBarStyle tabBar = const NeoTabBarStyle(),
+    NeoNavigationBarStyle navigationBar = const NeoNavigationBarStyle(),
   }) {
     return NeoThemeData.raw(
       colors:
@@ -86,6 +88,7 @@ class NeoThemeData with Diagnosticable {
       slider: slider,
       segmentedControl: segmentedControl,
       tabBar: tabBar,
+      navigationBar: navigationBar,
     );
   }
 
@@ -113,6 +116,7 @@ class NeoThemeData with Diagnosticable {
     NeoSegmentedControlStyle segmentedControl =
         const NeoSegmentedControlStyle(),
     NeoTabBarStyle tabBar = const NeoTabBarStyle(),
+    NeoNavigationBarStyle navigationBar = const NeoNavigationBarStyle(),
   }) => NeoThemeData(
     palette: palette,
     metrics: metrics,
@@ -135,6 +139,7 @@ class NeoThemeData with Diagnosticable {
     slider: slider,
     segmentedControl: segmentedControl,
     tabBar: tabBar,
+    navigationBar: navigationBar,
   );
 
   /// A dark theme.
@@ -161,6 +166,7 @@ class NeoThemeData with Diagnosticable {
     NeoSegmentedControlStyle segmentedControl =
         const NeoSegmentedControlStyle(),
     NeoTabBarStyle tabBar = const NeoTabBarStyle(),
+    NeoNavigationBarStyle navigationBar = const NeoNavigationBarStyle(),
   }) => NeoThemeData(
     brightness: Brightness.dark,
     palette: palette,
@@ -184,6 +190,7 @@ class NeoThemeData with Diagnosticable {
     slider: slider,
     segmentedControl: segmentedControl,
     tabBar: tabBar,
+    navigationBar: navigationBar,
   );
 
   /// Creates a theme with every part given explicitly.
@@ -209,6 +216,7 @@ class NeoThemeData with Diagnosticable {
     this.slider = const NeoSliderStyle(),
     this.segmentedControl = const NeoSegmentedControlStyle(),
     this.tabBar = const NeoTabBarStyle(),
+    this.navigationBar = const NeoNavigationBarStyle(),
   });
 
   /// Semantic colors.
@@ -274,6 +282,9 @@ class NeoThemeData with Diagnosticable {
   /// Default style of `NeoTabBar`.
   final NeoTabBarStyle tabBar;
 
+  /// Default style of `NeoNavigationBar`.
+  final NeoNavigationBarStyle navigationBar;
+
   /// Whether the theme is light or dark.
   Brightness get brightness => colors.brightness;
 
@@ -303,6 +314,7 @@ class NeoThemeData with Diagnosticable {
     NeoSliderStyle? slider,
     NeoSegmentedControlStyle? segmentedControl,
     NeoTabBarStyle? tabBar,
+    NeoNavigationBarStyle? navigationBar,
   }) {
     return NeoThemeData.raw(
       colors: colors ?? this.colors,
@@ -326,6 +338,7 @@ class NeoThemeData with Diagnosticable {
       slider: slider ?? this.slider,
       segmentedControl: segmentedControl ?? this.segmentedControl,
       tabBar: tabBar ?? this.tabBar,
+      navigationBar: navigationBar ?? this.navigationBar,
     );
   }
 
@@ -358,6 +371,11 @@ class NeoThemeData with Diagnosticable {
         t,
       )!,
       tabBar: NeoTabBarStyle.lerp(a.tabBar, b.tabBar, t)!,
+      navigationBar: NeoNavigationBarStyle.lerp(
+        a.navigationBar,
+        b.navigationBar,
+        t,
+      )!,
     );
   }
 
@@ -385,7 +403,8 @@ class NeoThemeData with Diagnosticable {
         other.sheet == sheet &&
         other.slider == slider &&
         other.segmentedControl == segmentedControl &&
-        other.tabBar == tabBar;
+        other.tabBar == tabBar &&
+        other.navigationBar == navigationBar;
   }
 
   @override
@@ -411,6 +430,7 @@ class NeoThemeData with Diagnosticable {
     slider,
     segmentedControl,
     tabBar,
+    navigationBar,
   ]);
 
   @override
@@ -442,6 +462,12 @@ class NeoThemeData with Diagnosticable {
           segmentedControl,
         ),
       )
-      ..add(DiagnosticsProperty<NeoTabBarStyle>('tabBar', tabBar));
+      ..add(DiagnosticsProperty<NeoTabBarStyle>('tabBar', tabBar))
+      ..add(
+        DiagnosticsProperty<NeoNavigationBarStyle>(
+          'navigationBar',
+          navigationBar,
+        ),
+      );
   }
 }

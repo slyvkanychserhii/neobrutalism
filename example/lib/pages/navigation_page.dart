@@ -2,7 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:neobrutalism/neobrutalism.dart';
 import 'package:neobrutalism_example/widgets/section.dart';
 
-/// NeoTabBar and NeoTabView.
+/// NeoTabBar, NeoTabView and NeoNavigationBar.
 class NavigationPage extends StatefulWidget {
   const NavigationPage({super.key});
 
@@ -14,6 +14,7 @@ class _NavigationPageState extends State<NavigationPage> {
   int _product = 0;
   int _folder = 0;
   int _month = 0;
+  int _section = 0;
 
   static const _months = [
     'January',
@@ -52,9 +53,64 @@ class _NavigationPageState extends State<NavigationPage> {
       ),
     );
 
+    const sections = ['Home', 'Alerts', 'Search', 'Profile'];
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        GallerySection(
+          'Navigation bar',
+          child: Center(
+            // A phone's screen, the bar at its bottom.
+            child: Container(
+              width: 360,
+              height: 260,
+              decoration: BoxDecoration(
+                color: neo.colors.background,
+                border: Border.all(
+                  color: neo.colors.border,
+                  width: neo.metrics.borderWidth,
+                ),
+              ),
+              child: Column(
+                children: [
+                  Expanded(
+                    child: Center(
+                      child: Text(
+                        sections[_section].toUpperCase(),
+                        style: neo.typography.headline,
+                      ),
+                    ),
+                  ),
+                  NeoNavigationBar(
+                    semanticLabel: 'Main',
+                    destinations: const [
+                      NeoNavigationDestination(
+                        icon: NeoIcons.home,
+                        label: 'Home',
+                      ),
+                      NeoNavigationDestination(
+                        icon: NeoIcons.notifications,
+                        label: 'Alerts',
+                        badge: NeoBadge.danger(count: 3),
+                      ),
+                      NeoNavigationDestination(
+                        icon: NeoIcons.search,
+                        label: 'Search',
+                      ),
+                      NeoNavigationDestination(
+                        icon: NeoIcons.person,
+                        label: 'Profile',
+                      ),
+                    ],
+                    selectedIndex: _section,
+                    onChanged: (i) => setState(() => _section = i),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
         GallerySection(
           'Tabs',
           child: Column(

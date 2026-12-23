@@ -372,3 +372,18 @@ do. Hover and press take the accent, as links; the focus ring is drawn
 inside the tab, above the bar. Screen readers get the tab bar and tab
 roles (`NeoInteraction.semanticsRole`); a scrolling bar keeps the tab
 bar inside the scroll view, so its children are the tabs.
+
+## Implementation notes (navigation bar)
+
+`NeoNavigationBar` follows neo_ui's bottom navigation, and is controlled,
+as the tab bar. It is a surface with a thick border along its top only
+and no shadow: it lies on the screen's edge, where a shadow would have
+nowhere to fall. Its fill reaches under the system's bottom and side
+insets, its destinations stay out of them. The current destination is a
+block of the accent in a border of the border's width, its icon and
+capital label in the accent's text color; hovered or pressed, the others
+show the border alone. A badge is any widget in the destination's top end
+corner, as far from the top as from the side; screen readers get the
+label, then the badge. The focus ring is drawn inside the border, in the
+text color on the current destination (the dark theme's focus color is
+the accent).

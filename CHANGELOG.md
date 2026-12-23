@@ -100,3 +100,10 @@
   current page and keeps the others' state. Styled by `NeoTabBarStyle` in
   `NeoThemeData.tabBar`.
 - `NeoInteraction.semanticsRole`, for a role such as a tab.
+- `NeoNavigationBar` and `NeoNavigationDestination`: the bar at the bottom
+  of an app's main screens under a thick border, destinations sharing
+  its width, the current one an accent block in a border; capital
+  labels, a selected icon, a badge in the corner (such as a `NeoBadge`
+  count), a disabled destination; padded by the system's
+  insets; read as a tab bar of tabs. Styled by `NeoNavigationBarStyle` in
+  `NeoThemeData.navigationBar`.
