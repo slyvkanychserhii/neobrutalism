@@ -15,11 +15,19 @@ Neobrutalism UI kit for Flutter: thick borders, hard shadows and bold type.
 - **Accessible.** Minimum tap targets, keyboard and focus support, screen
   reader semantics, and respect for reduced motion.
 
-## Fonts
+## Fonts and icons
 
 [Oswald](https://github.com/googlefonts/OswaldFont) and
 [Manrope](https://github.com/sharanda/manrope) are bundled with the package
 under the SIL Open Font License 1.1 (see `assets/fonts/`).
+
+Icons are [Material Symbols](https://fonts.google.com/icons?icon.style=Sharp)
+Sharp by Google, bundled at weight 700 under the Apache License 2.0 (see
+`assets/fonts/LICENSE-MaterialSymbols.txt`) and available as `NeoIcons`:
+
+```dart
+const Icon(NeoIcons.search)
+```
 
 ## Development
 

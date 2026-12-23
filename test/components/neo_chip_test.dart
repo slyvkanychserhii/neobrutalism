@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -53,7 +54,7 @@ void main() {
       expect(surface.borderWidth, m.borderWidthThin);
       expect(surface.shadowOffset, m.shadowOffsetSmall);
       expect(_textColor(tester, 'KYIV'), c.onSurface);
-      expect(find.byType(NeoGlyph), findsNothing);
+      expect(find.byType(Icon), findsNothing);
     });
 
     testWidgets('selected: inverted with a check mark, not color alone', (
@@ -71,8 +72,8 @@ void main() {
       );
       expect(_surface(tester).color, c.inverse);
       expect(_textColor(tester, 'KYIV'), c.onInverse);
-      final check = tester.widget<NeoGlyph>(find.byType(NeoGlyph));
-      expect(check.shape, NeoGlyphShape.check);
+      final check = tester.widget<Icon>(find.byType(Icon));
+      expect(check.icon, NeoIcons.check);
       expect(find.byKey(const Key('icon')), findsNothing);
     });
 
@@ -165,7 +166,7 @@ void main() {
         ),
       );
       final cross = find.byWidgetPredicate(
-        (w) => w is NeoGlyph && w.shape == NeoGlyphShape.close,
+        (w) => w is Icon && w.icon == NeoIcons.close,
       );
       await tester.tap(cross);
       expect(deletes, 1);
@@ -233,25 +234,50 @@ void main() {
       expect(deletes, 3);
     });
 
-    testWidgets('holding the cross never presses the chip', (tester) async {
-      await tester.pumpWidget(testApp(deletable()));
+    testWidgets('the cross presses the whole chip but does not toggle it', (
+      tester,
+    ) async {
+      var toggles = 0;
+      var deletes = 0;
+      await tester.pumpWidget(
+        testApp(
+          deletable(onSelected: (_) => toggles++, onDeleted: () => deletes++),
+        ),
+      );
       final gesture = await tester.startGesture(
-        tester.getCenter(find.byType(NeoGlyph)),
+        tester.getCenter(find.byType(Icon)),
       );
       await tester.pump(const Duration(milliseconds: 300));
-      expect(_surface(tester).pressed, isFalse);
-      // The slot shows the press instead: filled, cross in the fill color.
-      final slot = tester.widget<DecoratedBox>(
-        find
-            .ancestor(
-              of: find.byType(NeoGlyph),
-              matching: find.byType(DecoratedBox),
-            )
-            .last,
-      );
-      expect((slot.decoration as BoxDecoration).color, c.onSurface);
-      expect(tester.widget<NeoGlyph>(find.byType(NeoGlyph)).color, c.surface);
+      // The chip shows the press, as a chip without a cross does.
+      expect(_surface(tester).pressed, isTrue);
+      // The cross keeps its colors.
+      expect(tester.widget<Icon>(find.byType(Icon)).color, c.onSurface);
       await gesture.up();
+      await tester.pump();
+      expect(_surface(tester).pressed, isFalse);
+      expect(deletes, 1);
+      expect(toggles, 0);
+    });
+
+    testWidgets('hovering the cross lifts the chip', (tester) async {
+      // Hover highlights show in the desktop (traditional) highlight mode.
+      FocusManager.instance.highlightStrategy =
+          FocusHighlightStrategy.alwaysTraditional;
+      addTearDown(
+        () => FocusManager.instance.highlightStrategy =
+            FocusHighlightStrategy.automatic,
+      );
+      await tester.pumpWidget(testApp(deletable()));
+      final resting = _surface(tester).shadowOffset;
+      final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      addTearDown(mouse.removePointer);
+      await mouse.addPointer(location: Offset.zero);
+      await mouse.moveTo(tester.getCenter(find.byType(Icon)));
+      // Hover is reported after the frame that moved the pointer.
+      await tester.pump();
+      await tester.pump();
+      expect(_surface(tester).shadowOffset, resting + const Offset(2, 2));
+      expect(tester.widget<Icon>(find.byType(Icon)).color, c.onSurface);
     });
 
     testWidgets('works in tight and in unbounded width', (tester) async {
@@ -293,10 +319,7 @@ void main() {
         ),
       );
       final chip = tester.getRect(find.byType(NeoChip));
-      expect(
-        tester.getCenter(find.byType(NeoGlyph)).dx,
-        lessThan(chip.center.dx),
-      );
+      expect(tester.getCenter(find.byType(Icon)).dx, lessThan(chip.center.dx));
       await tester.tapAt(chip.centerLeft + const Offset(2, 0));
       expect(deletes, 1);
     });

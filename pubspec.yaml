@@ -26,3 +26,6 @@ flutter:
     - family: Manrope
       fonts:
         - asset: assets/fonts/Manrope.ttf
+    - family: MaterialSymbolsSharp
+      fonts:
+        - asset: assets/fonts/MaterialSymbolsSharp.ttf

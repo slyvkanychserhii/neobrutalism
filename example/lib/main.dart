@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:neobrutalism/neobrutalism.dart';
 import 'package:neobrutalism_example/pages/buttons_page.dart';
 import 'package:neobrutalism_example/pages/content_page.dart';
+import 'package:neobrutalism_example/pages/fields_page.dart';
 import 'package:neobrutalism_example/pages/foundation_page.dart';
 import 'package:neobrutalism_example/pages/primitives_page.dart';
 import 'package:neobrutalism_example/pages/toggles_page.dart';
@@ -18,6 +19,24 @@ class GalleryApp extends StatefulWidget {
 }
 
 class _GalleryAppState extends State<GalleryApp> {
+  late final OverlayEntry _page = OverlayEntry(
+    builder: (context) => GalleryShell(
+      isDark: _isDark,
+      onToggleDark: () {
+        setState(() => _isDark = !_isDark);
+        _page.markNeedsBuild();
+      },
+    ),
+  );
+
+  @override
+  void dispose() {
+    _page
+      ..remove()
+      ..dispose();
+    super.dispose();
+  }
+
   static final _light = NeoThemeData.light();
   static final _dark = NeoThemeData.dark();
 
@@ -32,10 +51,9 @@ class _GalleryAppState extends State<GalleryApp> {
         title: 'neobrutalism',
         color: theme.colors.primary,
         debugShowCheckedModeBanner: false,
-        builder: (context, _) => GalleryShell(
-          isDark: _isDark,
-          onToggleDark: () => setState(() => _isDark = !_isDark),
-        ),
+        // No navigator here, so an overlay of our own: text fields float
+        // their selection handles and menu in it.
+        builder: (context, _) => Overlay(initialEntries: [_page]),
       ),
     );
   }
@@ -63,6 +81,7 @@ class _GalleryShellState extends State<GalleryShell> {
     ('Buttons', ButtonsPage()),
     ('Content', ContentPage()),
     ('Toggles', TogglesPage()),
+    ('Fields', FieldsPage()),
   ];
 
   int _page = 0;
@@ -76,39 +95,49 @@ class _GalleryShellState extends State<GalleryShell> {
       color: c.background,
       child: DefaultTextStyle(
         style: neo.typography.body.copyWith(color: c.onBackground),
-        child: SafeArea(
-          child: ListView(
-            padding: EdgeInsets.all(s.screen),
-            children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Text('NEOBRUTALISM', style: neo.typography.display),
-                  ),
-                  NeoButton.accent(
-                    label: widget.isDark ? 'Light' : 'Dark',
-                    onPressed: widget.onToggleDark,
-                  ),
-                ],
-              ),
-              SizedBox(height: s.lg),
-              Wrap(
-                spacing: s.sm,
-                runSpacing: s.sm,
-                children: [
-                  for (final (i, (name, _)) in _pages.indexed)
-                    if (i == _page)
-                      NeoButton(label: name, onPressed: () {})
-                    else
-                      NeoButton.secondary(
-                        label: name,
-                        onPressed: () => setState(() => _page = i),
+        // Above the keyboard, as a Scaffold does: the list shrinks, so
+        // every field can scroll into view while it is up.
+        child: Padding(
+          padding: EdgeInsets.only(
+            bottom: MediaQuery.viewInsetsOf(context).bottom,
+          ),
+          child: SafeArea(
+            child: ListView(
+              padding: EdgeInsets.all(s.screen),
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        'NEOBRUTALISM',
+                        style: neo.typography.display,
                       ),
-                ],
-              ),
-              SizedBox(height: s.xl),
-              _pages[_page].$2,
-            ],
+                    ),
+                    NeoButton.accent(
+                      label: widget.isDark ? 'Light' : 'Dark',
+                      onPressed: widget.onToggleDark,
+                    ),
+                  ],
+                ),
+                SizedBox(height: s.lg),
+                Wrap(
+                  spacing: s.sm,
+                  runSpacing: s.sm,
+                  children: [
+                    for (final (i, (name, _)) in _pages.indexed)
+                      if (i == _page)
+                        NeoButton(label: name, onPressed: () {})
+                      else
+                        NeoButton.secondary(
+                          label: name,
+                          onPressed: () => setState(() => _page = i),
+                        ),
+                  ],
+                ),
+                SizedBox(height: s.xl),
+                _pages[_page].$2,
+              ],
+            ),
           ),
         ),
       ),

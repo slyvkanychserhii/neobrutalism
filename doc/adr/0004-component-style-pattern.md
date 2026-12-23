@@ -160,3 +160,105 @@ every interactive component at once.
   32 px, as high as the switch, and a mark keeps a border width from the
   inside of its square, so a checked box and an on thumb are the same
   green square with the same 20 px check mark.
+
+## Implementation notes (step 6, text field)
+
+- **Flutter edits, the kit draws.** `NeoTextField` wraps `EditableText`
+  with a `TextSelectionGestureDetectorBuilder`, as Flutter's own fields
+  do, so typing, the cursor, selection, shortcuts, undo, IME, autofill and
+  scrolling are Flutter's. The kit only adds the box, label, hint,
+  helper, error, counter, clear button, handles and menu, all from
+  `widgets.dart`, so the core still needs no Material.
+- **States.** Hovered, focused, disabled and `WidgetState.error` (set by
+  `error`). Focus lifts the shadow by 2 px and paints it in
+  `NeoColors.focus` instead of drawing the focus ring: the caret already
+  marks the field, and a ring around a box with a coloured shadow was
+  noise. An error turns border and shadow `danger`. There is no press:
+  moving the box under a finger that is placing the cursor would move the
+  text.
+- **One semantics node.** Label, hint, helper or error and the error flag
+  (`validationResult`) go on the `EditableText` node; the visible label
+  and texts below are excluded, so a screen reader reads each once.
+- **Handles and menu.** Square handles (`NeoTextSelectionControls`) and a
+  bordered row of text buttons (`NeoTextSelectionToolbar`), labelled from
+  `WidgetsLocalizations`. On iOS 16 and later the system menu is used
+  instead, which can paste without a permission prompt. The controls have
+  value equality: `EditableText` rebuilds its selection overlay, and
+  hides the handles, whenever its controls change, and the field builds
+  them anew on every build.
+- **Buttons in the box** (clear, and show or hide a password) are 40 px
+  zones with an icon-sized mark. The last one reaches the inside of the
+  border, so its mark lines up with the padding of the text, and the
+  zones fit the box, so it does not grow when the clear button appears.
+  Only the text has vertical padding.
+- **The menu keeps the basic items** (cut, copy, paste, select all, and
+  items an app labels itself); look up, search and share are left out.
+  A tap outside the field does what Flutter's fields do: phones keep the
+  focus and the menu, desktops drop both. Closing the menu there, as
+  native apps do, was tried and dropped for the standard behaviour.
+- **The keyboard is the app's to avoid.** A field scrolls itself into
+  view, but only within a scroll view that ends above the keyboard; a
+  Scaffold does that, and the gallery pads its list by
+  `MediaQuery.viewInsetsOf(context).bottom`.
+- **An overlay is needed**, as for every `EditableText`. Apps with a
+  navigator have one; a bare `WidgetsApp.builder`, as in the gallery,
+  must add it.
+
+## Implementation notes (icons)
+
+- `NeoGlyph`, the painted marks of step 4, is gone: components use
+  `NeoIcons`, see [ADR 0009](0009-material-symbols-icons.md).
+
+## Implementation notes (feedback on chips and fields)
+
+- **One focus look.** A focused text field shows the focus ring of
+  `NeoSurface`, like every control, instead of a lifted shadow in the
+  focus color: one sign of focus across the kit. Drawing the ring over a
+  child that pushes layers (`EditableText` does) failed on the canvas
+  taken before the child; `RenderNeoSurface` now takes a fresh one.
+- **Buttons inside a control keep their colors.** The cross of a chip
+  no longer inverts: hovering or pressing it lifts and presses the whole
+  chip, like any chip, without toggling it. The clear and eye buttons of
+  a field change nothing on hover or press. Both show keyboard focus as
+  a thin outline.
+- **Selection as Flutter does it.** Gestures, handles and the menu
+  follow Material's `TextField`, which shares the code below it: a tap
+  shows a cursor handle on touch screens (not in an empty field), a tap
+  on it toggles the menu, a long press brings the selection into view.
+  Only the look is the kit's, and one thing more: the cursor handle goes
+  with the fourth blink of the cursor without a change
+  (`NeoTextField.cursorHandleTimeout`, 3.5 s), where Flutter leaves it.
+  Hiding it altogether was tried and dropped.
+- **Menu: the basics and translate.** Cut, copy, paste, select all, and
+  of the text actions Android apps add (`ACTION_PROCESS_TEXT`) only
+  that of Google Translate: other translators (DeepL, Papago, ...)
+  crowded the menu. Flutter gives these items a label alone, so the field
+  lists the actions itself and keeps the label of the one whose id, the
+  class of the app's activity, is in `com.google.android.apps.translate`.
+  The system menu of iOS 16+ has no translate item Flutter could ask
+  for, so iOS has none.
+- **A magnifier of the kit.** Flutter's widgets have no magnifier of their
+  own (Material and Cupertino do), so the field had none: nothing showed
+  the text under the finger. `NeoTextMagnifier` places itself as
+  Material's does and looks like the kit: a bordered box, a hard shadow
+  drawn outside the lens. It shows on Android and iOS, as there.
+- **Stable builders.** `EditableText` recreates its selection overlay,
+  hiding the handles, when its menu builder or magnifier configuration
+  changes; the field keeps one of each per state.
+- **Masks are a formatter.** Input by a template is `NeoMaskFormatter`, a
+  `TextInputFormatter` for `inputFormatters`, as Flutter does input
+  rules, not a `mask` parameter of the field: it works with any
+  `EditableText`, and the field stays as it is. The edit is read as a
+  change of the old text, so a key typed in the middle, a paste over a
+  selection and an erased fixed character each do what they look like;
+  text put in by code is read whole. Nothing is guessed: slots take the
+  characters they accept, in order, and fixed characters typed by hand
+  are dropped, as in `mask_text_input_formatter` and Google's own forms.
+  Matching typed characters to fixed ones swallowed a 3 or an 8 typed
+  first in `+38 (0##)`. A start that never changes, such as `+38`, is
+  the field's `prefix`, not part of the mask; the field styles a text
+  prefix or suffix as its input. Recognising a country code in a pasted
+  number needs `libphonenumber` and is left to apps. Fixed characters show once
+  a slot after them is filled, so the text never ends in them. A hint
+  with the remaining template drawn inside the field was left for later:
+  it has to follow the text as it scrolls.

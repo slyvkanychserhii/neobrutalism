@@ -1,6 +1,5 @@
 import 'package:flutter/widgets.dart';
 import 'package:neobrutalism/neobrutalism.dart';
-import 'package:neobrutalism_example/widgets/gallery_icons.dart';
 import 'package:neobrutalism_example/widgets/section.dart';
 
 /// NeoButton, NeoIconButton and NeoLinkButton.
@@ -69,18 +68,18 @@ class _ButtonsPageState extends State<ButtonsPage> {
             NeoButton(
               label: 'Small',
               size: NeoButtonSize.small,
-              icon: const Icon(GalleryIcons.add),
+              icon: const Icon(NeoIcons.add),
               onPressed: _tap('Small'),
             ),
             NeoButton(
               label: 'Medium',
-              icon: const Icon(GalleryIcons.download),
+              icon: const Icon(NeoIcons.download),
               onPressed: _tap('Medium'),
             ),
             NeoButton.accent(
               label: 'Large',
               size: NeoButtonSize.large,
-              trailingIcon: const Icon(GalleryIcons.arrowForward),
+              trailingIcon: const Icon(NeoIcons.arrowForward),
               onPressed: _tap('Large'),
             ),
           ]),
@@ -89,29 +88,29 @@ class _ButtonsPageState extends State<ButtonsPage> {
           'Icon buttons',
           child: wrap([
             NeoIconButton(
-              icon: const Icon(GalleryIcons.search),
+              icon: const Icon(NeoIcons.search),
               semanticLabel: 'Search',
               onPressed: _tap('Search'),
             ),
             NeoIconButton.primary(
-              icon: const Icon(GalleryIcons.add),
+              icon: const Icon(NeoIcons.add),
               semanticLabel: 'Add',
               onPressed: _tap('Add'),
             ),
             NeoIconButton.accent(
-              icon: const Icon(GalleryIcons.star),
+              icon: const Icon(NeoIcons.star),
               semanticLabel: 'Star',
               size: NeoButtonSize.medium,
               onPressed: _tap('Star'),
             ),
             NeoIconButton.danger(
-              icon: const Icon(GalleryIcons.delete),
+              icon: const Icon(NeoIcons.delete),
               semanticLabel: 'Delete',
               size: NeoButtonSize.large,
               onPressed: _tap('Delete'),
             ),
             const NeoIconButton(
-              icon: Icon(GalleryIcons.settings),
+              icon: Icon(NeoIcons.settings),
               semanticLabel: 'Settings',
               onPressed: null,
             ),
@@ -123,7 +122,7 @@ class _ButtonsPageState extends State<ButtonsPage> {
             NeoLinkButton(label: 'See all', onPressed: _tap('See all')),
             NeoLinkButton(
               label: 'Next',
-              trailingIcon: const Icon(GalleryIcons.arrowForward),
+              trailingIcon: const Icon(NeoIcons.arrowForward),
               onPressed: _tap('Next'),
             ),
             const NeoLinkButton(label: 'Disabled', onPressed: null),
@@ -135,7 +134,7 @@ class _ButtonsPageState extends State<ButtonsPage> {
             width: double.infinity,
             child: NeoButton(
               label: 'Continue',
-              trailingIcon: const Icon(GalleryIcons.arrowForward),
+              trailingIcon: const Icon(NeoIcons.arrowForward),
               onPressed: _tap('Continue'),
             ),
           ),
@@ -164,7 +163,7 @@ class _ButtonsPageState extends State<ButtonsPage> {
                 children: [
                   NeoButton(label: 'Rounded', onPressed: _tap('Rounded')),
                   NeoIconButton.accent(
-                    icon: const Icon(GalleryIcons.favorite),
+                    icon: const Icon(NeoIcons.favorite),
                     semanticLabel: 'Like',
                     onPressed: _tap('Like'),
                   ),

@@ -50,9 +50,65 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.text('Plan: Yearly'), findsOneWidget);
 
+    await tester.tap(find.text('FIELDS'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('CHECK'));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('Required'), findsOneWidget);
+    await tester.enterText(find.byType(EditableText).first, 'me@example.com');
+    await tester.tap(find.text('CHECK'));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('Required'), findsNothing);
+    expect(find.text('Not an email'), findsNothing);
+
+    final phone = find.ancestor(
+      of: find.text('Phone (Ukraine)'),
+      matching: find.byType(NeoTextField),
+    );
+    await tester.ensureVisible(phone);
+    await tester.enterText(
+      find.descendant(of: phone, matching: find.byType(EditableText)),
+      '0501234567',
+    );
+    await tester.pump();
+    expect(find.text('(050) 123-45-67'), findsOneWidget);
+    expect(find.text('Digits: 0501234567'), findsOneWidget);
+
+    final german = find.ancestor(
+      of: find.text('Phone (Germany)'),
+      matching: find.byType(NeoTextField),
+    );
+    await tester.ensureVisible(german);
+    await tester.enterText(
+      find.descendant(of: german, matching: find.byType(EditableText)),
+      '30-1234/5678',
+    );
+    await tester.pump();
+    // Digits and spaces only.
+    expect(find.text('3012345678'), findsOneWidget);
+
     await tester.tap(find.text('DARK'));
     await tester.pumpAndSettle();
     final context = tester.element(find.text('LIGHT'));
     expect(NeoTheme.of(context).isDark, isTrue);
+  });
+
+  testWidgets('with the keyboard up, the last field scrolls above it', (
+    tester,
+  ) async {
+    tester.view
+      ..physicalSize = const Size(400, 800)
+      ..devicePixelRatio = 1
+      ..viewInsets = const FakeViewPadding(bottom: 300);
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(const GalleryApp());
+    await tester.tap(find.text('FIELDS'));
+    await tester.pumpAndSettle();
+    // Scroll to the very end.
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, -5000));
+    await tester.pumpAndSettle();
+    final last = tester.getRect(find.byType(EditableText).last);
+    expect(last.bottom, lessThanOrEqualTo(800 - 300));
   });
 }

@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:neobrutalism/src/components/toggle/toggle_core.dart';
-import 'package:neobrutalism/src/primitives/neo_glyph.dart';
+import 'package:neobrutalism/src/foundation/neo_icons.dart';
 import 'package:neobrutalism/src/primitives/neo_surface.dart';
 import 'package:neobrutalism/src/theme/checkbox/neo_checkbox_style.dart';
 import 'package:neobrutalism/src/theme/neo_theme.dart';
@@ -107,16 +107,17 @@ class NeoCheckbox extends StatelessWidget {
         shadowSpace: restingShadow,
         borderWidth: borderWidth,
         radius: layers.value((s) => s.radius),
-        // The mark keeps a border width from the inside of the box, so a
-        // checked box looks exactly like the thumb of a switch that is on.
+        // The mark is an icon 2 px smaller than the inside of the box, as
+        // on the thumb of a switch, so a checked box and an on thumb match;
+        // icons keep their own margin.
         child: SizedBox.square(
           dimension: inner,
           child: value == false
               ? null
               : Center(
-                  child: NeoGlyph(
-                    value == null ? NeoGlyphShape.dash : NeoGlyphShape.check,
-                    size: (inner - 2 * borderWidth).clamp(0.0, inner),
+                  child: Icon(
+                    value == null ? NeoIcons.remove : NeoIcons.check,
+                    size: (inner - 2).clamp(0.0, inner),
                     color: layers.resolve((s) => s.foregroundColor, states),
                   ),
                 ),

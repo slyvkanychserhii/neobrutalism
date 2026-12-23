@@ -1,0 +1,181 @@
+import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
+import 'package:neobrutalism/neobrutalism.dart';
+import 'package:neobrutalism_example/widgets/section.dart';
+
+/// NeoTextField.
+class FieldsPage extends StatefulWidget {
+  const FieldsPage({super.key});
+
+  @override
+  State<FieldsPage> createState() => _FieldsPageState();
+}
+
+class _FieldsPageState extends State<FieldsPage> {
+  final _email = TextEditingController();
+  final _readOnly = TextEditingController(text: 'Select and copy me');
+  String? _emailError;
+  String _search = '';
+
+  final _phoneMask = NeoMaskFormatter('(###) ###-##-##');
+  final _dateMask = NeoMaskFormatter('##.##.####');
+  final _cardMask = NeoMaskFormatter('#### #### #### ####');
+  String _phone = '';
+  String _card = '';
+
+  @override
+  void dispose() {
+    _email.dispose();
+    _readOnly.dispose();
+    super.dispose();
+  }
+
+  void _checkEmail() => setState(() {
+    final text = _email.text.trim();
+    _emailError = text.isEmpty
+        ? 'Required'
+        : text.contains('@')
+        ? null
+        : 'Not an email';
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final neo = context.neo;
+    final s = neo.spacing;
+    final caption = neo.typography.caption.copyWith(
+      color: neo.colors.onSurfaceMuted,
+    );
+    Widget column(List<Widget> children) => ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 420),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (var i = 0; i < children.length; i++) ...[
+            if (i > 0) SizedBox(height: s.md),
+            children[i],
+          ],
+        ],
+      ),
+    );
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        GallerySection(
+          'Text fields',
+          child: column([
+            NeoTextField(
+              label: 'Email',
+              hint: 'you@example.com',
+              helper: 'Press Check, or Enter on a keyboard',
+              controller: _email,
+              error: _emailError,
+              clearLabel: 'Clear email',
+              keyboardType: TextInputType.emailAddress,
+              autofillHints: const [AutofillHints.email],
+              onChanged: (_) {
+                if (_emailError != null) setState(() => _emailError = null);
+              },
+              onSubmitted: (_) => _checkEmail(),
+            ),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: NeoButton(label: 'Check', onPressed: _checkEmail),
+            ),
+            const NeoTextField(
+              label: 'Password',
+              obscureText: true,
+              revealLabel: 'Show password',
+              clearLabel: 'Clear password',
+            ),
+            NeoTextField(
+              hint: 'Search',
+              prefix: const Icon(NeoIcons.search),
+              clearLabel: 'Clear search',
+              textInputAction: TextInputAction.search,
+              onChanged: (v) => setState(() => _search = v),
+            ),
+            Text(
+              _search.isEmpty ? 'Nothing searched' : 'Searching: $_search',
+              style: caption,
+            ),
+          ]),
+        ),
+        GallerySection(
+          'Masked',
+          child: column([
+            NeoTextField(
+              label: 'Phone (Ukraine)',
+              prefix: const Text('+38'),
+              hint: _phoneMask.hint(),
+              helper: _phone.isEmpty
+                  ? 'Type or paste a number'
+                  : 'Digits: ${_phoneMask.unmask(_phone)}',
+              keyboardType: TextInputType.phone,
+              autofillHints: const [AutofillHints.telephoneNumber],
+              inputFormatters: [_phoneMask],
+              clearLabel: 'Clear phone',
+              onChanged: (v) => setState(() => _phone = v),
+            ),
+            // German numbers vary in length (Berlin 30 12345678, Munich
+            // 89 1234567, mobiles 151 23456789), so no mask: digits and
+            // spaces, as in the hint.
+            NeoTextField(
+              label: 'Phone (Germany)',
+              prefix: const Text('+49'),
+              hint: '151 23456789',
+              helper: 'Without the leading 0',
+              keyboardType: TextInputType.phone,
+              autofillHints: const [AutofillHints.telephoneNumber],
+              inputFormatters: [
+                FilteringTextInputFormatter.allow(RegExp('[0-9 ]')),
+                LengthLimitingTextInputFormatter(16),
+              ],
+              clearLabel: 'Clear phone',
+            ),
+            NeoTextField(
+              label: 'Date',
+              hint: 'DD.MM.YYYY',
+              keyboardType: TextInputType.number,
+              inputFormatters: [_dateMask],
+            ),
+            NeoTextField(
+              label: 'Card number',
+              hint: _cardMask.hint('0'),
+              keyboardType: TextInputType.number,
+              autofillHints: const [AutofillHints.creditCardNumber],
+              inputFormatters: [_cardMask],
+              suffix: _cardMask.isComplete(_card)
+                  ? const Icon(NeoIcons.check)
+                  : null,
+              onChanged: (v) => setState(() => _card = v),
+            ),
+          ]),
+        ),
+        GallerySection(
+          'More',
+          child: column([
+            const NeoTextField(
+              label: 'Bio',
+              hint: 'A few words about you',
+              maxLines: 5,
+              minLines: 3,
+              maxLength: 160,
+            ),
+            const NeoTextField(
+              label: 'Disabled',
+              hint: 'Cannot be changed',
+              enabled: false,
+            ),
+            NeoTextField(
+              label: 'Read only',
+              readOnly: true,
+              controller: _readOnly,
+            ),
+          ]),
+        ),
+      ],
+    );
+  }
+}

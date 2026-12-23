@@ -22,3 +22,45 @@ Widget testApp(
     ),
   );
 }
+
+/// A real app around [child], for widgets that need one: an overlay (text
+/// selection handles, menus) and localizations. [child] can change between
+/// pumps; the overlay keeps one entry and rebuilds it.
+Widget overlayApp(
+  Widget child, {
+  NeoThemeData? theme,
+  AlignmentGeometry alignment = Alignment.center,
+}) => WidgetsApp(
+  color: const Color(0xFF000000),
+  debugShowCheckedModeBanner: false,
+  builder: (context, _) => NeoTheme(
+    data: theme ?? NeoThemeData.light(),
+    child: _OverlayHost(
+      child: Align(alignment: alignment, child: child),
+    ),
+  ),
+);
+
+class _OverlayHost extends StatefulWidget {
+  const _OverlayHost({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_OverlayHost> createState() => _OverlayHostState();
+}
+
+class _OverlayHostState extends State<_OverlayHost> {
+  late final OverlayEntry _entry = OverlayEntry(
+    builder: (context) => widget.child,
+  );
+
+  @override
+  void didUpdateWidget(_OverlayHost oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _entry.markNeedsBuild();
+  }
+
+  @override
+  Widget build(BuildContext context) => Overlay(initialEntries: [_entry]);
+}

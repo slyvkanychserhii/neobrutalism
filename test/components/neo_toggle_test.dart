@@ -12,10 +12,10 @@ List<RenderNeoSurface> _surfaces(WidgetTester tester) => tester
     .renderObjectList<RenderNeoSurface>(find.byType(NeoSurfaceBox))
     .toList();
 
-NeoGlyphShape? _mark(WidgetTester tester) {
-  final glyphs = find.byType(NeoGlyph);
+IconData? _mark(WidgetTester tester) {
+  final glyphs = find.byType(Icon);
   if (glyphs.evaluate().isEmpty) return null;
-  return tester.widget<NeoGlyph>(glyphs).shape;
+  return tester.widget<Icon>(glyphs).icon;
 }
 
 void main() {
@@ -62,14 +62,14 @@ void main() {
         testApp(NeoCheckbox(value: true, onChanged: (_) {})),
       );
       expect(_surface(tester).color, c.accent);
-      expect(_mark(tester), NeoGlyphShape.check);
-      expect(tester.widget<NeoGlyph>(find.byType(NeoGlyph)).color, c.onAccent);
+      expect(_mark(tester), NeoIcons.check);
+      expect(tester.widget<Icon>(find.byType(Icon)).color, c.onAccent);
 
       await tester.pumpWidget(
         testApp(NeoCheckbox(value: null, tristate: true, onChanged: (_) {})),
       );
       expect(_surface(tester).color, c.accent);
-      expect(_mark(tester), NeoGlyphShape.dash);
+      expect(_mark(tester), NeoIcons.remove);
     });
 
     testWidgets('is read as a checkbox, checked or partly', (tester) async {
@@ -323,7 +323,7 @@ void main() {
       expect(track.size, const Size(60, 32));
       expect(thumb(tester), Rect.fromLTWH(track.left, track.top, 32, 32));
       expect(thumbBox().color, c.surface);
-      expect(_mark(tester), NeoGlyphShape.close);
+      expect(_mark(tester), NeoIcons.close);
       expect(_surface(tester).color, c.surface);
 
       await tester.pumpWidget(
@@ -332,8 +332,8 @@ void main() {
       expect(tester.hasRunningAnimations, isFalse);
       expect(thumb(tester), Rect.fromLTWH(track.right - 32, track.top, 32, 32));
       expect(thumbBox().color, c.accent);
-      expect(_mark(tester), NeoGlyphShape.check);
-      expect(tester.widget<NeoGlyph>(find.byType(NeoGlyph)).color, c.onAccent);
+      expect(_mark(tester), NeoIcons.check);
+      expect(tester.widget<Icon>(find.byType(Icon)).color, c.onAccent);
       expect(_surface(tester).color, c.primary);
     });
 
@@ -349,14 +349,14 @@ void main() {
         ),
       );
       final sizes = tester
-          .widgetList<NeoGlyph>(find.byType(NeoGlyph))
+          .widgetList<Icon>(find.byType(Icon))
           .map((g) => g.size)
           .toSet();
-      expect(sizes, {20});
+      expect(sizes, {24});
       final box = _surfaces(tester).first;
       final thumbRect = thumb(tester);
       expect(box.boxRect.size, thumbRect.size);
-      final marks = tester.widgetList(find.byType(NeoGlyph)).toList();
+      final marks = tester.widgetList(find.byType(Icon)).toList();
       final markRects = [
         for (final m in marks) tester.getRect(find.byWidget(m)),
       ];

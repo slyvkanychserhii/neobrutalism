@@ -3,7 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:neobrutalism/src/components/toggle/toggle_core.dart';
-import 'package:neobrutalism/src/primitives/neo_glyph.dart';
+import 'package:neobrutalism/src/foundation/neo_icons.dart';
 import 'package:neobrutalism/src/primitives/neo_surface.dart';
 import 'package:neobrutalism/src/theme/neo_theme.dart';
 import 'package:neobrutalism/src/theme/neo_theme_data.dart';
@@ -125,13 +125,11 @@ class NeoSwitch extends StatelessWidget {
                       borderRadius: BorderRadius.circular(radius),
                     ),
                     child: Center(
-                      child: NeoGlyph(
-                        value ? NeoGlyphShape.check : NeoGlyphShape.close,
-                        // Inside of the thumb less a border on each side:
-                        // 20 px by default, the mark of a default checkbox.
-                        size: math
-                            .max(0, innerHeight - 2 * borderWidth)
-                            .toDouble(),
+                      child: Icon(
+                        value ? NeoIcons.check : NeoIcons.close,
+                        // 2 px less than the inside of the thumb: 24 px by
+                        // default, the mark of a default checkbox.
+                        size: math.max(0, innerHeight - 2).toDouble(),
                         color: layers.resolve((s) => s.markColor, states),
                       ),
                     ),

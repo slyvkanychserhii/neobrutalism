@@ -20,6 +20,7 @@ void main() {
     checkbox: const NeoCheckboxStyle(size: 9),
     radio: const NeoRadioStyle(size: 10),
     switchStyle: const NeoSwitchStyle(width: 11),
+    textField: const NeoTextFieldStyle(minHeight: 12),
   );
 
   testValueClass(
@@ -40,6 +41,7 @@ void main() {
       checkbox: b.checkbox,
       radio: b.radio,
       switchStyle: b.switchStyle,
+      textField: b.textField,
     ),
     withField: {
       'colors': () => a.copyWith(colors: b.colors),
@@ -55,6 +57,7 @@ void main() {
       'checkbox': () => a.copyWith(checkbox: b.checkbox),
       'radio': () => a.copyWith(radio: b.radio),
       'switchStyle': () => a.copyWith(switchStyle: b.switchStyle),
+      'textField': () => a.copyWith(textField: b.textField),
     },
     lerp: NeoThemeData.lerp,
   );

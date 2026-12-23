@@ -4,8 +4,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:neobrutalism/src/components/button/button_core.dart';
+import 'package:neobrutalism/src/foundation/neo_icons.dart';
 import 'package:neobrutalism/src/foundation/neo_metrics.dart';
-import 'package:neobrutalism/src/primitives/neo_glyph.dart';
 import 'package:neobrutalism/src/primitives/neo_interaction.dart';
 import 'package:neobrutalism/src/primitives/neo_surface.dart';
 import 'package:neobrutalism/src/theme/chip/neo_chip_style.dart';
@@ -160,7 +160,7 @@ class _NeoChipState extends State<NeoChip> {
         label: widget.label,
         uppercase: uppercase,
         gap: gap,
-        icon: widget.selected ? const NeoGlyph.check() : widget.icon,
+        icon: widget.selected ? const Icon(NeoIcons.check) : widget.icon,
       );
       if (deletable) {
         content = _ChipBody(
@@ -173,7 +173,6 @@ class _NeoChipState extends State<NeoChip> {
           trailing: _DeleteSlot(
             states: _deleteStates,
             foreground: foreground,
-            background: background,
             lineWidth: borderWidth,
             focusColor: neo.colors.focus,
             focusWidth: neo.metrics.borderWidthThin,
@@ -208,6 +207,20 @@ class _NeoChipState extends State<NeoChip> {
       );
     }
 
+    // Hovering or pressing the delete zone shows on the whole chip: it
+    // lifts and presses like any chip, without toggling it.
+    Widget withDelete(Set<WidgetState> states) {
+      if (!deletable) return chip(states);
+      return ValueListenableBuilder<Set<WidgetState>>(
+        valueListenable: _deleteStates,
+        builder: (context, delete, _) => chip({
+          ...states,
+          for (final state in const [WidgetState.hovered, WidgetState.pressed])
+            if (delete.contains(state)) state,
+        }),
+      );
+    }
+
     Widget main;
     if (widget.onSelected == null) {
       final states = {
@@ -219,7 +232,7 @@ class _NeoChipState extends State<NeoChip> {
         enabled: widget.enabled,
         // Only a chip that can be selected reports a selected state.
         selected: widget.selected ? true : null,
-        child: chip(states),
+        child: withDelete(states),
       );
     } else {
       main = NeoInteraction(
@@ -229,7 +242,7 @@ class _NeoChipState extends State<NeoChip> {
         autofocus: widget.autofocus,
         statesController: widget.statesController,
         enableFeedback: widget.enableFeedback,
-        builder: (context, states) => chip(states),
+        builder: (context, states) => withDelete(states),
       );
     }
     if (!deletable) return main;
@@ -263,13 +276,12 @@ class _NeoChipState extends State<NeoChip> {
   }
 }
 
-/// The visible part of the delete zone: a cross after a line, inverted on
-/// hover and press, outlined when focused.
+/// The visible part of the delete zone: a cross after a line, outlined
+/// when focused. Hover and press show on the whole chip, as on any chip.
 class _DeleteSlot extends StatelessWidget {
   const _DeleteSlot({
     required this.states,
     required this.foreground,
-    required this.background,
     required this.lineWidth,
     required this.focusColor,
     required this.focusWidth,
@@ -277,39 +289,30 @@ class _DeleteSlot extends StatelessWidget {
 
   final ValueListenable<Set<WidgetState>> states;
   final Color foreground;
-  final Color background;
   final double lineWidth;
   final Color focusColor;
   final double focusWidth;
 
   @override
   Widget build(BuildContext context) {
-    return ValueListenableBuilder<Set<WidgetState>>(
-      valueListenable: states,
-      builder: (context, states, _) {
-        final active =
-            states.contains(WidgetState.hovered) ||
-            states.contains(WidgetState.pressed);
-        final focused = states.contains(WidgetState.focused);
-        return DecoratedBox(
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        border: BorderDirectional(
+          start: BorderSide(color: foreground, width: lineWidth),
+        ),
+      ),
+      child: ValueListenableBuilder<Set<WidgetState>>(
+        valueListenable: states,
+        builder: (context, states, child) => DecoratedBox(
           decoration: BoxDecoration(
-            color: active ? foreground : null,
-            border: BorderDirectional(
-              start: BorderSide(color: foreground, width: lineWidth),
-            ),
+            border: states.contains(WidgetState.focused)
+                ? Border.all(color: focusColor, width: focusWidth)
+                : null,
           ),
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              border: focused
-                  ? Border.all(color: focusColor, width: focusWidth)
-                  : null,
-            ),
-            child: Center(
-              child: NeoGlyph.close(color: active ? background : foreground),
-            ),
-          ),
-        );
-      },
+          child: child,
+        ),
+        child: Center(child: Icon(NeoIcons.close, color: foreground)),
+      ),
     );
   }
 }

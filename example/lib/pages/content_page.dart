@@ -1,6 +1,5 @@
 import 'package:flutter/widgets.dart';
 import 'package:neobrutalism/neobrutalism.dart';
-import 'package:neobrutalism_example/widgets/gallery_icons.dart';
 import 'package:neobrutalism_example/widgets/section.dart';
 
 /// NeoCard, NeoChip, NeoBadge and NeoDivider.
@@ -123,7 +122,7 @@ class _ContentPageState extends State<ContentPage> {
                   for (final city in _cities)
                     NeoChip(
                       label: city,
-                      icon: const Icon(GalleryIcons.star),
+                      icon: const Icon(NeoIcons.star),
                       onDeleted: () => setState(() => _cities.remove(city)),
                       deleteLabel: 'Remove $city',
                     ),
@@ -157,7 +156,7 @@ class _ContentPageState extends State<ContentPage> {
                 children: const [
                   NeoBadge(label: 'New'),
                   NeoBadge.secondary(label: 'Draft'),
-                  NeoBadge.accent(label: 'Pro', icon: Icon(GalleryIcons.star)),
+                  NeoBadge.accent(label: 'Pro', icon: Icon(NeoIcons.star)),
                   NeoBadge.danger(label: 'Error'),
                   NeoBadge.danger(count: 7),
                   NeoBadge.danger(count: 120),
@@ -171,7 +170,7 @@ class _ContentPageState extends State<ContentPage> {
                     count: _count,
                     semanticLabel: '$_count notifications',
                     child: NeoIconButton(
-                      icon: const Icon(GalleryIcons.settings),
+                      icon: const Icon(NeoIcons.settings),
                       semanticLabel: 'Notifications',
                       onPressed: () => setState(() => _count = 0),
                     ),

@@ -14,3 +14,4 @@ earlier one instead.
 | [0006](0006-bundled-fonts.md) | Oswald and Manrope bundled | Accepted |
 | [0007](0007-quality-gates.md) | Quality gates | Accepted |
 | [0008](0008-shadow-inside-bounds.md) | Hard shadow is part of the surface's size | Accepted |
+| [0009](0009-material-symbols-icons.md) | Icons from Material Symbols Sharp | Accepted |

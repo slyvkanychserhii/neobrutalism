@@ -154,6 +154,22 @@ void main() {
   });
 
   group('paint', () {
+    testWidgets('a focus ring over a child that pushes layers', (tester) async {
+      // Regression: the ring was drawn on the canvas taken before the
+      // child, which a layer-pushing child (a text field) had ended.
+      await tester.pumpWidget(
+        testApp(
+          _box(
+            focusColor: _focus,
+            child: const RepaintBoundary(
+              child: SizedBox(width: 50, height: 20),
+            ),
+          ),
+        ),
+      );
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('shadow, border, fill', (tester) async {
       await tester.pumpWidget(testApp(_box()));
       expect(

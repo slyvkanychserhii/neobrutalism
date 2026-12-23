@@ -641,7 +641,9 @@ class RenderNeoSurface extends RenderShiftedBox {
       // corners of a sharp box.
       final grow = _focusRingGap + _focusRingWidth / 2;
       final corner = outer.tlRadiusX;
-      canvas.drawRRect(
+      // A fresh canvas: a child that pushed layers (a text field, a
+      // repaint boundary) has ended the one painted on before it.
+      context.canvas.drawRRect(
         RRect.fromRectAndRadius(
           (offset & size)
               .expandToInclude(box.shift(_shadowOffset))

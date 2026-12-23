@@ -18,8 +18,8 @@
   dot; inline or on a child) and `NeoDivider` (horizontal with an optional
   label, vertical), styled by `NeoCardStyle`, `NeoChipStyle`,
   `NeoBadgeStyle` and `NeoDividerStyle` in `NeoThemeData`.
-- `NeoGlyph`: painted check, cross and dash marks, so the core needs no
-  icon font.
+- `NeoIcons`: the 4304 icons of Material Symbols Sharp at weight 700,
+  bundled as a font (Apache 2.0); components use them for their marks.
 - Toggles: `NeoCheckbox` (with tristate), `NeoRadio` (optionally
   toggleable) and `NeoSwitch`, each with an optional wrapping label that
   toggles too, styled by `NeoCheckboxStyle`, `NeoRadioStyle` and
@@ -27,3 +27,18 @@
   keyword).
 - `NeoInteraction.mixed`, `toggled` and `inMutuallyExclusiveGroup` for
   screen readers.
+- `NeoTextField`: label, hint, helper and error text, prefix and suffix,
+  a clear button, a counter with `maxLength`, password with a show and
+  hide button, multiline,
+  read-only and disabled, on Flutter's `EditableText`; styled by
+  `NeoTextFieldStyle` in `NeoThemeData`.
+- `NeoTextSelectionControls` (square selection handles) and
+  `NeoTextSelectionToolbar` (the context menu), with
+  `neoContextMenuBuilder`, which keeps the basic items (cut, copy, paste,
+  select all) and Google Translate's item on Android
+  (`neoIsTranslateAction`), and uses the system menu on iOS 16 and later.
+- `NeoMaskFormatter`: input by a template (`(###) ###-##-##`,
+  `##.##.####`) for `inputFormatters`, with `unmask`, `isComplete`,
+  `format` and `hint`.
+- `NeoTextMagnifier`: the magnifier over the text under the finger on
+  Android and iOS, a bordered box with a hard shadow.
