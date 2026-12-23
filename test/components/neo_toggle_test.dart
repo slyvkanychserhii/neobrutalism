@@ -8,6 +8,10 @@ import '../helpers/app.dart';
 RenderNeoSurface _surface(WidgetTester tester) =>
     tester.renderObject<RenderNeoSurface>(find.byType(NeoSurfaceBox));
 
+List<RenderNeoSurface> _surfaces(WidgetTester tester) => tester
+    .renderObjectList<RenderNeoSurface>(find.byType(NeoSurfaceBox))
+    .toList();
+
 NeoGlyphShape? _mark(WidgetTester tester) {
   final glyphs = find.byType(NeoGlyph);
   if (glyphs.evaluate().isEmpty) return null;
@@ -57,14 +61,14 @@ void main() {
       await tester.pumpWidget(
         testApp(NeoCheckbox(value: true, onChanged: (_) {})),
       );
-      expect(_surface(tester).color, c.primary);
+      expect(_surface(tester).color, c.accent);
       expect(_mark(tester), NeoGlyphShape.check);
-      expect(tester.widget<NeoGlyph>(find.byType(NeoGlyph)).color, c.onPrimary);
+      expect(tester.widget<NeoGlyph>(find.byType(NeoGlyph)).color, c.onAccent);
 
       await tester.pumpWidget(
         testApp(NeoCheckbox(value: null, tristate: true, onChanged: (_) {})),
       );
-      expect(_surface(tester).color, c.primary);
+      expect(_surface(tester).color, c.accent);
       expect(_mark(tester), NeoGlyphShape.dash);
     });
 
@@ -149,12 +153,12 @@ void main() {
   });
 
   group('label and size', () {
-    testWidgets('alone: a 26 px box in a 44 px tap target', (tester) async {
+    testWidgets('alone: a 32 px box in a 44 px tap target', (tester) async {
       var taps = 0;
       await tester.pumpWidget(
         testApp(NeoCheckbox(value: false, onChanged: (_) => taps++)),
       );
-      expect(_surface(tester).boxRect.size, const Size.square(26));
+      expect(_surface(tester).boxRect.size, const Size.square(32));
       expect(
         tester.getSize(find.byType(NeoCheckbox)),
         Size.square(m.minTapTarget),
@@ -261,14 +265,14 @@ void main() {
 
     testWidgets('a circle, with a dot when selected', (tester) async {
       await tester.pumpWidget(radio('a', 'b', (_) {}));
-      expect(_surface(tester).radius, 13);
+      expect(_surface(tester).radius, 16);
       expect(_surface(tester).color, c.surface);
       expect(find.byType(DecoratedBox), findsNothing);
       await tester.pumpWidget(radio('a', 'a', (_) {}));
-      expect(_surface(tester).color, c.primary);
+      expect(_surface(tester).color, c.accent);
       final dot = tester.widget<DecoratedBox>(find.byType(DecoratedBox));
       expect((dot.decoration as BoxDecoration).shape, BoxShape.circle);
-      expect(tester.getSize(find.byType(DecoratedBox)), const Size.square(10));
+      expect(tester.getSize(find.byType(DecoratedBox)), const Size.square(12));
     });
 
     testWidgets('is read as a choice of a group', (tester) async {
@@ -306,22 +310,79 @@ void main() {
     });
 
     testWidgets('the thumb jumps from start to end', (tester) async {
+      BoxDecoration thumbBox() =>
+          tester.widget<DecoratedBox>(find.byType(DecoratedBox)).decoration
+              as BoxDecoration;
       await tester.pumpWidget(
         testApp(NeoSwitch(value: false, onChanged: (_) {})),
       );
-      final track = tester.getRect(find.byType(NeoSurfaceBox));
-      // Track 56 × 32 plus the small shadow; border 3, inset 3.
-      expect(_surface(tester).boxRect.size, const Size(56, 32));
-      expect(thumb(tester).left, track.left + 6);
-      expect(thumb(tester).size, const Size.square(20));
+      final track = _surface(
+        tester,
+      ).boxRect.shift(tester.getTopLeft(find.byType(NeoSurfaceBox)));
+      // A square as high as the track, over its border at the start.
+      expect(track.size, const Size(60, 32));
+      expect(thumb(tester), Rect.fromLTWH(track.left, track.top, 32, 32));
+      expect(thumbBox().color, c.surface);
+      expect(_mark(tester), NeoGlyphShape.close);
       expect(_surface(tester).color, c.surface);
 
       await tester.pumpWidget(
         testApp(NeoSwitch(value: true, onChanged: (_) {})),
       );
       expect(tester.hasRunningAnimations, isFalse);
-      expect(thumb(tester).right, track.left + 56 - 6);
+      expect(thumb(tester), Rect.fromLTWH(track.right - 32, track.top, 32, 32));
+      expect(thumbBox().color, c.accent);
+      expect(_mark(tester), NeoGlyphShape.check);
+      expect(tester.widget<NeoGlyph>(find.byType(NeoGlyph)).color, c.onAccent);
       expect(_surface(tester).color, c.primary);
+    });
+
+    testWidgets('an on thumb matches a checked box', (tester) async {
+      await tester.pumpWidget(
+        testApp(
+          Column(
+            children: [
+              NeoCheckbox(value: true, onChanged: (_) {}),
+              NeoSwitch(value: true, onChanged: (_) {}),
+            ],
+          ),
+        ),
+      );
+      final sizes = tester
+          .widgetList<NeoGlyph>(find.byType(NeoGlyph))
+          .map((g) => g.size)
+          .toSet();
+      expect(sizes, {20});
+      final box = _surfaces(tester).first;
+      final thumbRect = thumb(tester);
+      expect(box.boxRect.size, thumbRect.size);
+      final marks = tester.widgetList(find.byType(NeoGlyph)).toList();
+      final markRects = [
+        for (final m in marks) tester.getRect(find.byWidget(m)),
+      ];
+      final boxRect = box.boxRect.shift(
+        tester.getTopLeft(find.byType(NeoSurfaceBox).first),
+      );
+      // The mark sits at the same place in both squares.
+      expect(
+        markRects[0].topLeft - boxRect.topLeft,
+        markRects[1].topLeft - thumbRect.topLeft,
+      );
+    });
+
+    testWidgets('right to left: off at the right', (tester) async {
+      await tester.pumpWidget(
+        testApp(
+          Directionality(
+            textDirection: TextDirection.rtl,
+            child: NeoSwitch(value: false, onChanged: (_) {}),
+          ),
+        ),
+      );
+      final track = _surface(
+        tester,
+      ).boxRect.shift(tester.getTopLeft(find.byType(NeoSurfaceBox)));
+      expect(thumb(tester).right, track.right);
     });
 
     testWidgets('is read as a switch, on or off', (tester) async {

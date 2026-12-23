@@ -144,5 +144,19 @@ every interactive component at once.
   `minTapTarget` square; with a label the whole row is the control, and
   the label wraps. The row is a small render object, `NeoLeadingLayout`,
   for the same reason as the chip: it works in unbounded width.
-- **The switch thumb jumps.** No slide animation, the same as presses
-  (the press notes above); the thumb is square, like everything else.
+- **"On" is the accent, as on a chip.** A checked box, a chosen radio
+  and the thumb of a switch that is on are filled with
+  `NeoColors.accent`, their marks in `onAccent`; a selected chip uses
+  `inverse` / `onInverse`, which is the same pair in the dark theme and
+  ink with an accent label in the light one. A first version filled them
+  with `primary` and turned the switch thumb into the surface color,
+  which is near black in the dark theme.
+- **The switch thumb is a block.** A square as high as the track, with
+  its border over the track's, and a cross (off) or a check mark (on) so
+  the state reads without color. It jumps, with no slide animation, the
+  same as presses (the press notes above). The track is `primary` when
+  on.
+- **One square for all three.** Checkbox, radio and the switch thumb are
+  32 px, as high as the switch, and a mark keeps a border width from the
+  inside of its square, so a checked box and an on thumb are the same
+  green square with the same 20 px check mark.

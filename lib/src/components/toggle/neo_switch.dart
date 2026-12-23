@@ -3,14 +3,17 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:neobrutalism/src/components/toggle/toggle_core.dart';
+import 'package:neobrutalism/src/primitives/neo_glyph.dart';
 import 'package:neobrutalism/src/primitives/neo_surface.dart';
 import 'package:neobrutalism/src/theme/neo_theme.dart';
 import 'package:neobrutalism/src/theme/neo_theme_data.dart';
 import 'package:neobrutalism/src/theme/style_support.dart';
 import 'package:neobrutalism/src/theme/switch/neo_switch_style.dart';
 
-/// A switch: a track with a square thumb at the start (off) or the end
-/// (on). The thumb jumps, like every press in the kit.
+/// A switch: a track with a square thumb as high as the track, at the
+/// start with a cross (off) or at the end with a check mark (on), so the
+/// state reads without color. The thumb jumps, like every press in the
+/// kit.
 ///
 /// A tap calls `onChanged(!value)`; the switch does not change [value]
 /// itself. With [label] the whole row toggles and the label wraps.
@@ -70,12 +73,9 @@ class NeoSwitch extends StatelessWidget {
     final width = layers.value((s) => s.width);
     final height = layers.value((s) => s.height);
     final borderWidth = layers.value((s) => s.borderWidth);
-    final thumbBorder = layers.value((s) => s.thumbBorderWidth);
     final radius = layers.value((s) => s.radius);
-    final inset = layers.value((s) => s.thumbInset);
     final innerWidth = math.max(0, width - 2 * borderWidth).toDouble();
     final innerHeight = math.max(0, height - 2 * borderWidth).toDouble();
-    final thumb = math.max(0, innerHeight - 2 * inset).toDouble();
     final restingShadow = layers.resolve((s) => s.shadowOffset, const {});
     final onChanged = this.onChanged;
 
@@ -104,30 +104,40 @@ class NeoSwitch extends StatelessWidget {
           shadowSpace: restingShadow,
           borderWidth: borderWidth,
           radius: radius,
+          // The thumb is a square as high as the track, over its border,
+          // so the two borders coincide at that end.
           child: SizedBox(
             width: innerWidth,
             height: innerHeight,
-            child: Align(
-              alignment: value
-                  ? AlignmentDirectional.centerEnd
-                  : AlignmentDirectional.centerStart,
-              child: Padding(
-                padding: EdgeInsets.all(inset),
-                child: SizedBox.square(
-                  dimension: thumb,
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                PositionedDirectional(
+                  top: -borderWidth,
+                  start: value ? null : -borderWidth,
+                  end: value ? -borderWidth : null,
+                  width: height,
+                  height: height,
                   child: DecoratedBox(
                     decoration: BoxDecoration(
                       color: layers.resolve((s) => s.thumbColor, states),
-                      border: thumbBorder > 0
-                          ? Border.all(color: border, width: thumbBorder)
-                          : null,
-                      borderRadius: BorderRadius.circular(
-                        math.max(0, radius - borderWidth - inset).toDouble(),
+                      border: Border.all(color: border, width: borderWidth),
+                      borderRadius: BorderRadius.circular(radius),
+                    ),
+                    child: Center(
+                      child: NeoGlyph(
+                        value ? NeoGlyphShape.check : NeoGlyphShape.close,
+                        // Inside of the thumb less a border on each side:
+                        // 20 px by default, the mark of a default checkbox.
+                        size: math
+                            .max(0, innerHeight - 2 * borderWidth)
+                            .toDouble(),
+                        color: layers.resolve((s) => s.markColor, states),
                       ),
                     ),
                   ),
                 ),
-              ),
+              ],
             ),
           ),
         );
@@ -153,22 +163,26 @@ NeoSwitchStyle _defaults(NeoThemeData neo) {
       WidgetState.selected: c.primary,
       WidgetState.any: c.surface,
     }),
-    // Off: an ink thumb on the surface; on: a surface thumb on primary.
+    // Off: a surface thumb with a cross; on: an accent thumb with a check
+    // mark on a primary track.
     thumbColor: WidgetStateProperty.fromMap({
+      WidgetState.disabled: c.disabled,
+      WidgetState.selected: c.accent,
+      WidgetState.any: c.surface,
+    }),
+    markColor: WidgetStateProperty.fromMap({
       WidgetState.disabled: c.onDisabled,
-      WidgetState.selected: c.surface,
-      WidgetState.any: c.border,
+      WidgetState.selected: c.onAccent,
+      WidgetState.any: c.onSurface,
     }),
     borderColor: EnabledOr(c.border, c.onDisabled),
     shadowColor: WidgetStatePropertyAll(c.shadow),
     shadowOffset: neoToggleShadow(neo),
     labelColor: neoToggleLabelColor(neo),
     borderWidth: m.borderWidth,
-    thumbBorderWidth: m.borderWidthThin,
     radius: m.radius,
-    width: 56,
+    width: 60,
     height: 32,
-    thumbInset: 3,
     gap: neo.spacing.sm,
     textStyle: neo.typography.body,
   );

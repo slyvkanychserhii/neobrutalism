@@ -107,14 +107,18 @@ class NeoCheckbox extends StatelessWidget {
         shadowSpace: restingShadow,
         borderWidth: borderWidth,
         radius: layers.value((s) => s.radius),
+        // The mark keeps a border width from the inside of the box, so a
+        // checked box looks exactly like the thumb of a switch that is on.
         child: SizedBox.square(
           dimension: inner,
           child: value == false
               ? null
-              : NeoGlyph(
-                  value == null ? NeoGlyphShape.dash : NeoGlyphShape.check,
-                  size: inner,
-                  color: layers.resolve((s) => s.foregroundColor, states),
+              : Center(
+                  child: NeoGlyph(
+                    value == null ? NeoGlyphShape.dash : NeoGlyphShape.check,
+                    size: (inner - 2 * borderWidth).clamp(0.0, inner),
+                    color: layers.resolve((s) => s.foregroundColor, states),
+                  ),
                 ),
         ),
       ),
@@ -137,17 +141,18 @@ NeoCheckboxStyle _defaults(NeoThemeData neo) {
   return NeoCheckboxStyle(
     backgroundColor: WidgetStateProperty.fromMap({
       WidgetState.disabled: c.disabled,
-      WidgetState.selected: c.primary,
+      WidgetState.selected: c.accent,
       WidgetState.any: c.surface,
     }),
-    foregroundColor: EnabledOr(c.onPrimary, c.onDisabled),
+    foregroundColor: EnabledOr(c.onAccent, c.onDisabled),
     borderColor: EnabledOr(c.border, c.onDisabled),
     shadowColor: WidgetStatePropertyAll(c.shadow),
     shadowOffset: neoToggleShadow(neo),
     labelColor: neoToggleLabelColor(neo),
     borderWidth: m.borderWidth,
     radius: m.radius,
-    size: 26,
+    // As high as a switch, so a checked box and an on thumb match.
+    size: 32,
     gap: neo.spacing.sm,
     textStyle: neo.typography.body,
   );

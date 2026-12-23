@@ -17,16 +17,15 @@ class NeoSwitchStyle with Diagnosticable {
   const NeoSwitchStyle({
     this.trackColor,
     this.thumbColor,
+    this.markColor,
     this.borderColor,
     this.shadowColor,
     this.shadowOffset,
     this.labelColor,
     this.borderWidth,
-    this.thumbBorderWidth,
     this.radius,
     this.width,
     this.height,
-    this.thumbInset,
     this.gap,
     this.textStyle,
   });
@@ -36,6 +35,9 @@ class NeoSwitchStyle with Diagnosticable {
 
   /// Fill of the thumb.
   final WidgetStateProperty<Color?>? thumbColor;
+
+  /// Color of the cross (off) and check mark (on) on the thumb.
+  final WidgetStateProperty<Color?>? markColor;
 
   /// Color of the borders of track and thumb.
   final WidgetStateProperty<Color?>? borderColor;
@@ -49,23 +51,17 @@ class NeoSwitchStyle with Diagnosticable {
   /// Color of the label.
   final WidgetStateProperty<Color?>? labelColor;
 
-  /// Width of the border of the track.
+  /// Width of the borders of track and thumb.
   final double? borderWidth;
 
-  /// Width of the border of the thumb.
-  final double? thumbBorderWidth;
-
-  /// Corner radius of the track; the thumb follows it.
+  /// Corner radius of track and thumb.
   final double? radius;
 
   /// Width of the track, border included.
   final double? width;
 
-  /// Height of the track, border included.
+  /// Height of the track, border included; the thumb is a square as high.
   final double? height;
-
-  /// Space between the inside of the track and the thumb.
-  final double? thumbInset;
 
   /// Space between the track and the label.
   final double? gap;
@@ -77,32 +73,30 @@ class NeoSwitchStyle with Diagnosticable {
   NeoSwitchStyle copyWith({
     WidgetStateProperty<Color?>? trackColor,
     WidgetStateProperty<Color?>? thumbColor,
+    WidgetStateProperty<Color?>? markColor,
     WidgetStateProperty<Color?>? borderColor,
     WidgetStateProperty<Color?>? shadowColor,
     WidgetStateProperty<Offset?>? shadowOffset,
     WidgetStateProperty<Color?>? labelColor,
     double? borderWidth,
-    double? thumbBorderWidth,
     double? radius,
     double? width,
     double? height,
-    double? thumbInset,
     double? gap,
     TextStyle? textStyle,
   }) {
     return NeoSwitchStyle(
       trackColor: trackColor ?? this.trackColor,
       thumbColor: thumbColor ?? this.thumbColor,
+      markColor: markColor ?? this.markColor,
       borderColor: borderColor ?? this.borderColor,
       shadowColor: shadowColor ?? this.shadowColor,
       shadowOffset: shadowOffset ?? this.shadowOffset,
       labelColor: labelColor ?? this.labelColor,
       borderWidth: borderWidth ?? this.borderWidth,
-      thumbBorderWidth: thumbBorderWidth ?? this.thumbBorderWidth,
       radius: radius ?? this.radius,
       width: width ?? this.width,
       height: height ?? this.height,
-      thumbInset: thumbInset ?? this.thumbInset,
       gap: gap ?? this.gap,
       textStyle: textStyle ?? this.textStyle,
     );
@@ -114,16 +108,15 @@ class NeoSwitchStyle with Diagnosticable {
     return NeoSwitchStyle(
       trackColor: trackColor ?? other.trackColor,
       thumbColor: thumbColor ?? other.thumbColor,
+      markColor: markColor ?? other.markColor,
       borderColor: borderColor ?? other.borderColor,
       shadowColor: shadowColor ?? other.shadowColor,
       shadowOffset: shadowOffset ?? other.shadowOffset,
       labelColor: labelColor ?? other.labelColor,
       borderWidth: borderWidth ?? other.borderWidth,
-      thumbBorderWidth: thumbBorderWidth ?? other.thumbBorderWidth,
       radius: radius ?? other.radius,
       width: width ?? other.width,
       height: height ?? other.height,
-      thumbInset: thumbInset ?? other.thumbInset,
       gap: gap ?? other.gap,
       textStyle: textStyle ?? other.textStyle,
     );
@@ -146,20 +139,15 @@ class NeoSwitchStyle with Diagnosticable {
     return NeoSwitchStyle(
       trackColor: states(a.trackColor, b.trackColor, Color.lerp),
       thumbColor: states(a.thumbColor, b.thumbColor, Color.lerp),
+      markColor: states(a.markColor, b.markColor, Color.lerp),
       borderColor: states(a.borderColor, b.borderColor, Color.lerp),
       shadowColor: states(a.shadowColor, b.shadowColor, Color.lerp),
       shadowOffset: states(a.shadowOffset, b.shadowOffset, Offset.lerp),
       labelColor: states(a.labelColor, b.labelColor, Color.lerp),
       borderWidth: both(a.borderWidth, b.borderWidth, lerpDouble),
-      thumbBorderWidth: both(
-        a.thumbBorderWidth,
-        b.thumbBorderWidth,
-        lerpDouble,
-      ),
       radius: both(a.radius, b.radius, lerpDouble),
       width: both(a.width, b.width, lerpDouble),
       height: both(a.height, b.height, lerpDouble),
-      thumbInset: both(a.thumbInset, b.thumbInset, lerpDouble),
       gap: both(a.gap, b.gap, lerpDouble),
       textStyle: both(a.textStyle, b.textStyle, TextStyle.lerp),
     );
@@ -171,16 +159,15 @@ class NeoSwitchStyle with Diagnosticable {
     return other is NeoSwitchStyle &&
         other.trackColor == trackColor &&
         other.thumbColor == thumbColor &&
+        other.markColor == markColor &&
         other.borderColor == borderColor &&
         other.shadowColor == shadowColor &&
         other.shadowOffset == shadowOffset &&
         other.labelColor == labelColor &&
         other.borderWidth == borderWidth &&
-        other.thumbBorderWidth == thumbBorderWidth &&
         other.radius == radius &&
         other.width == width &&
         other.height == height &&
-        other.thumbInset == thumbInset &&
         other.gap == gap &&
         other.textStyle == textStyle;
   }
@@ -189,16 +176,15 @@ class NeoSwitchStyle with Diagnosticable {
   int get hashCode => Object.hash(
     trackColor,
     thumbColor,
+    markColor,
     borderColor,
     shadowColor,
     shadowOffset,
     labelColor,
     borderWidth,
-    thumbBorderWidth,
     radius,
     width,
     height,
-    thumbInset,
     gap,
     textStyle,
   );
@@ -218,6 +204,13 @@ class NeoSwitchStyle with Diagnosticable {
         DiagnosticsProperty<WidgetStateProperty<Color?>>(
           'thumbColor',
           thumbColor,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<WidgetStateProperty<Color?>>(
+          'markColor',
+          markColor,
           defaultValue: null,
         ),
       )
@@ -250,17 +243,9 @@ class NeoSwitchStyle with Diagnosticable {
         ),
       )
       ..add(DoubleProperty('borderWidth', borderWidth, defaultValue: null))
-      ..add(
-        DoubleProperty(
-          'thumbBorderWidth',
-          thumbBorderWidth,
-          defaultValue: null,
-        ),
-      )
       ..add(DoubleProperty('radius', radius, defaultValue: null))
       ..add(DoubleProperty('width', width, defaultValue: null))
       ..add(DoubleProperty('height', height, defaultValue: null))
-      ..add(DoubleProperty('thumbInset', thumbInset, defaultValue: null))
       ..add(DoubleProperty('gap', gap, defaultValue: null))
       ..add(
         DiagnosticsProperty<TextStyle>(

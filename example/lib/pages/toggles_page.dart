@@ -114,7 +114,7 @@ class _TogglesPageState extends State<TogglesPage> {
                 onChanged: (v) => setState(() => _notifications = v),
               ),
               SizedBox(height: s.sm),
-              const NeoSwitch(value: false, label: 'Disabled', onChanged: null),
+              const NeoSwitch(value: true, label: 'Disabled', onChanged: null),
             ],
           ),
         ),

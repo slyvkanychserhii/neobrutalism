@@ -155,17 +155,18 @@ NeoRadioStyle _defaults(NeoThemeData neo) {
   return NeoRadioStyle(
     backgroundColor: WidgetStateProperty.fromMap({
       WidgetState.disabled: c.disabled,
-      WidgetState.selected: c.primary,
+      WidgetState.selected: c.accent,
       WidgetState.any: c.surface,
     }),
-    foregroundColor: EnabledOr(c.onPrimary, c.onDisabled),
+    foregroundColor: EnabledOr(c.onAccent, c.onDisabled),
     borderColor: EnabledOr(c.border, c.onDisabled),
     shadowColor: WidgetStatePropertyAll(c.shadow),
     shadowOffset: neoToggleShadow(neo),
     labelColor: neoToggleLabelColor(neo),
     borderWidth: m.borderWidth,
-    size: 26,
-    dotSize: 10,
+    // As high as a checkbox and a switch.
+    size: 32,
+    dotSize: 12,
     gap: neo.spacing.sm,
     textStyle: neo.typography.body,
   );
