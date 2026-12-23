@@ -314,3 +314,16 @@ the thumb's middle, which travels between half a thumb from either end.
 Keys change the value by one division, or a twentieth of the range
 without divisions; each key or screen reader step reports a start, the
 change and an end.
+
+With `divisions` the track has a thin mark at each step between the
+ends, in the border color beyond the thumb and the on-primary color over
+the fill; marks closer than 8 px are left out, as on a long range they
+would only crowd. A `label` shows above the thumb while it is held, as
+Flutter's value indicator, in the inverse colors; it paints over what is
+above the slider, without an overlay, so it needs no `Overlay` and moves
+with the thumb in the same frame.
+
+`minLabel` and `maxLabel` name the ends in small muted text under the
+track, from its start and to its end (the middles of the thumb at either
+end). They lie outside the slider's gesture area: a tap on them does not
+move the thumb. Screen readers do not read them; they read the value.

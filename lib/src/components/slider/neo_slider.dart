@@ -16,8 +16,10 @@ import 'package:neobrutalism/src/theme/style_support.dart';
 /// with a hard shadow, to pick a value between [min] and [max].
 ///
 /// A tap on the track moves the thumb there; a drag moves it along. The
-/// thumb presses into its shadow while held, as a button does. With
-/// [divisions] the value snaps to that many equal steps. The arrow keys
+/// thumb presses into its shadow while held, as a button does, and shows
+/// [label] above it, such as the value. [minLabel] and [maxLabel] name
+/// the ends under the track. With [divisions] the value snaps
+/// to that many equal steps, marked on the track. The arrow keys
 /// move it by a step (a twentieth of the range without [divisions]),
 /// Page Up and Page Down by a tenth, Home and End to the ends.
 ///
@@ -37,6 +39,9 @@ class NeoSlider extends StatefulWidget {
     this.min = 0,
     this.max = 1,
     this.divisions,
+    this.label,
+    this.minLabel,
+    this.maxLabel,
     this.onChangeStart,
     this.onChangeEnd,
     this.semanticLabel,
@@ -65,8 +70,19 @@ class NeoSlider extends StatefulWidget {
   /// The value at the end of the track.
   final double max;
 
-  /// The number of equal steps the value snaps to; continuous when null.
+  /// The number of equal steps the value snaps to, marked on the track;
+  /// continuous when null.
   final int? divisions;
+
+  /// Text shown above the thumb while it is held, such as the value. None
+  /// when null. Screen readers read the value instead.
+  final String? label;
+
+  /// Text under the start of the track, such as [min]. None when null.
+  final String? minLabel;
+
+  /// Text under the end of the track, such as [max]. None when null.
+  final String? maxLabel;
 
   /// Called with the value when a change begins.
   final ValueChanged<double>? onChangeStart;
@@ -108,6 +124,9 @@ class NeoSlider extends StatefulWidget {
       ..add(DoubleProperty('min', min, defaultValue: 0.0))
       ..add(DoubleProperty('max', max, defaultValue: 1.0))
       ..add(IntProperty('divisions', divisions, defaultValue: null))
+      ..add(StringProperty('label', label, defaultValue: null))
+      ..add(StringProperty('minLabel', minLabel, defaultValue: null))
+      ..add(StringProperty('maxLabel', maxLabel, defaultValue: null))
       ..add(
         FlagProperty('enabled', value: onChanged != null, ifFalse: 'disabled'),
       );
@@ -268,6 +287,9 @@ class _NeoSliderState extends State<NeoSlider> {
       if (_enabled && _pressed) WidgetState.pressed,
     };
     final rtl = Directionality.of(context) == TextDirection.rtl;
+    final label = widget.label;
+    final minLabel = widget.minLabel;
+    final maxLabel = widget.maxLabel;
     final borderWidth = layers.value((s) => s.borderWidth);
     final radius = layers.value((s) => s.radius);
     final thumbSize = layers.value((s) => s.thumbSize);
@@ -300,7 +322,7 @@ class _NeoSliderState extends State<NeoSlider> {
         final boxTop = thumbTop + (restingShadow.dy < 0 ? shadowY : 0);
         final trackTop = boxTop + (thumbSize - trackHeight) / 2;
         final trackLeft = boxLeft + _thumbHalf;
-        return SizedBox(
+        Widget track = SizedBox(
           width: width.toDouble(),
           height: height,
           child: Stack(
@@ -315,6 +337,13 @@ class _NeoSliderState extends State<NeoSlider> {
                   painter: _TrackPainter(
                     fill: t,
                     fromEnd: rtl,
+                    divisions: widget.divisions,
+                    tickColor: layers.resolve((s) => s.tickColor, states),
+                    activeTickColor: layers.resolve(
+                      (s) => s.activeTickColor,
+                      states,
+                    ),
+                    tickWidth: neo.metrics.borderWidthThin,
                     color: layers.resolve((s) => s.trackColor, states),
                     activeColor: layers.resolve(
                       (s) => s.activeTrackColor,
@@ -344,6 +373,95 @@ class _NeoSliderState extends State<NeoSlider> {
                         .max(0, thumbSize - 2 * borderWidth)
                         .toDouble(),
                   ),
+                ),
+              ),
+              if (label != null && states.contains(WidgetState.pressed))
+                Positioned(
+                  left: t * _travel + boxLeft + _thumbHalf,
+                  top: boxTop - _labelGap,
+                  child: IgnorePointer(
+                    // Its middle over the thumb's, its bottom above it.
+                    child: FractionalTranslation(
+                      translation: const Offset(-0.5, -1),
+                      child: NeoSurface(
+                        color: layers.value((s) => s.valueIndicatorColor),
+                        borderColor: border,
+                        borderWidth: borderWidth,
+                        radius: radius,
+                        shadowOffset: Offset.zero,
+                        padding: EdgeInsets.symmetric(
+                          horizontal: neo.spacing.xs,
+                          vertical: neo.spacing.xxs,
+                        ),
+                        child: Text(
+                          label,
+                          maxLines: 1,
+                          style: layers
+                              .value((s) => s.valueIndicatorTextStyle)
+                              .copyWith(
+                                color: layers.value(
+                                  (s) => s.valueIndicatorTextColor,
+                                ),
+                              ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        );
+        track = GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTapDown: _enabled ? (d) => _start(d.globalPosition) : null,
+          onTapUp: _enabled ? (_) => _end() : null,
+          onTapCancel: _enabled ? _tapCancelled : null,
+          onHorizontalDragStart: _enabled
+              ? (d) {
+                  _dragging = true;
+                  _start(d.globalPosition);
+                }
+              : null,
+          onHorizontalDragUpdate: _enabled
+              ? (d) => _move(d.globalPosition)
+              : null,
+          onHorizontalDragEnd: _enabled ? (_) => _end() : null,
+          onHorizontalDragCancel: _enabled ? _end : null,
+          dragStartBehavior: DragStartBehavior.down,
+          child: track,
+        );
+        if (minLabel == null && maxLabel == null) return track;
+        // The labels of the ends, under the ends of the track: the start
+        // one from its start, the end one to its end. A tap on them does
+        // not move the thumb.
+        final rangeStyle = layers
+            .value((s) => s.rangeLabelTextStyle)
+            .copyWith(color: layers.resolve((s) => s.rangeLabelColor, states));
+        return SizedBox(
+          width: width.toDouble(),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              track,
+              Padding(
+                padding: EdgeInsets.only(
+                  left: trackLeft,
+                  right: math.max(0, width - trackLeft - _travel).toDouble(),
+                ),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(child: Text(minLabel ?? '', style: rangeStyle)),
+                    SizedBox(width: neo.spacing.xs),
+                    Expanded(
+                      child: Text(
+                        maxLabel ?? '',
+                        style: rangeStyle,
+                        textAlign: TextAlign.end,
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],
@@ -395,27 +513,7 @@ class _NeoSliderState extends State<NeoSlider> {
           _Home: CallbackAction<_Home>(onInvoke: (_) => _to(0)),
           _End: CallbackAction<_End>(onInvoke: (_) => _to(1)),
         },
-        child: ExcludeSemantics(
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTapDown: _enabled ? (d) => _start(d.globalPosition) : null,
-            onTapUp: _enabled ? (_) => _end() : null,
-            onTapCancel: _enabled ? _tapCancelled : null,
-            onHorizontalDragStart: _enabled
-                ? (d) {
-                    _dragging = true;
-                    _start(d.globalPosition);
-                  }
-                : null,
-            onHorizontalDragUpdate: _enabled
-                ? (d) => _move(d.globalPosition)
-                : null,
-            onHorizontalDragEnd: _enabled ? (_) => _end() : null,
-            onHorizontalDragCancel: _enabled ? _end : null,
-            dragStartBehavior: DragStartBehavior.down,
-            child: slider,
-          ),
-        ),
+        child: ExcludeSemantics(child: slider),
       ),
     );
   }
@@ -459,6 +557,10 @@ class _TrackPainter extends CustomPainter {
   const _TrackPainter({
     required this.fill,
     required this.fromEnd,
+    required this.divisions,
+    required this.tickColor,
+    required this.activeTickColor,
+    required this.tickWidth,
     required this.color,
     required this.activeColor,
     required this.borderColor,
@@ -468,6 +570,10 @@ class _TrackPainter extends CustomPainter {
 
   final double fill;
   final bool fromEnd;
+  final int? divisions;
+  final Color tickColor;
+  final Color activeTickColor;
+  final double tickWidth;
   final Color color;
   final Color activeColor;
   final Color borderColor;
@@ -490,15 +596,34 @@ class _TrackPainter extends CustomPainter {
     final rect = fromEnd
         ? Rect.fromLTRB(size.width - filled, 0, size.width, size.height)
         : Rect.fromLTRB(0, 0, filled, size.height);
-    canvas
-      ..drawRect(rect, Paint()..color = activeColor)
-      ..restore();
+    canvas.drawRect(rect, Paint()..color = activeColor);
+    // A mark at each step between the ends, unless they would crowd.
+    final divisions = this.divisions;
+    if (divisions != null && size.width / divisions >= _minTickSpacing) {
+      for (var i = 1; i < divisions; i++) {
+        final x = size.width * i / divisions;
+        final active = fromEnd ? x >= size.width - filled : x <= filled;
+        canvas.drawRect(
+          Rect.fromCenter(
+            center: Offset(x, size.height / 2),
+            width: tickWidth,
+            height: inner.height,
+          ),
+          Paint()..color = active ? activeTickColor : tickColor,
+        );
+      }
+    }
+    canvas.restore();
   }
 
   @override
   bool shouldRepaint(_TrackPainter old) =>
       old.fill != fill ||
       old.fromEnd != fromEnd ||
+      old.divisions != divisions ||
+      old.tickColor != tickColor ||
+      old.activeTickColor != activeTickColor ||
+      old.tickWidth != tickWidth ||
       old.color != color ||
       old.activeColor != activeColor ||
       old.borderColor != borderColor ||
@@ -506,16 +631,30 @@ class _TrackPainter extends CustomPainter {
       old.radius != radius;
 }
 
+/// The least space between two step marks; closer, they are left out.
+const double _minTickSpacing = 8;
+
+/// The gap between the thumb and the label above it.
+const double _labelGap = 8;
+
 NeoSliderStyle _defaults(NeoThemeData neo) {
   final c = neo.colors;
   final m = neo.metrics;
   return NeoSliderStyle(
     trackColor: EnabledOr(c.surface, c.disabled),
     activeTrackColor: EnabledOr(c.primary, c.onDisabled),
+    tickColor: EnabledOr(c.border, c.onDisabled),
+    activeTickColor: EnabledOr(c.onPrimary, c.disabled),
     thumbColor: EnabledOr(c.accent, c.disabled),
     borderColor: EnabledOr(c.border, c.onDisabled),
     shadowColor: WidgetStatePropertyAll(c.shadow),
     shadowOffset: neoToggleShadow(neo),
+    // The label is the dark (light, in the dark theme) inverse of the page.
+    valueIndicatorColor: c.inverse,
+    valueIndicatorTextColor: c.onInverse,
+    valueIndicatorTextStyle: neo.typography.button,
+    rangeLabelColor: EnabledOr(c.onSurfaceMuted, c.onDisabled),
+    rangeLabelTextStyle: neo.typography.caption,
     borderWidth: m.borderWidth,
     radius: m.radius,
     // The thumb is the kit's 32 px square, as on a checkbox.

@@ -17,14 +17,21 @@ class NeoSliderStyle with Diagnosticable {
   const NeoSliderStyle({
     this.trackColor,
     this.activeTrackColor,
+    this.tickColor,
+    this.activeTickColor,
     this.thumbColor,
     this.borderColor,
     this.shadowColor,
     this.shadowOffset,
+    this.valueIndicatorColor,
+    this.valueIndicatorTextColor,
+    this.rangeLabelColor,
     this.borderWidth,
     this.radius,
     this.trackHeight,
     this.thumbSize,
+    this.valueIndicatorTextStyle,
+    this.rangeLabelTextStyle,
   });
 
   /// Fill of the track beyond the thumb.
@@ -32,6 +39,12 @@ class NeoSliderStyle with Diagnosticable {
 
   /// Fill of the track from its start to the thumb.
   final WidgetStateProperty<Color?>? activeTrackColor;
+
+  /// Color of the step marks beyond the thumb, with `divisions`.
+  final WidgetStateProperty<Color?>? tickColor;
+
+  /// Color of the step marks from the start to the thumb.
+  final WidgetStateProperty<Color?>? activeTickColor;
 
   /// Fill of the thumb.
   final WidgetStateProperty<Color?>? thumbColor;
@@ -45,10 +58,19 @@ class NeoSliderStyle with Diagnosticable {
   /// Offset of the thumb's hard shadow; [Offset.zero] for none.
   final WidgetStateProperty<Offset?>? shadowOffset;
 
-  /// Width of the borders of track and thumb.
+  /// Fill of the label above the thumb while it is held.
+  final Color? valueIndicatorColor;
+
+  /// Color of the text of that label.
+  final Color? valueIndicatorTextColor;
+
+  /// Color of the labels of the ends, `minLabel` and `maxLabel`.
+  final WidgetStateProperty<Color?>? rangeLabelColor;
+
+  /// Width of the borders of track, thumb and label.
   final double? borderWidth;
 
-  /// Corner radius of track and thumb.
+  /// Corner radius of track, thumb and label.
   final double? radius;
 
   /// Height of the track, border included.
@@ -57,30 +79,54 @@ class NeoSliderStyle with Diagnosticable {
   /// Width and height of the square thumb, border included.
   final double? thumbSize;
 
+  /// Style of the label above the thumb; its color is replaced by
+  /// [valueIndicatorTextColor].
+  final TextStyle? valueIndicatorTextStyle;
+
+  /// Style of the labels of the ends; its color is replaced by
+  /// [rangeLabelColor].
+  final TextStyle? rangeLabelTextStyle;
+
   /// Returns a copy with the given properties replaced.
   NeoSliderStyle copyWith({
     WidgetStateProperty<Color?>? trackColor,
     WidgetStateProperty<Color?>? activeTrackColor,
+    WidgetStateProperty<Color?>? tickColor,
+    WidgetStateProperty<Color?>? activeTickColor,
     WidgetStateProperty<Color?>? thumbColor,
     WidgetStateProperty<Color?>? borderColor,
     WidgetStateProperty<Color?>? shadowColor,
     WidgetStateProperty<Offset?>? shadowOffset,
+    Color? valueIndicatorColor,
+    Color? valueIndicatorTextColor,
+    WidgetStateProperty<Color?>? rangeLabelColor,
     double? borderWidth,
     double? radius,
     double? trackHeight,
     double? thumbSize,
+    TextStyle? valueIndicatorTextStyle,
+    TextStyle? rangeLabelTextStyle,
   }) {
     return NeoSliderStyle(
       trackColor: trackColor ?? this.trackColor,
       activeTrackColor: activeTrackColor ?? this.activeTrackColor,
+      tickColor: tickColor ?? this.tickColor,
+      activeTickColor: activeTickColor ?? this.activeTickColor,
       thumbColor: thumbColor ?? this.thumbColor,
       borderColor: borderColor ?? this.borderColor,
       shadowColor: shadowColor ?? this.shadowColor,
       shadowOffset: shadowOffset ?? this.shadowOffset,
+      valueIndicatorColor: valueIndicatorColor ?? this.valueIndicatorColor,
+      valueIndicatorTextColor:
+          valueIndicatorTextColor ?? this.valueIndicatorTextColor,
+      rangeLabelColor: rangeLabelColor ?? this.rangeLabelColor,
       borderWidth: borderWidth ?? this.borderWidth,
       radius: radius ?? this.radius,
       trackHeight: trackHeight ?? this.trackHeight,
       thumbSize: thumbSize ?? this.thumbSize,
+      valueIndicatorTextStyle:
+          valueIndicatorTextStyle ?? this.valueIndicatorTextStyle,
+      rangeLabelTextStyle: rangeLabelTextStyle ?? this.rangeLabelTextStyle,
     );
   }
 
@@ -90,14 +136,23 @@ class NeoSliderStyle with Diagnosticable {
     return NeoSliderStyle(
       trackColor: trackColor ?? other.trackColor,
       activeTrackColor: activeTrackColor ?? other.activeTrackColor,
+      tickColor: tickColor ?? other.tickColor,
+      activeTickColor: activeTickColor ?? other.activeTickColor,
       thumbColor: thumbColor ?? other.thumbColor,
       borderColor: borderColor ?? other.borderColor,
       shadowColor: shadowColor ?? other.shadowColor,
       shadowOffset: shadowOffset ?? other.shadowOffset,
+      valueIndicatorColor: valueIndicatorColor ?? other.valueIndicatorColor,
+      valueIndicatorTextColor:
+          valueIndicatorTextColor ?? other.valueIndicatorTextColor,
+      rangeLabelColor: rangeLabelColor ?? other.rangeLabelColor,
       borderWidth: borderWidth ?? other.borderWidth,
       radius: radius ?? other.radius,
       trackHeight: trackHeight ?? other.trackHeight,
       thumbSize: thumbSize ?? other.thumbSize,
+      valueIndicatorTextStyle:
+          valueIndicatorTextStyle ?? other.valueIndicatorTextStyle,
+      rangeLabelTextStyle: rangeLabelTextStyle ?? other.rangeLabelTextStyle,
     );
   }
 
@@ -122,14 +177,37 @@ class NeoSliderStyle with Diagnosticable {
         b.activeTrackColor,
         Color.lerp,
       ),
+      tickColor: states(a.tickColor, b.tickColor, Color.lerp),
+      activeTickColor: states(a.activeTickColor, b.activeTickColor, Color.lerp),
       thumbColor: states(a.thumbColor, b.thumbColor, Color.lerp),
       borderColor: states(a.borderColor, b.borderColor, Color.lerp),
       shadowColor: states(a.shadowColor, b.shadowColor, Color.lerp),
       shadowOffset: states(a.shadowOffset, b.shadowOffset, Offset.lerp),
+      valueIndicatorColor: both(
+        a.valueIndicatorColor,
+        b.valueIndicatorColor,
+        Color.lerp,
+      ),
+      valueIndicatorTextColor: both(
+        a.valueIndicatorTextColor,
+        b.valueIndicatorTextColor,
+        Color.lerp,
+      ),
+      rangeLabelColor: states(a.rangeLabelColor, b.rangeLabelColor, Color.lerp),
       borderWidth: both(a.borderWidth, b.borderWidth, lerpDouble),
       radius: both(a.radius, b.radius, lerpDouble),
       trackHeight: both(a.trackHeight, b.trackHeight, lerpDouble),
       thumbSize: both(a.thumbSize, b.thumbSize, lerpDouble),
+      valueIndicatorTextStyle: both(
+        a.valueIndicatorTextStyle,
+        b.valueIndicatorTextStyle,
+        TextStyle.lerp,
+      ),
+      rangeLabelTextStyle: both(
+        a.rangeLabelTextStyle,
+        b.rangeLabelTextStyle,
+        TextStyle.lerp,
+      ),
     );
   }
 
@@ -139,28 +217,42 @@ class NeoSliderStyle with Diagnosticable {
     return other is NeoSliderStyle &&
         other.trackColor == trackColor &&
         other.activeTrackColor == activeTrackColor &&
+        other.tickColor == tickColor &&
+        other.activeTickColor == activeTickColor &&
         other.thumbColor == thumbColor &&
         other.borderColor == borderColor &&
         other.shadowColor == shadowColor &&
         other.shadowOffset == shadowOffset &&
+        other.valueIndicatorColor == valueIndicatorColor &&
+        other.valueIndicatorTextColor == valueIndicatorTextColor &&
+        other.rangeLabelColor == rangeLabelColor &&
         other.borderWidth == borderWidth &&
         other.radius == radius &&
         other.trackHeight == trackHeight &&
-        other.thumbSize == thumbSize;
+        other.thumbSize == thumbSize &&
+        other.valueIndicatorTextStyle == valueIndicatorTextStyle &&
+        other.rangeLabelTextStyle == rangeLabelTextStyle;
   }
 
   @override
   int get hashCode => Object.hash(
     trackColor,
     activeTrackColor,
+    tickColor,
+    activeTickColor,
     thumbColor,
     borderColor,
     shadowColor,
     shadowOffset,
+    valueIndicatorColor,
+    valueIndicatorTextColor,
+    rangeLabelColor,
     borderWidth,
     radius,
     trackHeight,
     thumbSize,
+    valueIndicatorTextStyle,
+    rangeLabelTextStyle,
   );
 
   @override
@@ -178,6 +270,20 @@ class NeoSliderStyle with Diagnosticable {
         DiagnosticsProperty<WidgetStateProperty<Color?>>(
           'activeTrackColor',
           activeTrackColor,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<WidgetStateProperty<Color?>>(
+          'tickColor',
+          tickColor,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<WidgetStateProperty<Color?>>(
+          'activeTickColor',
+          activeTickColor,
           defaultValue: null,
         ),
       )
@@ -209,9 +315,44 @@ class NeoSliderStyle with Diagnosticable {
           defaultValue: null,
         ),
       )
+      ..add(
+        ColorProperty(
+          'valueIndicatorColor',
+          valueIndicatorColor,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        ColorProperty(
+          'valueIndicatorTextColor',
+          valueIndicatorTextColor,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<WidgetStateProperty<Color?>>(
+          'rangeLabelColor',
+          rangeLabelColor,
+          defaultValue: null,
+        ),
+      )
       ..add(DoubleProperty('borderWidth', borderWidth, defaultValue: null))
       ..add(DoubleProperty('radius', radius, defaultValue: null))
       ..add(DoubleProperty('trackHeight', trackHeight, defaultValue: null))
-      ..add(DoubleProperty('thumbSize', thumbSize, defaultValue: null));
+      ..add(DoubleProperty('thumbSize', thumbSize, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<TextStyle>(
+          'valueIndicatorTextStyle',
+          valueIndicatorTextStyle,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<TextStyle>(
+          'rangeLabelTextStyle',
+          rangeLabelTextStyle,
+          defaultValue: null,
+        ),
+      );
   }
 }

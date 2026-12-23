@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -18,9 +19,11 @@ class _Host extends StatefulWidget {
     this.log,
     this.focusNode,
     this.style,
+    this.label = false,
   });
 
   final double initial;
+  final bool label;
   final int? divisions;
   final bool enabled;
   final List<String>? log;
@@ -40,6 +43,7 @@ class _HostState extends State<_Host> {
     child: NeoSlider(
       value: value,
       divisions: widget.divisions,
+      label: widget.label ? '${(value * 100).round()}' : null,
       semanticLabel: 'Volume',
       focusNode: widget.focusNode,
       style: widget.style,
@@ -133,6 +137,109 @@ void main() {
     await tester.tapAt(_at(tester, 0.9));
     await tester.pump(_light.motion.pressHold);
     expect(_value(tester), 1);
+  });
+
+  testWidgets('the label shows above the thumb while it is held', (
+    tester,
+  ) async {
+    await tester.pumpWidget(testApp(const _Host(label: true)));
+    expect(find.text('50'), findsNothing);
+    final finger = await tester.startGesture(_at(tester, 0.5));
+    // A press shows once it is a tap: after the press timeout.
+    await tester.pump(kPressTimeout);
+    expect(find.text('50'), findsOneWidget);
+    await finger.moveTo(_at(tester, 0.8));
+    await tester.pump();
+    expect(find.text('80'), findsOneWidget);
+    // Above the thumb, its middle over the thumb's.
+    final thumb = tester.getRect(find.byType(NeoSurfaceBox).first);
+    final label = tester.getRect(find.text('80'));
+    expect(label.bottom, lessThan(thumb.top));
+    expect(label.center.dx, closeTo(_at(tester, 0.8).dx, 1));
+    await finger.up();
+    await tester.pump(_light.motion.pressHold);
+    expect(find.text('80'), findsNothing);
+  });
+
+  testWidgets('without a label nothing shows above the thumb', (tester) async {
+    await tester.pumpWidget(testApp(const _Host()));
+    final finger = await tester.startGesture(_at(tester, 0.5));
+    await tester.pump(kPressTimeout);
+    expect(_thumb(tester).pressed, isTrue);
+    expect(find.byType(Text), findsNothing);
+    await finger.up();
+  });
+
+  testWidgets('the track marks each step, unless they would crowd', (
+    tester,
+  ) async {
+    Finder track() => find.descendant(
+      of: _slider,
+      matching: find.byWidgetPredicate(
+        (w) => w is CustomPaint && w.painter != null,
+      ),
+    );
+    await tester.pumpWidget(testApp(const _Host(divisions: 4)));
+    // The fill to the thumb, then a mark between each two steps.
+    expect(track(), paintsExactlyCountTimes(#drawRect, 1 + 3));
+
+    await tester.pumpWidget(testApp(const _Host(divisions: 100)));
+    expect(track(), paintsExactlyCountTimes(#drawRect, 1));
+
+    await tester.pumpWidget(testApp(const _Host()));
+    expect(track(), paintsExactlyCountTimes(#drawRect, 1));
+  });
+
+  testWidgets('the ends are named under the track; a tap there does '
+      'nothing', (tester) async {
+    final values = <double>[];
+    await tester.pumpWidget(
+      testApp(
+        SizedBox(
+          width: 300,
+          child: NeoSlider(
+            value: 0.5,
+            minLabel: '0',
+            maxLabel: '100',
+            onChanged: values.add,
+          ),
+        ),
+      ),
+    );
+    final slider = tester.getRect(_slider);
+    final min = tester.getRect(find.text('0'));
+    final max = tester.getRect(find.text('100'));
+    // Under the ends of the track, which run between the thumb's middles
+    // at either end (16 in, and 16 and the 4 px shadow).
+    expect(min.left, slider.left + 16);
+    expect(max.right, slider.right - 20);
+    expect(min.top, greaterThanOrEqualTo(slider.top + 44));
+    await tester.tap(find.text('100'));
+    await tester.pump(_light.motion.pressHold);
+    expect(values, isEmpty);
+  });
+
+  testWidgets('right to left the start is named on the right', (tester) async {
+    await tester.pumpWidget(
+      testApp(
+        Directionality(
+          textDirection: TextDirection.rtl,
+          child: SizedBox(
+            width: 300,
+            child: NeoSlider(
+              value: 0.5,
+              minLabel: 'Low',
+              maxLabel: 'High',
+              onChanged: (_) {},
+            ),
+          ),
+        ),
+      ),
+    );
+    expect(
+      tester.getCenter(find.text('Low')).dx,
+      greaterThan(tester.getCenter(find.text('High')).dx),
+    );
   });
 
   testWidgets('a vertical drag scrolls the page, not the slider', (

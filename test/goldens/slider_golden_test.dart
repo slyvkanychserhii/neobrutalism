@@ -6,7 +6,8 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neobrutalism/neobrutalism.dart';
 
-/// Sliders at rest, held, focused and disabled.
+/// Sliders at rest, held with a label, focused, with steps and the
+/// labels of the ends, and disabled.
 class _Sheet extends StatelessWidget {
   const _Sheet({required this.focus});
 
@@ -19,7 +20,7 @@ class _Sheet extends StatelessWidget {
       color: neo.colors.onSurfaceMuted,
     );
     Widget cell(String label, Widget slider) => Padding(
-      padding: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.only(bottom: 20),
       child: Row(
         children: [
           SizedBox(width: 90, child: Text(label, style: caption)),
@@ -40,7 +41,12 @@ class _Sheet extends StatelessWidget {
             cell('end', NeoSlider(value: 1, onChanged: none)),
             cell(
               'pressed',
-              NeoSlider(key: const Key('held'), value: 0.6, onChanged: none),
+              NeoSlider(
+                key: const Key('held'),
+                value: 0.6,
+                label: '60',
+                onChanged: none,
+              ),
             ),
             cell(
               'focused',
@@ -48,7 +54,13 @@ class _Sheet extends StatelessWidget {
             ),
             cell(
               'divisions',
-              NeoSlider(value: 0.75, divisions: 4, onChanged: none),
+              NeoSlider(
+                value: 0.4,
+                divisions: 5,
+                minLabel: '0',
+                maxLabel: '5',
+                onChanged: none,
+              ),
             ),
             cell('disabled', const NeoSlider(value: 0.4, onChanged: null)),
           ],
@@ -65,7 +77,7 @@ void main() {
   ]) {
     testWidgets('sliders $name', (tester) async {
       tester.view
-        ..physicalSize = const Size(440, 460)
+        ..physicalSize = const Size(440, 540)
         ..devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       final focus = FocusNode();
