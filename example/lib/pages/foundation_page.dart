@@ -11,7 +11,7 @@ class FoundationPage extends StatelessWidget {
     return const Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        GallerySection('Colors', child: _Colors()),
+        GallerySection('Palette', child: _Palette()),
         GallerySection('Typography', child: _Typography()),
         GallerySection('Spacing', child: _Spacing()),
         GallerySection('Metrics', child: _Metrics()),
@@ -20,40 +20,93 @@ class FoundationPage extends StatelessWidget {
   }
 }
 
-class _Colors extends StatelessWidget {
-  const _Colors();
+/// The seven colors of the classic palette, with what they are for. The
+/// themes mix the shades they need from these.
+class _Palette extends StatelessWidget {
+  const _Palette();
 
   @override
   Widget build(BuildContext context) {
-    final c = context.neo.colors;
-    final pairs = <(String, Color, Color)>[
-      ('background', c.background, c.onBackground),
-      ('surface', c.surface, c.onSurface),
-      ('primary', c.primary, c.onPrimary),
-      ('accent', c.accent, c.onAccent),
-      ('danger', c.danger, c.onDanger),
-      ('inverse', c.inverse, c.onInverse),
-      ('disabled', c.disabled, c.onDisabled),
+    const p = NeoPalette.classic;
+    final colors = <(String, String, Color)>[
+      ('Ink', 'Text, borders', p.ink),
+      ('Paper', 'Background', p.paper),
+      ('White', 'Surfaces', p.white),
+      ('Blue', 'Actions', p.primary),
+      ('Lime', 'Accent, success', p.accent),
+      ('Yellow', 'Warnings', p.warning),
+      ('Red', 'Danger', p.danger),
     ];
-    final s = context.neo.spacing;
-    return Wrap(
-      spacing: s.md,
-      runSpacing: s.md,
-      children: [
-        for (final (name, bg, fg) in pairs)
-          SizedBox(
-            width: 150,
-            height: 72,
-            child: NeoSurface(
-              color: bg,
-              padding: EdgeInsets.all(s.xs),
-              child: Text(
-                name,
-                style: context.neo.typography.label.copyWith(color: fg),
+    final neo = context.neo;
+    final s = neo.spacing;
+    final c = neo.colors;
+    String hex(Color color) {
+      final rgb = color.toARGB32() & 0xFFFFFF;
+      return '#${rgb.toRadixString(16).padLeft(6, '0').toUpperCase()}';
+    }
+
+    Widget line(String text, TextStyle style) =>
+        Text(text, style: style, maxLines: 1, overflow: TextOverflow.ellipsis);
+
+    // An even grid: two columns on a phone, more where they fit at 150 or
+    // wider, every card the same size.
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final gap = s.xs;
+        final width = constraints.maxWidth;
+        final columns = ((width + gap) / (150 + gap)).floor().clamp(2, 6);
+        final cardWidth = (width - gap * (columns - 1)) / columns;
+        return Wrap(
+          spacing: gap,
+          runSpacing: gap,
+          children: [
+            for (final (name, role, color) in colors)
+              SizedBox(
+                width: cardWidth,
+                child: NeoSurface(
+                  color: c.surface,
+                  shadowOffset: Offset.zero,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      SizedBox(height: 48, child: ColoredBox(color: color)),
+                      SizedBox(
+                        height: neo.metrics.borderWidth,
+                        child: ColoredBox(color: c.border),
+                      ),
+                      Padding(
+                        padding: EdgeInsets.all(s.xs),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            line(
+                              name.toUpperCase(),
+                              neo.typography.button.copyWith(
+                                color: c.onSurface,
+                              ),
+                            ),
+                            line(
+                              hex(color),
+                              neo.typography.caption.copyWith(
+                                color: c.onSurface,
+                              ),
+                            ),
+                            line(
+                              role,
+                              neo.typography.caption.copyWith(
+                                color: c.onSurfaceMuted,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               ),
-            ),
-          ),
-      ],
+          ],
+        );
+      },
     );
   }
 }

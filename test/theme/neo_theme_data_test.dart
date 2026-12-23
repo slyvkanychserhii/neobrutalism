@@ -22,6 +22,9 @@ void main() {
     switchStyle: const NeoSwitchStyle(width: 11),
     textField: const NeoTextFieldStyle(minHeight: 12),
     menu: const NeoMenuStyle(maxHeight: 13),
+    dialog: const NeoDialogStyle(maxWidth: 14),
+    toast: const NeoToastStyle(maxWidth: 15),
+    sheet: const NeoSheetStyle(maxWidth: 16),
   );
 
   testValueClass(
@@ -44,6 +47,9 @@ void main() {
       switchStyle: b.switchStyle,
       textField: b.textField,
       menu: b.menu,
+      dialog: b.dialog,
+      toast: b.toast,
+      sheet: b.sheet,
     ),
     withField: {
       'colors': () => a.copyWith(colors: b.colors),
@@ -61,6 +67,9 @@ void main() {
       'switchStyle': () => a.copyWith(switchStyle: b.switchStyle),
       'textField': () => a.copyWith(textField: b.textField),
       'menu': () => a.copyWith(menu: b.menu),
+      'dialog': () => a.copyWith(dialog: b.dialog),
+      'toast': () => a.copyWith(toast: b.toast),
+      'sheet': () => a.copyWith(sheet: b.sheet),
     },
     lerp: NeoThemeData.lerp,
   );

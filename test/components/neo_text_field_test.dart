@@ -113,7 +113,7 @@ void main() {
     expect(find.text('We never share it'), findsNothing);
     expect(
       tester.widget<Text>(find.text('Not an email')).style!.color,
-      _c.danger,
+      _c.dangerText,
     );
   });
 
@@ -151,6 +151,70 @@ void main() {
     // The visible label and error are not read a second time.
     expect(find.bySemanticsLabel('Email'), findsOneWidget);
     handle.dispose();
+  });
+
+  group('press', () {
+    testWidgets('presses into its shadow while held, as a button', (
+      tester,
+    ) async {
+      await tester.pumpWidget(_app(const NeoTextField(hint: 'Name')));
+      expect(_box(tester).pressed, isFalse);
+      final finger = await tester.startGesture(tester.getCenter(_editable));
+      await tester.pump();
+      expect(_box(tester).pressed, isTrue);
+      await finger.up();
+      await tester.pump();
+      expect(_box(tester).pressed, isFalse);
+    });
+
+    testWidgets('a tap on a field that has the focus does not press', (
+      tester,
+    ) async {
+      await tester.pumpWidget(_app(const NeoTextField(hint: 'Name')));
+      await tester.tap(_editable);
+      await tester.pump();
+      expect(_box(tester).pressed, isFalse);
+      final finger = await tester.startGesture(tester.getCenter(_editable));
+      await tester.pump();
+      expect(_box(tester).pressed, isFalse);
+      await finger.up();
+      await tester.pump(const Duration(milliseconds: 500));
+    });
+
+    testWidgets('a move past a tap, as a scroll, lets go', (tester) async {
+      await tester.pumpWidget(_app(const NeoTextField(hint: 'Name')));
+      final finger = await tester.startGesture(tester.getCenter(_editable));
+      await tester.pump();
+      await finger.moveBy(const Offset(0, 40));
+      await tester.pump();
+      expect(_box(tester).pressed, isFalse);
+      await finger.up();
+    });
+
+    testWidgets('a press on its clear button presses only the button', (
+      tester,
+    ) async {
+      await tester.pumpWidget(_app(const NeoTextField(clearLabel: 'Clear')));
+      await tester.enterText(find.byType(NeoTextField), 'abc');
+      await tester.pump();
+      final finger = await tester.startGesture(
+        tester.getCenter(find.bySemanticsLabel('Clear')),
+      );
+      await tester.pump();
+      expect(_box(tester).pressed, isFalse);
+      await finger.up();
+      await tester.pump(_light.motion.pressHold);
+    });
+
+    testWidgets('a disabled field does not press', (tester) async {
+      await tester.pumpWidget(
+        _app(const NeoTextField(hint: 'Name', enabled: false)),
+      );
+      final finger = await tester.startGesture(tester.getCenter(_editable));
+      await tester.pump();
+      expect(_box(tester).pressed, isFalse);
+      await finger.up();
+    });
   });
 
   group('clear button', () {
@@ -689,6 +753,54 @@ void main() {
       expect(editable.selectionOverlay!.handlesAreVisible, isTrue);
     }, variant: const TargetPlatformVariant({TargetPlatform.android}));
 
+    testWidgets("the end of a line's last word is where it ends", (
+      tester,
+    ) async {
+      // A shorter line above a longer one: the selection of its last word
+      // must not reach the width of the longer line.
+      final controller = TextEditingController(
+        text: 'short word\nmuch longer line of text here',
+      );
+      addTearDown(controller.dispose);
+      await tester.pumpWidget(
+        _app(NeoTextField(controller: controller, maxLines: 4)),
+      );
+      final render = tester.state<EditableTextState>(_editable).renderEditable;
+      const word = TextSelection(baseOffset: 6, extentOffset: 10);
+      final end = render.getEndpointsForSelection(word).last.point.dx;
+      final caret = render.getLocalRectForCaret(const TextPosition(offset: 10));
+      expect(end, closeTo(caret.left, 1));
+    });
+
+    testWidgets('the cursor handle centers under the cursor', (tester) async {
+      await tester.pumpWidget(
+        _app(
+          NeoTextField(controller: TextEditingController(text: 'hello world')),
+        ),
+      );
+      await tester.tapAt(tester.getTopLeft(_editable) + const Offset(60, 10));
+      await tester.pumpAndSettle();
+      final editable = tester.state<EditableTextState>(_editable);
+      final render = editable.renderEditable;
+      final caret = render.getLocalRectForCaret(
+        editable.textEditingValue.selection.extent,
+      );
+      final cursor = MatrixUtils.transformRect(
+        render.getTransformTo(null),
+        caret,
+      );
+      final handle = tester.getRect(
+        find.byWidgetPredicate(
+          (w) =>
+              w is CustomPaint &&
+              w.painter.runtimeType.toString() == '_HandlePainter',
+        ),
+      );
+      expect(handle.center.dx, closeTo(cursor.center.dx, 0.5));
+      // Its apex touches the bottom of the cursor's line.
+      expect(handle.top, closeTo(cursor.bottom, 2));
+    }, variant: const TargetPlatformVariant({TargetPlatform.android}));
+
     testWidgets(
       'the cursor handle goes with the fourth blink, and comes back on a tap',
       (tester) async {
@@ -744,15 +856,17 @@ void main() {
       expect(editable.selectionOverlay?.handlesAreVisible ?? false, isFalse);
     });
 
-    testWidgets('the handles are the kit squares', (tester) async {
+    testWidgets('the handles are triangles touching the selection', (
+      tester,
+    ) async {
       await tester.pumpWidget(_app(const NeoTextField()));
       final controls = tester.widget<EditableText>(_editable).selectionControls;
       expect(controls, isA<NeoTextSelectionControls>());
       controls!;
-      expect(controls.getHandleSize(20), const Size.square(18));
+      expect(controls.getHandleSize(20), const Size(26, 26 * 1.25));
       expect(
         controls.getHandleAnchor(TextSelectionHandleType.left, 20),
-        const Offset(18, 0),
+        const Offset(26, 0),
       );
       expect(
         controls.getHandleAnchor(TextSelectionHandleType.right, 20),
@@ -760,7 +874,8 @@ void main() {
       );
       expect(
         controls.getHandleAnchor(TextSelectionHandleType.collapsed, 20),
-        const Offset(9, 0),
+        // Centered on the cursor, which is 2 wide.
+        const Offset(12, 0),
       );
     });
 

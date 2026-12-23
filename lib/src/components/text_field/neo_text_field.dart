@@ -1,6 +1,8 @@
 import 'dart:async';
+import 'dart:ui' show BoxWidthStyle;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart' show computeHitSlop;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -226,6 +228,14 @@ class _NeoTextFieldState extends State<NeoTextField>
   bool _showSelectionHandles = false;
   bool _revealed = false;
   Timer? _cursorHandleTimer;
+  // The box presses into its shadow while a pointer is down on it, as a
+  // button does, unless it already has the focus. A move past a tap's
+  // slop (a scroll, a selection drag) lets go, and a press on one of its
+  // buttons presses only the button.
+  bool _pressed = false;
+  int? _pressPointer;
+  int? _buttonPointer;
+  Offset _pressFrom = Offset.zero;
   // A tap outside leaves the field; a scroll does not.
   late final _outsideTap = NeoOutsideTap(() {
     if (mounted && _focusNode.hasFocus) _focusNode.unfocus();
@@ -312,6 +322,28 @@ class _NeoTextFieldState extends State<NeoTextField>
   }
 
   void _focusChanged() => setState(() {});
+
+  void _pointerDown(PointerDownEvent event) {
+    if (event.pointer == _buttonPointer || _pressPointer != null) return;
+    // A field that already has the focus takes a tap without a press.
+    if (_focusNode.hasFocus) return;
+    _pressPointer = event.pointer;
+    _pressFrom = event.position;
+    setState(() => _pressed = true);
+  }
+
+  void _pointerMove(PointerMoveEvent event) {
+    if (event.pointer != _pressPointer) return;
+    final moved = (event.position - _pressFrom).distance;
+    if (moved > computeHitSlop(event.kind, null)) _letGo(event);
+  }
+
+  void _letGo(PointerEvent event) {
+    if (event.pointer == _buttonPointer) _buttonPointer = null;
+    if (event.pointer != _pressPointer) return;
+    _pressPointer = null;
+    setState(() => _pressed = false);
+  }
 
   Set<WidgetState> get _states => {
     if (!widget.enabled) WidgetState.disabled,
@@ -459,10 +491,14 @@ class _NeoTextFieldState extends State<NeoTextField>
       backgroundCursorColor: neo.colors.onSurfaceMuted,
       cursorWidth: neo.metrics.borderWidthThin,
       selectionColor: layers.value((s) => s.selectionColor),
+      // Flutter's default, BoxWidthStyle.max, widens the box of a line's
+      // last word to the longest line, and the end handle goes with it.
+      selectionWidthStyle: BoxWidthStyle.tight,
       selectionControls: widget.enabled
           ? NeoTextSelectionControls(
               color: layers.value((s) => s.handleColor),
               borderColor: neo.colors.border,
+              cursorWidth: neo.metrics.borderWidthThin,
             )
           : null,
       contextMenuBuilder: _buildContextMenu,
@@ -515,6 +551,7 @@ class _NeoTextFieldState extends State<NeoTextField>
             : 0,
       ),
       child: _FieldButton(
+        onPointerDown: (pointer) => _buttonPointer = pointer,
         label: label,
         glyph: glyph,
         toggled: toggled,
@@ -528,6 +565,7 @@ class _NeoTextFieldState extends State<NeoTextField>
     Widget box = NeoSurface(
       // The focus ring of the kit, as on every control.
       focused: states.contains(WidgetState.focused),
+      pressed: _pressed && widget.enabled,
       color: background,
       borderColor: border,
       shadowColor: color((s) => s.shadowColor),
@@ -607,6 +645,14 @@ class _NeoTextFieldState extends State<NeoTextField>
       ),
     );
 
+    box = Listener(
+      behavior: HitTestBehavior.translucent,
+      onPointerDown: _pointerDown,
+      onPointerMove: _pointerMove,
+      onPointerUp: _letGo,
+      onPointerCancel: _letGo,
+      child: box,
+    );
     box = _gestures.buildGestureDetector(
       behavior: HitTestBehavior.translucent,
       child: box,
@@ -708,6 +754,7 @@ class _NeoGestureBuilder extends TextSelectionGestureDetectorBuilder {
 /// A button inside the box: clear, or show and hide the text.
 class _FieldButton extends StatelessWidget {
   const _FieldButton({
+    required this.onPointerDown,
     required this.label,
     required this.glyph,
     required this.toggled,
@@ -725,6 +772,10 @@ class _FieldButton extends StatelessWidget {
   final double size;
   final VoidCallback onPressed;
 
+  /// Called first with a pointer that goes down on the button, so the
+  /// field does not press with it.
+  final ValueChanged<int> onPointerDown;
+
   /// Width and height of the tap zone: the inside of a default field.
   static const double zone = 40;
 
@@ -737,7 +788,7 @@ class _FieldButton extends StatelessWidget {
     // The icon keeps its color: only keyboard focus shows, as an outline
     // of a square the icon size plus a margin.
     final square = size + 8;
-    return NeoInteraction(
+    final interaction = NeoInteraction(
       onPressed: enabled ? onPressed : null,
       semanticLabel: label,
       excludeSemantics: true,
@@ -764,6 +815,10 @@ class _FieldButton extends StatelessWidget {
           ),
         ),
       ),
+    );
+    return Listener(
+      onPointerDown: (event) => onPointerDown(event.pointer),
+      child: interaction,
     );
   }
 }

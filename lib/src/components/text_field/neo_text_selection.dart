@@ -6,9 +6,9 @@ import 'package:neobrutalism/src/primitives/neo_interaction.dart';
 import 'package:neobrutalism/src/primitives/neo_surface.dart';
 import 'package:neobrutalism/src/theme/neo_theme.dart';
 
-/// Selection handles for touch screens: squares hanging below the ends of
-/// the selection, with a corner at the end they move, and one under a lone
-/// cursor.
+/// Selection handles for touch screens: triangles hanging below the ends
+/// of the selection, their point at the end they move, and one under a
+/// lone cursor.
 ///
 /// Only the handles: the context menu comes from `contextMenuBuilder`
 /// (see [NeoTextSelectionToolbar]), as [TextSelectionHandleControls]
@@ -21,7 +21,8 @@ class NeoTextSelectionControls extends TextSelectionControls
     required this.color,
     required this.borderColor,
     this.borderWidth = 2,
-    this.size = 18,
+    this.size = 26,
+    this.cursorWidth = 0,
   });
 
   /// Fill of a handle.
@@ -33,8 +34,19 @@ class NeoTextSelectionControls extends TextSelectionControls
   /// Width of a handle's border.
   final double borderWidth;
 
-  /// Width and height of a handle.
+  /// Width of a handle; its height is [heightFactor] of it.
   final double size;
+
+  /// Width of the field's cursor: the cursor handle centers on it. The
+  /// cursor is painted from the caret's offset to its right, so its middle
+  /// is half its width past the point the handle is placed at.
+  final double cursorWidth;
+
+  /// Height of a handle as a fraction of its width: taller than wide, to
+  /// be easy to grab.
+  static const double heightFactor = 1.25;
+
+  double get _height => size * heightFactor;
 
   // Equal controls keep a field's selection overlay: `EditableText` rebuilds
   // it, hiding the handles, whenever its controls change.
@@ -44,14 +56,20 @@ class NeoTextSelectionControls extends TextSelectionControls
       other.color == color &&
       other.borderColor == borderColor &&
       other.borderWidth == borderWidth &&
-      other.size == size;
+      other.size == size &&
+      other.cursorWidth == cursorWidth;
 
   @override
-  int get hashCode => Object.hash(color, borderColor, borderWidth, size);
+  int get hashCode =>
+      Object.hash(color, borderColor, borderWidth, size, cursorWidth);
 
   @override
-  Size getHandleSize(double textLineHeight) => Size.square(size);
+  Size getHandleSize(double textLineHeight) => Size(size, _height);
 
+  /// A triangle whose top point touches the end of the selection: under a
+  /// cursor an isosceles one, its apex between the two equal sides; at the
+  /// start of a selection a right one reaching left, at its end one
+  /// reaching right, their upright side along the selection's edge.
   @override
   Widget buildHandle(
     BuildContext context,
@@ -59,12 +77,15 @@ class NeoTextSelectionControls extends TextSelectionControls
     double textLineHeight, [
     VoidCallback? onTap,
   ]) {
-    final handle = SizedBox.square(
-      dimension: size,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
+    final handle = SizedBox(
+      width: size,
+      height: _height,
+      child: CustomPaint(
+        painter: _HandlePainter(
+          type: type,
           color: color,
-          border: Border.all(color: borderColor, width: borderWidth),
+          borderColor: borderColor,
+          borderWidth: borderWidth,
         ),
       ),
     );
@@ -76,17 +97,89 @@ class NeoTextSelectionControls extends TextSelectionControls
     );
   }
 
-  /// The point of the handle that sits on the end of the selection, at the
-  /// bottom of the line: the top right corner of a start handle, the top
-  /// left corner of an end handle, the middle of the top of a cursor
-  /// handle.
+  /// The top point of the triangle, which sits on the end of the selection
+  /// at the bottom of the line: the top right corner of a start handle,
+  /// the top left corner of an end handle, the apex of a cursor handle,
+  /// moved to the middle of the cursor.
   @override
   Offset getHandleAnchor(TextSelectionHandleType type, double textLineHeight) =>
       switch (type) {
         TextSelectionHandleType.left => Offset(size, 0),
         TextSelectionHandleType.right => Offset.zero,
-        TextSelectionHandleType.collapsed => Offset(size / 2, 0),
+        TextSelectionHandleType.collapsed => Offset(
+          size / 2 - cursorWidth / 2,
+          0,
+        ),
       };
+}
+
+class _HandlePainter extends CustomPainter {
+  const _HandlePainter({
+    required this.type,
+    required this.color,
+    required this.borderColor,
+    required this.borderWidth,
+  });
+
+  final TextSelectionHandleType type;
+  final Color color;
+  final Color borderColor;
+  final double borderWidth;
+
+  /// The triangle in a box of [size].
+  static Path triangle(TextSelectionHandleType type, Size size) {
+    final w = size.width;
+    final h = size.height;
+    final (Offset top, Offset left, Offset right) = switch (type) {
+      TextSelectionHandleType.collapsed => (
+        Offset(w / 2, 0),
+        Offset(0, h),
+        Offset(w, h),
+      ),
+      TextSelectionHandleType.left => (
+        Offset(w, 0),
+        Offset(0, h),
+        Offset(w, h),
+      ),
+      TextSelectionHandleType.right => (
+        Offset.zero,
+        Offset(0, h),
+        Offset(w, h),
+      ),
+    };
+    return Path()
+      ..moveTo(top.dx, top.dy)
+      ..lineTo(right.dx, right.dy)
+      ..lineTo(left.dx, left.dy)
+      ..close();
+  }
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final path = triangle(type, size);
+    canvas
+      ..drawPath(path, Paint()..color = color)
+      // The border is drawn inside the triangle, so its point stays where
+      // the selection ends.
+      ..save()
+      ..clipPath(path)
+      ..drawPath(
+        path,
+        Paint()
+          ..color = borderColor
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = borderWidth * 2
+          ..strokeJoin = StrokeJoin.miter,
+      )
+      ..restore();
+  }
+
+  @override
+  bool shouldRepaint(_HandlePainter old) =>
+      old.type != type ||
+      old.color != color ||
+      old.borderColor != borderColor ||
+      old.borderWidth != borderWidth;
 }
 
 /// The context menu of a text field: a bordered row of text buttons

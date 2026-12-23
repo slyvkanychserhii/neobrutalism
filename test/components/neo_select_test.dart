@@ -88,6 +88,44 @@ void main() {
     expect(find.text('Pick one'), findsNothing);
   });
 
+  testWidgets('the box presses into its shadow while held', (tester) async {
+    await tester.pumpWidget(overlayApp(const _Host()));
+    final finger = await tester.startGesture(
+      tester.getCenter(find.text('Pick one')),
+    );
+    await tester.pump();
+    expect(_surface(tester, find.byType(NeoSelect<String>)).pressed, isTrue);
+    await finger.up();
+    await tester.pumpAndSettle();
+    expect(_surface(tester, find.byType(NeoSelect<String>)).pressed, isFalse);
+    expect(_menu, findsOneWidget);
+  });
+
+  testWidgets('a press on a box that has the focus does not show', (
+    tester,
+  ) async {
+    await tester.pumpWidget(overlayApp(const _Host()));
+    RenderNeoSurface box() => _surface(tester, find.byType(NeoSelect<String>));
+    // Open: the box has the focus; a press closes the menu, unpressed.
+    await tester.tap(find.text('Pick one'));
+    await tester.pumpAndSettle();
+    var finger = await tester.startGesture(
+      tester.getCenter(find.text('Pick one')),
+    );
+    await tester.pump();
+    expect(box().pressed, isFalse);
+    await finger.up();
+    await tester.pumpAndSettle();
+    expect(_menu, findsNothing);
+    // Closed but still focused: a press opens it, unpressed.
+    finger = await tester.startGesture(tester.getCenter(find.text('Pick one')));
+    await tester.pump();
+    expect(box().pressed, isFalse);
+    await finger.up();
+    await tester.pumpAndSettle();
+    expect(_menu, findsOneWidget);
+  });
+
   testWidgets('a tap opens the menu, a tap on an item chooses it', (
     tester,
   ) async {
@@ -118,6 +156,30 @@ void main() {
     );
     final row = tester.getRect(_item('Banana'));
     expect(mark.dy, closeTo(row.center.dy, 1));
+  });
+
+  testWidgets('in a menu that scrolls, the chosen item shows its press '
+      'before the menu goes', (tester) async {
+    final many = [
+      for (var i = 0; i < 20; i++)
+        NeoSelectItem(value: 'v$i', label: 'Item $i'),
+    ];
+    await tester.pumpWidget(overlayApp(_Host(items: many)));
+    await tester.tap(find.text('Pick one'));
+    await tester.pumpAndSettle();
+    // The tap reaches the item only when the finger lifts.
+    await tester.tap(_item('Item 2'));
+    await tester.pump();
+    final fill = tester.widget<ColoredBox>(
+      find
+          .ancestor(of: _item('Item 2'), matching: find.byType(ColoredBox))
+          .first,
+    );
+    expect(fill.color, _c.accent);
+    expect(_menu, findsOneWidget);
+    await tester.pumpAndSettle();
+    expect(_menu, findsNothing);
+    expect(find.text('Item 2'), findsOneWidget);
   });
 
   testWidgets('a disabled item cannot be chosen', (tester) async {
@@ -162,7 +224,7 @@ void main() {
     expect(_menu, findsNothing);
   });
 
-  testWidgets('shows the focus ring while open', (tester) async {
+  testWidgets('shows the focus ring like a text field', (tester) async {
     final focus = FocusNode();
     addTearDown(focus.dispose);
     await tester.pumpWidget(
@@ -192,17 +254,18 @@ void main() {
     await tester.pumpAndSettle();
     expect(focused(), isTrue);
 
-    // Chosen by a tap: the menu closes, the ring goes, the focus stays.
+    // Chosen by a tap: the menu closes, the focus and its ring stay.
     await tester.tap(_item('Apple'));
     await tester.pumpAndSettle();
     expect(_menu, findsNothing);
-    expect(focused(), isFalse);
+    expect(focused(), isTrue);
     expect(focus.hasFocus, isTrue);
 
-    // A tap outside takes the focus away.
+    // A tap outside takes the focus, and the ring, away.
     await tester.tapAt(const Offset(5, 5));
     await tester.pumpAndSettle();
     expect(focus.hasFocus, isFalse);
+    expect(focused(), isFalse);
   });
 
   testWidgets('a tap outside an open menu takes the focus away', (

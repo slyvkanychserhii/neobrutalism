@@ -33,7 +33,7 @@
   hide button, multiline,
   read-only and disabled, on Flutter's `EditableText`; styled by
   `NeoTextFieldStyle` in `NeoThemeData`.
-- `NeoTextSelectionControls` (square selection handles) and
+- `NeoTextSelectionControls` (triangle selection handles) and
   `NeoTextSelectionToolbar` (the context menu), with
   `neoContextMenuBuilder`, which keeps the basic items (cut, copy, paste,
   select all) and Google Translate's item on Android
@@ -51,3 +51,29 @@
   screen readers.
 - A tap outside a `NeoTextField` or a `NeoSelect` takes the focus away,
   on every platform; scrolling the page keeps it.
+- Overlays: `NeoDialog` with `showNeoDialog`, `NeoBottomSheet` with
+  `showNeoBottomSheet` (drag down to close) and `NeoToast` with
+  `showNeoToast` (info, success, warning, danger; action, close, swipe,
+  `NeoToastController`), styled by `NeoDialogStyle`, `NeoSheetStyle` and
+  `NeoToastStyle` in `NeoThemeData`.
+- The bottom sheet is a flat panel on the screen's bottom edge, from
+  side to side, with a border along its top.
+- Colors for them: `NeoColors.scrim`, `success`, `onSuccess`, `warning`
+  and `onWarning`; success is the palette's lime, the scrim its ink at
+  60%.
+- `NeoPalette` is seven colors, each once: ink, paper, white, primary
+  (blue), accent (lime), warning (yellow) and danger (red). The schemes
+  mix the shades they need (dark surfaces, disabled fills, muted text,
+  red text on dark) from them, so a replaced color carries over to its
+  shades.
+- `NeoSelect`: a chosen item shows its press before the menu closes,
+  also in a menu that scrolls.
+- `NeoTextField`: in a multiline field the selection of a line's last
+  word, and its end handle, end with the word, not at the width of the
+  longest line (selection boxes are tight).
+- `NeoTextField` and `NeoSelect` press into their shadow while held, as
+  buttons do, unless they already have the focus; a move past a tap (a scroll) lets go, and a field's own
+  buttons press alone.
+- `NeoColors.dangerText`: the red for text, such as a field's error; the
+  danger color in the light theme, lifted toward white in the dark one,
+  where danger reads poorly.

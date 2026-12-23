@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
@@ -50,9 +51,9 @@ class NeoSelectItem<T> {
 /// * A tap outside the menu or Tab closes it; a tap outside also takes
 ///   the focus away. While the page scrolls the menu stays open and moves
 ///   with the box.
-/// * The box shows the focus ring while its menu is open and while it has
-///   the keyboard's focus; after a tap chose an item it keeps the focus
-///   without the ring.
+/// * Like a text field, the box shows the focus ring while it has the
+///   focus, given by a tap or the keyboard, also after a choice, and while
+///   its menu is open.
 /// * The select does not change [value] itself: it calls [onChanged] with
 ///   the chosen item's value. With [onChanged] null it is disabled.
 ///
@@ -160,8 +161,18 @@ class _NeoSelectState<T> extends State<NeoSelect<T>> {
   }
 
   @override
+  void initState() {
+    super.initState();
+    _focusNode.addListener(_focusChanged);
+  }
+
+  @override
   void didUpdateWidget(NeoSelect<T> oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (widget.focusNode != oldWidget.focusNode) {
+      (oldWidget.focusNode ?? _ownFocusNode)?.removeListener(_focusChanged);
+      _focusNode.addListener(_focusChanged);
+    }
     if (!_enabled && _menu.isShowing) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) _close(refocus: false);
@@ -171,10 +182,14 @@ class _NeoSelectState<T> extends State<NeoSelect<T>> {
 
   @override
   void dispose() {
+    _focusNode.removeListener(_focusChanged);
     _ownFocusNode?.dispose();
+    _closing?.cancel();
     _menuScope.dispose();
     super.dispose();
   }
+
+  void _focusChanged() => setState(() {});
 
   // A tap outside closes the menu and leaves the select, as it leaves a
   // text field. It runs after the tap's own handlers: when the tap moved
@@ -188,6 +203,19 @@ class _NeoSelectState<T> extends State<NeoSelect<T>> {
       _focusNode.unfocus();
     }
     _close(refocus: false);
+  }
+
+  // Whether the press going on began on a box that had the focus, or
+  // an open menu: that press does not show, as on a text field.
+  bool? _pressFocused;
+
+  bool _pressed(bool pressed, bool open) {
+    if (!pressed) {
+      _pressFocused = null;
+      return false;
+    }
+    _pressFocused ??= open || _focusNode.hasFocus;
+    return !_pressFocused!;
   }
 
   void _open() {
@@ -208,9 +236,17 @@ class _NeoSelectState<T> extends State<NeoSelect<T>> {
     _open();
   }
 
+  // The menu waits a moment before it goes, so the chosen item shows
+  // its press: in a menu that scrolls, a tap only reaches the item when
+  // the finger lifts.
+  Timer? _closing;
+
   void _choose(T value) {
-    _close();
     widget.onChanged?.call(value);
+    _closing?.cancel();
+    _closing = Timer(context.neo.motion.pressHold, () {
+      if (mounted) _close();
+    });
   }
 
   // Tab from the menu leaves the select, as from the box.
@@ -242,11 +278,11 @@ class _NeoSelectState<T> extends State<NeoSelect<T>> {
       if (error) WidgetState.error,
     };
     final idle = withError({if (!_enabled) WidgetState.disabled});
-    // The ring shows while the menu is open, however it was opened, and
-    // while the box has the keyboard's focus; not after a tap chose.
+    // The ring shows, as on a text field, while the box has the focus,
+    // however it got it, and while the menu is open.
     Set<WidgetState> focused(Set<WidgetState> states) => {
       ...states,
-      if (_enabled && open) WidgetState.focused,
+      if (_enabled && (open || _focusNode.hasFocus)) WidgetState.focused,
     };
 
     final box = OverlayPortal(
@@ -346,6 +382,8 @@ class _NeoSelectState<T> extends State<NeoSelect<T>> {
     final surface = NeoSurface(
       key: _boxKey,
       focused: states.contains(WidgetState.focused),
+      // Pressed into its shadow while held, as a button.
+      pressed: _pressed(states.contains(WidgetState.pressed), open),
       color: color((s) => s.backgroundColor),
       foregroundColor: foreground,
       borderColor: color((s) => s.borderColor),
@@ -623,14 +661,16 @@ class _Menu<T> extends StatefulWidget {
 class _MenuState<T> extends State<_Menu<T>> {
   final GlobalKey _startKey = GlobalKey();
 
-  // The item to start on: the chosen one, else the first enabled.
-  int get _start {
+  // The item to start on: the chosen one, else the first enabled. Fixed
+  // when the menu opens: a choice must not move the start's key, which
+  // would rebuild the pressed item and lose its press.
+  late final int _start = () {
     final items = widget.items;
     final chosen = items.indexWhere(
       (i) => i.enabled && i.value == widget.value,
     );
     return chosen >= 0 ? chosen : items.indexWhere((i) => i.enabled);
-  }
+  }();
 
   @override
   void initState() {

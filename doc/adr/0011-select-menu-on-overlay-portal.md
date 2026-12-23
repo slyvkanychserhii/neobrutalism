@@ -77,3 +77,18 @@ stays open and moves with the box instead:
 - A scroll or a drag of the page keeps the menu and the focus; only a
   tap outside closes it and takes the focus away. The bullet on closing
   when the nearest `Scrollable` scrolls no longer holds.
+
+## Implementation notes (the press of a chosen item)
+
+In a menu that scrolls, a tap reaches an item only when the finger lifts
+(the scroll view first waits to tell a tap from a drag), so the item's
+press never showed: the menu closed at once. The menu now closes
+`NeoMotion.pressHold` after a choice, and the item to start on is fixed
+when the menu opens, so a choice does not rebuild the pressed item.
+
+## Implementation notes (the focus ring after a choice)
+
+The ring follows the focus as on a text field: the box shows it while it
+has the focus, given by a tap or the keyboard, and keeps it after a
+choice by a tap too; a tap outside takes the focus and the ring away.
+This replaces the rule above that a choice by a tap drops the ring.

@@ -10,11 +10,14 @@ import 'package:neobrutalism/src/theme/button/neo_button_theme.dart';
 import 'package:neobrutalism/src/theme/card/neo_card_style.dart';
 import 'package:neobrutalism/src/theme/checkbox/neo_checkbox_style.dart';
 import 'package:neobrutalism/src/theme/chip/neo_chip_style.dart';
+import 'package:neobrutalism/src/theme/dialog/neo_dialog_style.dart';
 import 'package:neobrutalism/src/theme/divider/neo_divider_style.dart';
 import 'package:neobrutalism/src/theme/menu/neo_menu_style.dart';
 import 'package:neobrutalism/src/theme/radio/neo_radio_style.dart';
+import 'package:neobrutalism/src/theme/sheet/neo_sheet_style.dart';
 import 'package:neobrutalism/src/theme/switch/neo_switch_style.dart';
 import 'package:neobrutalism/src/theme/text_field/neo_text_field_style.dart';
+import 'package:neobrutalism/src/theme/toast/neo_toast_style.dart';
 
 /// Everything that defines the look of the kit: colors, metrics, spacing,
 /// typography, motion and component themes.
@@ -45,6 +48,9 @@ class NeoThemeData with Diagnosticable {
     NeoSwitchStyle switchStyle = const NeoSwitchStyle(),
     NeoTextFieldStyle textField = const NeoTextFieldStyle(),
     NeoMenuStyle menu = const NeoMenuStyle(),
+    NeoDialogStyle dialog = const NeoDialogStyle(),
+    NeoToastStyle toast = const NeoToastStyle(),
+    NeoSheetStyle sheet = const NeoSheetStyle(),
   }) {
     return NeoThemeData.raw(
       colors:
@@ -67,6 +73,9 @@ class NeoThemeData with Diagnosticable {
       switchStyle: switchStyle,
       textField: textField,
       menu: menu,
+      dialog: dialog,
+      toast: toast,
+      sheet: sheet,
     );
   }
 
@@ -87,6 +96,9 @@ class NeoThemeData with Diagnosticable {
     NeoSwitchStyle switchStyle = const NeoSwitchStyle(),
     NeoTextFieldStyle textField = const NeoTextFieldStyle(),
     NeoMenuStyle menu = const NeoMenuStyle(),
+    NeoDialogStyle dialog = const NeoDialogStyle(),
+    NeoToastStyle toast = const NeoToastStyle(),
+    NeoSheetStyle sheet = const NeoSheetStyle(),
   }) => NeoThemeData(
     palette: palette,
     metrics: metrics,
@@ -103,6 +115,9 @@ class NeoThemeData with Diagnosticable {
     switchStyle: switchStyle,
     textField: textField,
     menu: menu,
+    dialog: dialog,
+    toast: toast,
+    sheet: sheet,
   );
 
   /// A dark theme.
@@ -122,6 +137,9 @@ class NeoThemeData with Diagnosticable {
     NeoSwitchStyle switchStyle = const NeoSwitchStyle(),
     NeoTextFieldStyle textField = const NeoTextFieldStyle(),
     NeoMenuStyle menu = const NeoMenuStyle(),
+    NeoDialogStyle dialog = const NeoDialogStyle(),
+    NeoToastStyle toast = const NeoToastStyle(),
+    NeoSheetStyle sheet = const NeoSheetStyle(),
   }) => NeoThemeData(
     brightness: Brightness.dark,
     palette: palette,
@@ -139,6 +157,9 @@ class NeoThemeData with Diagnosticable {
     switchStyle: switchStyle,
     textField: textField,
     menu: menu,
+    dialog: dialog,
+    toast: toast,
+    sheet: sheet,
   );
 
   /// Creates a theme with every part given explicitly.
@@ -158,6 +179,9 @@ class NeoThemeData with Diagnosticable {
     this.switchStyle = const NeoSwitchStyle(),
     this.textField = const NeoTextFieldStyle(),
     this.menu = const NeoMenuStyle(),
+    this.dialog = const NeoDialogStyle(),
+    this.toast = const NeoToastStyle(),
+    this.sheet = const NeoSheetStyle(),
   });
 
   /// Semantic colors.
@@ -205,6 +229,15 @@ class NeoThemeData with Diagnosticable {
   /// Default style of menus, such as the list of a `NeoSelect`.
   final NeoMenuStyle menu;
 
+  /// Default style of dialogs (`NeoDialog`).
+  final NeoDialogStyle dialog;
+
+  /// Default style of toasts (`NeoToast`), for every kind.
+  final NeoToastStyle toast;
+
+  /// Default style of bottom sheets (`NeoBottomSheet`).
+  final NeoSheetStyle sheet;
+
   /// Whether the theme is light or dark.
   Brightness get brightness => colors.brightness;
 
@@ -228,6 +261,9 @@ class NeoThemeData with Diagnosticable {
     NeoSwitchStyle? switchStyle,
     NeoTextFieldStyle? textField,
     NeoMenuStyle? menu,
+    NeoDialogStyle? dialog,
+    NeoToastStyle? toast,
+    NeoSheetStyle? sheet,
   }) {
     return NeoThemeData.raw(
       colors: colors ?? this.colors,
@@ -245,6 +281,9 @@ class NeoThemeData with Diagnosticable {
       switchStyle: switchStyle ?? this.switchStyle,
       textField: textField ?? this.textField,
       menu: menu ?? this.menu,
+      dialog: dialog ?? this.dialog,
+      toast: toast ?? this.toast,
+      sheet: sheet ?? this.sheet,
     );
   }
 
@@ -267,6 +306,9 @@ class NeoThemeData with Diagnosticable {
       switchStyle: NeoSwitchStyle.lerp(a.switchStyle, b.switchStyle, t)!,
       textField: NeoTextFieldStyle.lerp(a.textField, b.textField, t)!,
       menu: NeoMenuStyle.lerp(a.menu, b.menu, t)!,
+      dialog: NeoDialogStyle.lerp(a.dialog, b.dialog, t)!,
+      toast: NeoToastStyle.lerp(a.toast, b.toast, t)!,
+      sheet: NeoSheetStyle.lerp(a.sheet, b.sheet, t)!,
     );
   }
 
@@ -288,7 +330,10 @@ class NeoThemeData with Diagnosticable {
         other.radio == radio &&
         other.switchStyle == switchStyle &&
         other.textField == textField &&
-        other.menu == menu;
+        other.menu == menu &&
+        other.dialog == dialog &&
+        other.toast == toast &&
+        other.sheet == sheet;
   }
 
   @override
@@ -308,6 +353,9 @@ class NeoThemeData with Diagnosticable {
     switchStyle,
     textField,
     menu,
+    dialog,
+    toast,
+    sheet,
   );
 
   @override
@@ -328,6 +376,9 @@ class NeoThemeData with Diagnosticable {
       ..add(DiagnosticsProperty<NeoRadioStyle>('radio', radio))
       ..add(DiagnosticsProperty<NeoSwitchStyle>('switchStyle', switchStyle))
       ..add(DiagnosticsProperty<NeoTextFieldStyle>('textField', textField))
-      ..add(DiagnosticsProperty<NeoMenuStyle>('menu', menu));
+      ..add(DiagnosticsProperty<NeoMenuStyle>('menu', menu))
+      ..add(DiagnosticsProperty<NeoDialogStyle>('dialog', dialog))
+      ..add(DiagnosticsProperty<NeoToastStyle>('toast', toast))
+      ..add(DiagnosticsProperty<NeoSheetStyle>('sheet', sheet));
   }
 }

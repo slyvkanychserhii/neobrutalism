@@ -158,6 +158,53 @@ void main() {
       );
     });
 
+    testWidgets('text field cursor handle $name', (tester) async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.android;
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
+      tester.view
+        ..physicalSize = const Size(420, 120)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final controller = TextEditingController(text: 'hello world');
+      addTearDown(controller.dispose);
+      await tester.pumpWidget(
+        _app(
+          Padding(
+            padding: const EdgeInsets.all(20),
+            child: SizedBox(
+              width: 300,
+              child: NeoTextField(controller: controller),
+            ),
+          ),
+          theme,
+        ),
+      );
+      await tester.tapAt(
+        tester.getTopLeft(find.byType(EditableText)) + const Offset(60, 10),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        tester
+            .state<EditableTextState>(find.byType(EditableText))
+            .selectionOverlay!
+            .handlesAreVisible,
+        isTrue,
+      );
+      // The cursor blinks: show it, so the image does not depend on time.
+      tester
+              .state<EditableTextState>(find.byType(EditableText))
+              .renderEditable
+              .showCursor
+              .value =
+          true;
+      await tester.pump();
+      await expectLater(
+        find.byType(WidgetsApp),
+        matchesGoldenFile('goldens/text_field_cursor_handle_$name.png'),
+      );
+      debugDefaultTargetPlatformOverride = null;
+    });
+
     testWidgets('text field magnifier $name', (tester) async {
       debugDefaultTargetPlatformOverride = TargetPlatform.android;
       addTearDown(() => debugDefaultTargetPlatformOverride = null);

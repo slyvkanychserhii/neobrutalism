@@ -4,6 +4,7 @@ import 'package:neobrutalism_example/pages/buttons_page.dart';
 import 'package:neobrutalism_example/pages/content_page.dart';
 import 'package:neobrutalism_example/pages/fields_page.dart';
 import 'package:neobrutalism_example/pages/foundation_page.dart';
+import 'package:neobrutalism_example/pages/overlays_page.dart';
 import 'package:neobrutalism_example/pages/primitives_page.dart';
 import 'package:neobrutalism_example/pages/toggles_page.dart';
 
@@ -19,41 +20,40 @@ class GalleryApp extends StatefulWidget {
 }
 
 class _GalleryAppState extends State<GalleryApp> {
-  late final OverlayEntry _page = OverlayEntry(
-    builder: (context) => GalleryShell(
-      isDark: _isDark,
-      onToggleDark: () {
-        setState(() => _isDark = !_isDark);
-        _page.markNeedsBuild();
-      },
-    ),
-  );
-
-  @override
-  void dispose() {
-    _page
-      ..remove()
-      ..dispose();
-    super.dispose();
-  }
-
   static final _light = NeoThemeData.light();
   static final _dark = NeoThemeData.dark();
 
-  bool _isDark = false;
+  final ValueNotifier<bool> _isDark = ValueNotifier(false);
+
+  @override
+  void dispose() {
+    _isDark.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
-    final theme = _isDark ? _dark : _light;
-    return AnimatedNeoTheme(
-      data: theme,
+    return ValueListenableBuilder<bool>(
+      valueListenable: _isDark,
+      builder: (context, dark, app) =>
+          AnimatedNeoTheme(data: dark ? _dark : _light, child: app!),
+      // Built once: the theme changes above it, the page listens itself.
       child: WidgetsApp(
         title: 'neobrutalism',
-        color: theme.colors.primary,
+        color: _light.colors.primary,
         debugShowCheckedModeBanner: false,
-        // No navigator here, so an overlay of our own: text fields float
-        // their selection handles and menu in it.
-        builder: (context, _) => Overlay(initialEntries: [_page]),
+        // A navigator, for dialogs and sheets, with plain page routes.
+        pageRouteBuilder: <T>(settings, builder) => PageRouteBuilder<T>(
+          settings: settings,
+          pageBuilder: (context, _, _) => builder(context),
+        ),
+        home: ValueListenableBuilder<bool>(
+          valueListenable: _isDark,
+          builder: (context, dark, _) => GalleryShell(
+            isDark: dark,
+            onToggleDark: () => _isDark.value = !dark,
+          ),
+        ),
       ),
     );
   }
@@ -82,6 +82,7 @@ class _GalleryShellState extends State<GalleryShell> {
     ('Content', ContentPage()),
     ('Toggles', TogglesPage()),
     ('Fields', FieldsPage()),
+    ('Overlays', OverlaysPage()),
   ];
 
   int _page = 0;

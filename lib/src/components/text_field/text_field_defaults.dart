@@ -33,7 +33,7 @@ NeoTextFieldStyle neoTextFieldDefaults(NeoThemeData neo) {
     labelColor: EnabledOr(c.onBackground, c.onDisabled),
     helperColor: WidgetStateProperty.fromMap({
       WidgetState.disabled: c.onDisabled,
-      WidgetState.error: c.danger,
+      WidgetState.error: c.dangerText,
       WidgetState.any: c.onSurfaceMuted,
     }),
     cursorColor: c.onSurface,

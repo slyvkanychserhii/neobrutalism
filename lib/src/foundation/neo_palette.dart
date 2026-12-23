@@ -1,8 +1,10 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart';
 
-/// Raw brand colors. `NeoColors.light` and `NeoColors.dark` map them onto
-/// semantic roles.
+/// The brand colors: seven, each once. `NeoColors.light` and
+/// `NeoColors.dark` map them onto semantic roles, and mix the few shades
+/// they need (dark surfaces, quiet fills, muted text) from them, so a
+/// replaced color carries over to its shades.
 ///
 /// A palette is only an input: components never read it directly. When
 /// replacing colors keep the contrast pairs documented on each field; the
@@ -14,56 +16,38 @@ class NeoPalette with Diagnosticable {
     this.ink = const Color(0xFF111111),
     this.paper = const Color(0xFFF4F1EA),
     this.white = const Color(0xFFFFFFFF),
-    this.paperMuted = const Color(0xFFEAE6DC),
-    this.inkMuted = const Color(0xFF66635C),
-    this.night = const Color(0xFF0E0E0E),
-    this.nightSurface = const Color(0xFF1A1A1A),
-    this.nightMuted = const Color(0xFF242424),
-    this.paperOnNightMuted = const Color(0xFFA8A49A),
     this.primary = const Color(0xFF1A4BFF),
     this.accent = const Color(0xFFD4F534),
+    this.warning = const Color(0xFFFEF222),
     this.danger = const Color(0xFFD12B13),
   });
 
   /// The default palette.
   static const classic = NeoPalette();
 
-  /// Text, icons, borders and shadows in the light theme.
+  /// Text, borders and shadows in the light theme; the background of the
+  /// dark one.
   final Color ink;
 
-  /// Light background.
+  /// The background of the light theme; text, borders and shadows in the
+  /// dark one.
   final Color paper;
 
-  /// Light surfaces (cards, fields); text on [primary] and [danger].
+  /// Surfaces (cards, fields) in the light theme; text on [primary] and
+  /// [danger], which must reach 4.5:1 on them.
   final Color white;
 
-  /// Quiet light fills: disabled controls, tracks.
-  final Color paperMuted;
-
-  /// Secondary text in the light theme; ≥ 4.5:1 on [paper], [white] and
-  /// [paperMuted].
-  final Color inkMuted;
-
-  /// Dark background.
-  final Color night;
-
-  /// Dark surfaces.
-  final Color nightSurface;
-
-  /// Quiet dark fills.
-  final Color nightMuted;
-
-  /// Secondary text in the dark theme; ≥ 4.5:1 on [night], [nightSurface]
-  /// and [nightMuted].
-  final Color paperOnNightMuted;
-
-  /// Action color. [white] on it must reach 4.5:1.
+  /// Actions: blue.
   final Color primary;
 
-  /// Accent fill under [ink] text. Also the focus color in the dark theme.
+  /// Accent and success, under [ink] text: lime.
   final Color accent;
 
-  /// Destructive actions and errors. [white] on it must reach 4.5:1.
+  /// Cautions, under [ink] text: yellow.
+  final Color warning;
+
+  /// Destructive actions and errors: red. As text it must reach 4.5:1 on
+  /// [paper] and [white].
   final Color danger;
 
   /// Returns a copy with the given colors replaced.
@@ -71,28 +55,18 @@ class NeoPalette with Diagnosticable {
     Color? ink,
     Color? paper,
     Color? white,
-    Color? paperMuted,
-    Color? inkMuted,
-    Color? night,
-    Color? nightSurface,
-    Color? nightMuted,
-    Color? paperOnNightMuted,
     Color? primary,
     Color? accent,
+    Color? warning,
     Color? danger,
   }) {
     return NeoPalette(
       ink: ink ?? this.ink,
       paper: paper ?? this.paper,
       white: white ?? this.white,
-      paperMuted: paperMuted ?? this.paperMuted,
-      inkMuted: inkMuted ?? this.inkMuted,
-      night: night ?? this.night,
-      nightSurface: nightSurface ?? this.nightSurface,
-      nightMuted: nightMuted ?? this.nightMuted,
-      paperOnNightMuted: paperOnNightMuted ?? this.paperOnNightMuted,
       primary: primary ?? this.primary,
       accent: accent ?? this.accent,
+      warning: warning ?? this.warning,
       danger: danger ?? this.danger,
     );
   }
@@ -104,32 +78,15 @@ class NeoPalette with Diagnosticable {
         other.ink == ink &&
         other.paper == paper &&
         other.white == white &&
-        other.paperMuted == paperMuted &&
-        other.inkMuted == inkMuted &&
-        other.night == night &&
-        other.nightSurface == nightSurface &&
-        other.nightMuted == nightMuted &&
-        other.paperOnNightMuted == paperOnNightMuted &&
         other.primary == primary &&
         other.accent == accent &&
+        other.warning == warning &&
         other.danger == danger;
   }
 
   @override
-  int get hashCode => Object.hash(
-    ink,
-    paper,
-    white,
-    paperMuted,
-    inkMuted,
-    night,
-    nightSurface,
-    nightMuted,
-    paperOnNightMuted,
-    primary,
-    accent,
-    danger,
-  );
+  int get hashCode =>
+      Object.hash(ink, paper, white, primary, accent, warning, danger);
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
@@ -139,26 +96,9 @@ class NeoPalette with Diagnosticable {
       ..add(ColorProperty('ink', ink, defaultValue: d.ink))
       ..add(ColorProperty('paper', paper, defaultValue: d.paper))
       ..add(ColorProperty('white', white, defaultValue: d.white))
-      ..add(ColorProperty('paperMuted', paperMuted, defaultValue: d.paperMuted))
-      ..add(ColorProperty('inkMuted', inkMuted, defaultValue: d.inkMuted))
-      ..add(ColorProperty('night', night, defaultValue: d.night))
-      ..add(
-        ColorProperty(
-          'nightSurface',
-          nightSurface,
-          defaultValue: d.nightSurface,
-        ),
-      )
-      ..add(ColorProperty('nightMuted', nightMuted, defaultValue: d.nightMuted))
-      ..add(
-        ColorProperty(
-          'paperOnNightMuted',
-          paperOnNightMuted,
-          defaultValue: d.paperOnNightMuted,
-        ),
-      )
       ..add(ColorProperty('primary', primary, defaultValue: d.primary))
       ..add(ColorProperty('accent', accent, defaultValue: d.accent))
+      ..add(ColorProperty('warning', warning, defaultValue: d.warning))
       ..add(ColorProperty('danger', danger, defaultValue: d.danger));
   }
 }

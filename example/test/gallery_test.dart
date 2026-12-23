@@ -13,7 +13,7 @@ void main() {
     addTearDown(tester.view.reset);
 
     await tester.pumpWidget(const GalleryApp());
-    expect(find.text('COLORS'), findsOneWidget);
+    expect(find.text('PALETTE'), findsOneWidget);
 
     await tester.tap(find.text('PRIMITIVES'));
     await tester.pumpAndSettle();
@@ -96,6 +96,30 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Choose a country'), findsNothing);
     expect(find.text('Germany'), findsOneWidget);
+
+    await tester.tap(find.text('OVERLAYS'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('CONFIRM'));
+    await tester.pumpAndSettle();
+    expect(find.byType(NeoDialog), findsOneWidget);
+    await tester.tap(find.text('DELETE').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Result: Deleted'), findsOneWidget);
+
+    await tester.tap(find.text('SHARE'));
+    await tester.pumpAndSettle();
+    expect(find.byType(NeoBottomSheet), findsOneWidget);
+    await tester.tap(find.byIcon(NeoIcons.download));
+    await tester.pumpAndSettle();
+    expect(find.text('Result: Download'), findsOneWidget);
+
+    await tester.ensureVisible(find.text('SUCCESS'));
+    await tester.tap(find.text('SUCCESS'));
+    await tester.pumpAndSettle();
+    expect(find.text('Photo uploaded'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+    expect(find.text('Photo uploaded'), findsNothing);
 
     await tester.tap(find.text('DARK'));
     await tester.pumpAndSettle();

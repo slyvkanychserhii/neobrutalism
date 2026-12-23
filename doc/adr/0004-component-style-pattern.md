@@ -277,3 +277,26 @@ every interactive component at once.
   user preferred neo_ui's. neo_ui's switch has no shadow; tried flat, it
   lost the press and stood apart from the checkbox and radio, so it
   keeps theirs.
+
+## Implementation notes (fields press like buttons)
+
+`NeoTextField` and `NeoSelect` press into their shadow while a pointer
+is down on them, as buttons do, with `NeoSurface.pressed`. The select
+gets it from `NeoInteraction`. The text field's gestures belong to text
+selection, so it follows the pointer with a `Listener`: a move past the
+slop of a tap (a scroll, a selection drag) lets go, and a pointer that
+goes down on the field's clear or reveal button presses only the button.
+A field that already has the focus (or a select whose menu is open)
+takes a tap without a press: the press marks getting into the field.
+
+## Implementation notes (triangle handles)
+
+The selection handles are triangles, larger than the first squares: 26
+wide and a quarter taller than wide, to be easy to grab. Under a cursor
+an isosceles one whose apex, between its two equal sides, touches the
+bottom of the cursor, centered on it (the cursor is painted to the right
+of the caret's point, so the handle moves by half the cursor's width);
+at the start and end of a
+selection right triangles reaching outward, their upright side along the
+selection's edge, so the two never overlap on a short selection. The
+border is drawn inside the triangle, so its point stays on the text.

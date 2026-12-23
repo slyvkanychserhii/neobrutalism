@@ -33,3 +33,6 @@ whether they work.
 - Adding a role later is a breaking change for anyone who builds
   `NeoColors` or `NeoPalette` by hand with all its required colors;
   before 1.0 this is accepted.
+
+Superseded in part by ADR 0012: the palette's muted and night shades are
+gone; the schemes mix them from the seven palette colors.
