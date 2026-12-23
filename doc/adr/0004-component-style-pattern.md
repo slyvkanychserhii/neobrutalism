@@ -343,3 +343,17 @@ hover would look chosen. The focus ring is drawn inside the segment:
 outside, it would lie on the bar's border and the neighbours. On a
 chosen segment it takes the segment's text color, as the focus color can
 be the chosen fill itself (lime in the dark theme).
+
+## Implementation notes (autocomplete)
+
+`NeoAutocomplete` shares the menu of `NeoSelect` (its placement, panel
+and item look, in `components/menu/menu_core.dart`, not exported) and
+takes `NeoThemeData.menu`, so the two menus look the same and are styled
+in one place. Unlike the select's, its menu never takes the focus: the
+field keeps typing, the arrow keys move a highlight drawn as the focused
+item, and Enter or Escape act only while the menu shows (otherwise they
+go on to the field: Enter submits). The highlight shows only with a
+keyboard; on a touch screen it would mark an option the finger has not
+chosen. The menu lies under the field's box, not under its helper text:
+a non-exported `NeoFieldAnchor` above a `NeoTextField` makes the field
+give its box a key and a layer link.

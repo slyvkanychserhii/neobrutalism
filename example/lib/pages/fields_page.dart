@@ -3,7 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'package:neobrutalism/neobrutalism.dart';
 import 'package:neobrutalism_example/widgets/section.dart';
 
-/// NeoTextField.
+/// NeoTextField, NeoAutocomplete and NeoSelect.
 class FieldsPage extends StatefulWidget {
   const FieldsPage({super.key});
 
@@ -23,6 +23,7 @@ class _FieldsPageState extends State<FieldsPage> {
   String _phone = '';
   String _card = '';
   String? _country;
+  String? _city;
   String? _size = 'm';
   String? _plan;
 
@@ -101,6 +102,28 @@ class _FieldsPageState extends State<FieldsPage> {
             ),
             Text(
               _search.isEmpty ? 'Nothing searched' : 'Searching: $_search',
+              style: caption,
+            ),
+          ]),
+        ),
+        GallerySection(
+          'Autocomplete',
+          child: column([
+            NeoAutocomplete<String>(
+              label: 'City',
+              hint: 'Start typing a city',
+              helper: 'Arrows and Enter work with a keyboard',
+              prefix: const Icon(NeoIcons.search),
+              clearLabel: 'Clear',
+              optionsBuilder: (text) {
+                final query = text.trim().toLowerCase();
+                if (query.isEmpty) return const [];
+                return _cities.where((c) => c.toLowerCase().contains(query));
+              },
+              onSelected: (v) => setState(() => _city = v),
+            ),
+            Text(
+              _city == null ? 'No city chosen' : 'Chosen: $_city',
               style: caption,
             ),
           ]),
@@ -247,3 +270,31 @@ class _FieldsPageState extends State<FieldsPage> {
     );
   }
 }
+
+const List<String> _cities = [
+  'Amsterdam',
+  'Athens',
+  'Barcelona',
+  'Berlin',
+  'Brussels',
+  'Bucharest',
+  'Budapest',
+  'Copenhagen',
+  'Dublin',
+  'Helsinki',
+  'Kyiv',
+  'Lisbon',
+  'London',
+  'Lviv',
+  'Madrid',
+  'Milan',
+  'Munich',
+  'Oslo',
+  'Paris',
+  'Prague',
+  'Rome',
+  'Stockholm',
+  'Vienna',
+  'Warsaw',
+  'Zurich',
+];

@@ -50,3 +50,30 @@ NeoTextFieldStyle neoTextFieldDefaults(NeoThemeData neo) {
     helperStyle: neo.typography.caption,
   );
 }
+
+/// Marks the box of the `NeoTextField` below it (its border and fill,
+/// without the label and the helper), for a menu that belongs to it: the
+/// field gives the box [boxKey] and makes it the target of [link].
+class NeoFieldAnchor extends InheritedWidget {
+  /// Marks the box of the field in [child].
+  const NeoFieldAnchor({
+    required this.boxKey,
+    required this.link,
+    required super.child,
+    super.key,
+  });
+
+  /// The key of the field's box.
+  final GlobalKey boxKey;
+
+  /// The link the box is the target of.
+  final LayerLink link;
+
+  /// The anchor for the field at [context], if any.
+  static NeoFieldAnchor? maybeOf(BuildContext context) =>
+      context.getInheritedWidgetOfExactType<NeoFieldAnchor>();
+
+  @override
+  bool updateShouldNotify(NeoFieldAnchor oldWidget) =>
+      boxKey != oldWidget.boxKey || link != oldWidget.link;
+}

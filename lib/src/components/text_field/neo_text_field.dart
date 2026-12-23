@@ -666,6 +666,13 @@ class _NeoTextFieldState extends State<NeoTextField>
     // Taps anywhere on the box, its buttons included, keep the focus; a tap
     // elsewhere does what Flutter's fields do.
     box = TextFieldTapRegion(child: box);
+    // A menu of the field (suggestions) lies by the box.
+    if (NeoFieldAnchor.maybeOf(context) case final anchor?) {
+      box = CompositedTransformTarget(
+        link: anchor.link,
+        child: KeyedSubtree(key: anchor.boxKey, child: box),
+      );
+    }
 
     final label = widget.label;
     final below = widget.error ?? widget.helper;

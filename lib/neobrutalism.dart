@@ -5,6 +5,7 @@
 /// in a `WidgetsApp`, `MaterialApp` or `CupertinoApp` alike.
 library;
 
+export 'src/components/autocomplete/neo_autocomplete.dart';
 export 'src/components/badge/neo_badge.dart';
 export 'src/components/button/button_core.dart' show NeoButtonSize;
 export 'src/components/button/neo_button.dart';

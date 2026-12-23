@@ -94,6 +94,26 @@ void main() {
     // Digits and spaces only.
     expect(find.text('3012345678'), findsOneWidget);
 
+    final city = find.ancestor(
+      of: find.text('City'),
+      matching: find.byType(NeoTextField),
+    );
+    await tester.ensureVisible(city);
+    await tester.pumpAndSettle();
+    final cityInput = find.descendant(
+      of: city,
+      matching: find.byType(EditableText),
+    );
+    await tester.tap(cityInput);
+    await tester.pump();
+    await tester.enterText(cityInput, 'lv');
+    await tester.pump();
+    await tester.tap(find.text('Lviv'));
+    await tester.pumpAndSettle();
+    expect(find.text('Chosen: Lviv'), findsOneWidget);
+    FocusManager.instance.primaryFocus?.unfocus();
+    await tester.pumpAndSettle();
+
     final country = find.text('Choose a country');
     await tester.ensureVisible(country);
     await tester.pumpAndSettle();

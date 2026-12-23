@@ -88,3 +88,8 @@
   colors; labels, icons or both, a disabled segment, Tab between
   segments, equal widths or a given width shared. Styled by
   `NeoSegmentedControlStyle` in `NeoThemeData.segmentedControl`.
+- `NeoAutocomplete`: a text field that suggests options as one types, in
+  the menu of `NeoSelect` under the field's box. Tap or arrows and Enter
+  to choose, Escape to hide; the focus stays in the field. Options of any
+  type through `displayStringForOption`. Styled by `NeoThemeData.textField`
+  and `NeoThemeData.menu`.

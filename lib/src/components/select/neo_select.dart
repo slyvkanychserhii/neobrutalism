@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
+import 'package:neobrutalism/src/components/menu/menu_core.dart';
 import 'package:neobrutalism/src/components/text_field/text_field_defaults.dart';
 import 'package:neobrutalism/src/foundation/neo_icons.dart';
 import 'package:neobrutalism/src/primitives/neo_interaction.dart';
@@ -296,7 +297,7 @@ class _NeoSelectState<T> extends State<NeoSelect<T>> {
         style: NeoStyleLayers<NeoMenuStyle>([
           widget.menuStyle,
           neo.menu,
-          _menuDefaults(neo),
+          neoMenuDefaults(neo),
         ]),
         scope: _menuScope,
         onChosen: _choose,
@@ -481,7 +482,7 @@ class _MenuHost<T> extends StatelessWidget {
       child: CompositedTransformFollower(
         link: link,
         showWhenUnlinked: false,
-        child: _MenuPlacement(
+        child: NeoMenuPlacement(
           anchor: Size.copy(anchorBox.size),
           gap: gap,
           maxHeight: style.value((s) => s.maxHeight),
@@ -508,131 +509,6 @@ class _MenuHost<T> extends StatelessWidget {
       ),
     );
   }
-}
-
-/// Places the menu below the box, as wide as it, or above it when the menu
-/// does not fit below and there is more room above. Sized as the box, it
-/// paints and takes taps outside itself.
-class _MenuPlacement extends SingleChildRenderObjectWidget {
-  const _MenuPlacement({
-    required this.anchor,
-    required this.gap,
-    required this.maxHeight,
-    required this.below,
-    required this.above,
-    required super.child,
-  });
-
-  final Size anchor;
-  final double gap;
-  final double maxHeight;
-  final double below;
-  final double above;
-
-  @override
-  _RenderMenuPlacement createRenderObject(BuildContext context) =>
-      _RenderMenuPlacement(
-        anchor: anchor,
-        gap: gap,
-        maxHeight: maxHeight,
-        below: below,
-        above: above,
-      );
-
-  @override
-  void updateRenderObject(
-    BuildContext context,
-    _RenderMenuPlacement renderObject,
-  ) {
-    renderObject
-      ..anchor = anchor
-      ..gap = gap
-      ..maxHeight = maxHeight
-      ..below = below
-      ..above = above;
-  }
-}
-
-class _RenderMenuPlacement extends RenderShiftedBox {
-  _RenderMenuPlacement({
-    required Size anchor,
-    required double gap,
-    required double maxHeight,
-    required double below,
-    required double above,
-  }) : _anchor = anchor,
-       _gap = gap,
-       _maxHeight = maxHeight,
-       _below = below,
-       _above = above,
-       super(null);
-
-  Size get anchor => _anchor;
-  Size _anchor;
-  set anchor(Size value) {
-    if (value == _anchor) return;
-    _anchor = value;
-    markNeedsLayout();
-  }
-
-  double get gap => _gap;
-  double _gap;
-  set gap(double value) {
-    if (value == _gap) return;
-    _gap = value;
-    markNeedsLayout();
-  }
-
-  double get maxHeight => _maxHeight;
-  double _maxHeight;
-  set maxHeight(double value) {
-    if (value == _maxHeight) return;
-    _maxHeight = value;
-    markNeedsLayout();
-  }
-
-  double get below => _below;
-  double _below;
-  set below(double value) {
-    if (value == _below) return;
-    _below = value;
-    markNeedsLayout();
-  }
-
-  double get above => _above;
-  double _above;
-  set above(double value) {
-    if (value == _above) return;
-    _above = value;
-    markNeedsLayout();
-  }
-
-  @override
-  void performLayout() {
-    size = constraints.constrain(anchor);
-    final child = this.child;
-    if (child == null) return;
-    final room = math.max(below, above);
-    child.layout(
-      BoxConstraints(
-        minWidth: anchor.width,
-        maxWidth: anchor.width,
-        maxHeight: math.max(0, math.min(maxHeight, room)),
-      ),
-      parentUsesSize: true,
-    );
-    final height = child.size.height;
-    final up = height > below && above > below;
-    (child.parentData! as BoxParentData).offset = Offset(
-      0,
-      up ? -gap - height : anchor.height + gap,
-    );
-  }
-
-  // The menu lies outside this box, which has the box's size.
-  @override
-  bool hitTest(BoxHitTestResult result, {required Offset position}) =>
-      hitTestChildren(result, position: position);
 }
 
 class _Menu<T> extends StatefulWidget {
@@ -685,13 +561,6 @@ class _MenuState<T> extends State<_Menu<T>> {
   @override
   Widget build(BuildContext context) {
     final style = widget.style;
-    final borderWidth = style.value((s) => s.borderWidth);
-    final radius = style.value((s) => s.radius);
-    final iconSize = style.value((s) => s.iconSize);
-    final gap = style.value((s) => s.gap);
-    final padding = style.value((s) => s.itemPadding);
-    final minHeight = style.value((s) => s.itemMinHeight);
-    final textStyle = style.value((s) => s.textStyle);
     final start = _start;
 
     Widget item(int index) {
@@ -704,44 +573,13 @@ class _MenuState<T> extends State<_Menu<T>> {
         onPressed: item.enabled ? () => widget.onChosen(item.value) : null,
         semanticLabel: item.label,
         excludeSemantics: true,
-        builder: (context, states) {
-          final foreground = style.resolve(
-            (s) => s.itemForegroundColor,
-            states,
-          );
-          return ColoredBox(
-            color: style.resolve((s) => s.itemColor, states),
-            child: ConstrainedBox(
-              constraints: BoxConstraints(minHeight: minHeight),
-              child: Padding(
-                padding: padding,
-                child: IconTheme.merge(
-                  data: IconThemeData(color: foreground, size: iconSize),
-                  child: Row(
-                    children: [
-                      if (item.icon case final icon?) ...[
-                        icon,
-                        SizedBox(width: gap),
-                      ],
-                      Expanded(
-                        child: Text(
-                          item.label,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: textStyle.copyWith(color: foreground),
-                        ),
-                      ),
-                      if (chosen) ...[
-                        SizedBox(width: gap),
-                        const Icon(NeoIcons.check),
-                      ],
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          );
-        },
+        builder: (context, states) => NeoMenuItemView(
+          style: style,
+          states: states,
+          label: item.label,
+          icon: item.icon,
+          chosen: chosen,
+        ),
       );
     }
 
@@ -772,64 +610,15 @@ class _MenuState<T> extends State<_Menu<T>> {
               onInvoke: (_) => widget.onLeave(forward: false),
             ),
           },
-          child: NeoSurface(
-            color: style.value((s) => s.backgroundColor),
-            borderColor: style.value((s) => s.borderColor),
-            shadowColor: style.value((s) => s.shadowColor),
-            shadowOffset: style.value((s) => s.shadowOffset),
-            borderWidth: borderWidth,
-            radius: radius,
-            clipBehavior: radius > 0 ? Clip.antiAlias : Clip.hardEdge,
-            child: DefaultTextStyle.merge(
-              style: textStyle,
-              child: SingleChildScrollView(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    for (var i = 0; i < widget.items.length; i++) item(i),
-                  ],
-                ),
-              ),
+          child: NeoMenuPanel(
+            style: style,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [for (var i = 0; i < widget.items.length; i++) item(i)],
             ),
           ),
         ),
       ),
     );
   }
-}
-
-NeoMenuStyle _menuDefaults(NeoThemeData neo) {
-  final c = neo.colors;
-  final m = neo.metrics;
-  final s = neo.spacing;
-  const clear = Color(0x00000000);
-  return NeoMenuStyle(
-    backgroundColor: c.surface,
-    borderColor: c.border,
-    shadowColor: c.shadow,
-    shadowOffset: m.shadowOffsetSmall,
-    // The item under the pointer or the keyboard is marked like a link,
-    // the chosen one like a selected chip.
-    itemColor: WidgetStateProperty.fromMap({
-      WidgetState.disabled: clear,
-      WidgetState.hovered | WidgetState.focused | WidgetState.pressed: c.accent,
-      WidgetState.selected: c.inverse,
-      WidgetState.any: clear,
-    }),
-    itemForegroundColor: WidgetStateProperty.fromMap({
-      WidgetState.disabled: c.onDisabled,
-      WidgetState.hovered | WidgetState.focused | WidgetState.pressed:
-          c.onAccent,
-      WidgetState.selected: c.onInverse,
-      WidgetState.any: c.onSurface,
-    }),
-    borderWidth: m.borderWidth,
-    radius: m.radius,
-    itemPadding: EdgeInsets.symmetric(horizontal: s.sm, vertical: s.xs),
-    itemMinHeight: m.minTapTarget,
-    maxHeight: 320,
-    gap: s.xs,
-    iconSize: 24,
-    textStyle: neo.typography.body,
-  );
 }
