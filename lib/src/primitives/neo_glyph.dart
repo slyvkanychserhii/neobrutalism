@@ -8,6 +8,9 @@ enum NeoGlyphShape {
 
   /// A cross, for close and delete.
   close,
+
+  /// A horizontal dash, e.g. for a partly checked checkbox.
+  dash,
 }
 
 /// A small painted glyph with hard square line ends.
@@ -33,6 +36,10 @@ class NeoGlyph extends StatelessWidget {
   /// A cross.
   const NeoGlyph.close({super.key, this.size, this.color, this.semanticLabel})
     : shape = NeoGlyphShape.close;
+
+  /// A horizontal dash.
+  const NeoGlyph.dash({super.key, this.size, this.color, this.semanticLabel})
+    : shape = NeoGlyphShape.dash;
 
   /// What to draw.
   final NeoGlyphShape shape;
@@ -100,6 +107,10 @@ class _GlyphPainter extends CustomPainter {
           ..lineTo(p(0.72, 0.72).dx, p(0.72, 0.72).dy)
           ..moveTo(p(0.72, 0.28).dx, p(0.72, 0.28).dy)
           ..lineTo(p(0.28, 0.72).dx, p(0.28, 0.72).dy),
+      NeoGlyphShape.dash =>
+        Path()
+          ..moveTo(p(0.25, 0.5).dx, p(0.25, 0.5).dy)
+          ..lineTo(p(0.75, 0.5).dx, p(0.75, 0.5).dy),
     };
     canvas.drawPath(path, paint);
   }

@@ -42,6 +42,14 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.bySemanticsLabel('Remove Kyiv'), findsNothing);
 
+    await tester.tap(find.text('TOGGLES'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Olives'));
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.tap(find.text('Yearly'));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('Plan: Yearly'), findsOneWidget);
+
     await tester.tap(find.text('DARK'));
     await tester.pumpAndSettle();
     final context = tester.element(find.text('LIGHT'));

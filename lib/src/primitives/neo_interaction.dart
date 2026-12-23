@@ -40,6 +40,9 @@ class NeoInteraction extends StatefulWidget {
     this.onLongPress,
     this.selected,
     this.checked,
+    this.mixed,
+    this.toggled,
+    this.inMutuallyExclusiveGroup,
     this.focusNode,
     this.autofocus = false,
     this.statesController,
@@ -63,9 +66,20 @@ class NeoInteraction extends StatefulWidget {
   /// selected semantics flag. Null for elements that cannot be selected.
   final bool? selected;
 
-  /// Checked state for screen readers, for checkboxes, radios and
-  /// switches. Null for elements that are not checkable.
+  /// Checked state for screen readers, for checkboxes and radios. Null for
+  /// elements that are not checkable.
   final bool? checked;
+
+  /// Whether a tristate checkbox is partly checked, for screen readers.
+  final bool? mixed;
+
+  /// On/off state for screen readers, for switches. Null for elements that
+  /// are not switches.
+  final bool? toggled;
+
+  /// Whether screen readers should treat it as one choice of a group, as
+  /// for radios.
+  final bool? inMutuallyExclusiveGroup;
 
   /// Focus node; one is created when null.
   final FocusNode? focusNode;
@@ -108,6 +122,8 @@ class NeoInteraction extends StatefulWidget {
       ..add(FlagProperty('enabled', value: enabled, ifFalse: 'disabled'))
       ..add(DiagnosticsProperty<bool>('selected', selected, defaultValue: null))
       ..add(DiagnosticsProperty<bool>('checked', checked, defaultValue: null))
+      ..add(DiagnosticsProperty<bool>('mixed', mixed, defaultValue: null))
+      ..add(DiagnosticsProperty<bool>('toggled', toggled, defaultValue: null))
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null));
   }
 }
@@ -266,6 +282,9 @@ class _NeoInteractionState extends State<NeoInteraction> {
       enabled: enabled,
       selected: widget.selected,
       checked: widget.checked,
+      mixed: widget.mixed,
+      toggled: widget.toggled,
+      inMutuallyExclusiveGroup: widget.inMutuallyExclusiveGroup,
       label: widget.semanticLabel,
       onTap: hasTap ? _handleTap : null,
       onLongPress: hasLongPress ? _handleLongPress : null,

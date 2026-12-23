@@ -4,6 +4,7 @@ import 'package:neobrutalism_example/pages/buttons_page.dart';
 import 'package:neobrutalism_example/pages/content_page.dart';
 import 'package:neobrutalism_example/pages/foundation_page.dart';
 import 'package:neobrutalism_example/pages/primitives_page.dart';
+import 'package:neobrutalism_example/pages/toggles_page.dart';
 
 void main() => runApp(const GalleryApp());
 
@@ -61,6 +62,7 @@ class _GalleryShellState extends State<GalleryShell> {
     ('Primitives', PrimitivesPage()),
     ('Buttons', ButtonsPage()),
     ('Content', ContentPage()),
+    ('Toggles', TogglesPage()),
   ];
 
   int _page = 0;

@@ -128,3 +128,21 @@ every interactive component at once.
   (40 px), so with the shadow it is exactly the tap target. Badges are at
   least 22 px, dots 12 px, and a badge on a `child` is centred on its
   top-end corner without changing the child's size.
+
+## Implementation notes (step 5, toggles)
+
+- **Controlled, like Flutter's own.** `NeoCheckbox`, `NeoRadio` and
+  `NeoSwitch` never change their value; they call `onChanged` with the
+  next one. `onChanged: null` disables them.
+- **The value is a state.** "On" (checked, chosen, switched on) adds
+  `WidgetState.selected` to the states the style is resolved for, so
+  `WidgetStateProperty.fromMap` keys it like hover or press. A partly
+  checked checkbox counts as on: it is filled, with a dash.
+- **One frame for all three.** `NeoToggleFrame` holds the interaction,
+  the screen reader role (`checked`, `mixed`, `toggled`,
+  `inMutuallyExclusiveGroup`) and the layout. Alone, a control sits in a
+  `minTapTarget` square; with a label the whole row is the control, and
+  the label wraps. The row is a small render object, `NeoLeadingLayout`,
+  for the same reason as the chip: it works in unbounded width.
+- **The switch thumb jumps.** No slide animation, the same as presses
+  (the press notes above); the thumb is square, like everything else.

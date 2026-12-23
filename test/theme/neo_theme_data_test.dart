@@ -17,6 +17,9 @@ void main() {
     chip: const NeoChipStyle(radius: 6),
     badge: const NeoBadgeStyle(radius: 7),
     divider: const NeoDividerStyle(thickness: 8),
+    checkbox: const NeoCheckboxStyle(size: 9),
+    radio: const NeoRadioStyle(size: 10),
+    switchStyle: const NeoSwitchStyle(width: 11),
   );
 
   testValueClass(
@@ -34,6 +37,9 @@ void main() {
       chip: b.chip,
       badge: b.badge,
       divider: b.divider,
+      checkbox: b.checkbox,
+      radio: b.radio,
+      switchStyle: b.switchStyle,
     ),
     withField: {
       'colors': () => a.copyWith(colors: b.colors),
@@ -46,6 +52,9 @@ void main() {
       'chip': () => a.copyWith(chip: b.chip),
       'badge': () => a.copyWith(badge: b.badge),
       'divider': () => a.copyWith(divider: b.divider),
+      'checkbox': () => a.copyWith(checkbox: b.checkbox),
+      'radio': () => a.copyWith(radio: b.radio),
+      'switchStyle': () => a.copyWith(switchStyle: b.switchStyle),
     },
     lerp: NeoThemeData.lerp,
   );

@@ -8,8 +8,11 @@ import 'package:neobrutalism/src/foundation/neo_typography.dart';
 import 'package:neobrutalism/src/theme/badge/neo_badge_style.dart';
 import 'package:neobrutalism/src/theme/button/neo_button_theme.dart';
 import 'package:neobrutalism/src/theme/card/neo_card_style.dart';
+import 'package:neobrutalism/src/theme/checkbox/neo_checkbox_style.dart';
 import 'package:neobrutalism/src/theme/chip/neo_chip_style.dart';
 import 'package:neobrutalism/src/theme/divider/neo_divider_style.dart';
+import 'package:neobrutalism/src/theme/radio/neo_radio_style.dart';
+import 'package:neobrutalism/src/theme/switch/neo_switch_style.dart';
 
 /// Everything that defines the look of the kit: colors, metrics, spacing,
 /// typography, motion and component themes.
@@ -35,6 +38,9 @@ class NeoThemeData with Diagnosticable {
     NeoChipStyle chip = const NeoChipStyle(),
     NeoBadgeStyle badge = const NeoBadgeStyle(),
     NeoDividerStyle divider = const NeoDividerStyle(),
+    NeoCheckboxStyle checkbox = const NeoCheckboxStyle(),
+    NeoRadioStyle radio = const NeoRadioStyle(),
+    NeoSwitchStyle switchStyle = const NeoSwitchStyle(),
   }) {
     return NeoThemeData.raw(
       colors:
@@ -52,6 +58,9 @@ class NeoThemeData with Diagnosticable {
       chip: chip,
       badge: badge,
       divider: divider,
+      checkbox: checkbox,
+      radio: radio,
+      switchStyle: switchStyle,
     );
   }
 
@@ -67,6 +76,9 @@ class NeoThemeData with Diagnosticable {
     NeoChipStyle chip = const NeoChipStyle(),
     NeoBadgeStyle badge = const NeoBadgeStyle(),
     NeoDividerStyle divider = const NeoDividerStyle(),
+    NeoCheckboxStyle checkbox = const NeoCheckboxStyle(),
+    NeoRadioStyle radio = const NeoRadioStyle(),
+    NeoSwitchStyle switchStyle = const NeoSwitchStyle(),
   }) => NeoThemeData(
     palette: palette,
     metrics: metrics,
@@ -78,6 +90,9 @@ class NeoThemeData with Diagnosticable {
     chip: chip,
     badge: badge,
     divider: divider,
+    checkbox: checkbox,
+    radio: radio,
+    switchStyle: switchStyle,
   );
 
   /// A dark theme.
@@ -92,6 +107,9 @@ class NeoThemeData with Diagnosticable {
     NeoChipStyle chip = const NeoChipStyle(),
     NeoBadgeStyle badge = const NeoBadgeStyle(),
     NeoDividerStyle divider = const NeoDividerStyle(),
+    NeoCheckboxStyle checkbox = const NeoCheckboxStyle(),
+    NeoRadioStyle radio = const NeoRadioStyle(),
+    NeoSwitchStyle switchStyle = const NeoSwitchStyle(),
   }) => NeoThemeData(
     brightness: Brightness.dark,
     palette: palette,
@@ -104,6 +122,9 @@ class NeoThemeData with Diagnosticable {
     chip: chip,
     badge: badge,
     divider: divider,
+    checkbox: checkbox,
+    radio: radio,
+    switchStyle: switchStyle,
   );
 
   /// Creates a theme with every part given explicitly.
@@ -118,6 +139,9 @@ class NeoThemeData with Diagnosticable {
     this.chip = const NeoChipStyle(),
     this.badge = const NeoBadgeStyle(),
     this.divider = const NeoDividerStyle(),
+    this.checkbox = const NeoCheckboxStyle(),
+    this.radio = const NeoRadioStyle(),
+    this.switchStyle = const NeoSwitchStyle(),
   });
 
   /// Semantic colors.
@@ -150,6 +174,15 @@ class NeoThemeData with Diagnosticable {
   /// Style of `NeoDivider`.
   final NeoDividerStyle divider;
 
+  /// Style of `NeoCheckbox`.
+  final NeoCheckboxStyle checkbox;
+
+  /// Style of `NeoRadio`.
+  final NeoRadioStyle radio;
+
+  /// Style of `NeoSwitch` (`switch` is a Dart keyword).
+  final NeoSwitchStyle switchStyle;
+
   /// Whether the theme is light or dark.
   Brightness get brightness => colors.brightness;
 
@@ -168,6 +201,9 @@ class NeoThemeData with Diagnosticable {
     NeoChipStyle? chip,
     NeoBadgeStyle? badge,
     NeoDividerStyle? divider,
+    NeoCheckboxStyle? checkbox,
+    NeoRadioStyle? radio,
+    NeoSwitchStyle? switchStyle,
   }) {
     return NeoThemeData.raw(
       colors: colors ?? this.colors,
@@ -180,6 +216,9 @@ class NeoThemeData with Diagnosticable {
       chip: chip ?? this.chip,
       badge: badge ?? this.badge,
       divider: divider ?? this.divider,
+      checkbox: checkbox ?? this.checkbox,
+      radio: radio ?? this.radio,
+      switchStyle: switchStyle ?? this.switchStyle,
     );
   }
 
@@ -197,6 +236,9 @@ class NeoThemeData with Diagnosticable {
       chip: NeoChipStyle.lerp(a.chip, b.chip, t)!,
       badge: NeoBadgeStyle.lerp(a.badge, b.badge, t)!,
       divider: NeoDividerStyle.lerp(a.divider, b.divider, t)!,
+      checkbox: NeoCheckboxStyle.lerp(a.checkbox, b.checkbox, t)!,
+      radio: NeoRadioStyle.lerp(a.radio, b.radio, t)!,
+      switchStyle: NeoSwitchStyle.lerp(a.switchStyle, b.switchStyle, t)!,
     );
   }
 
@@ -213,7 +255,10 @@ class NeoThemeData with Diagnosticable {
         other.card == card &&
         other.chip == chip &&
         other.badge == badge &&
-        other.divider == divider;
+        other.divider == divider &&
+        other.checkbox == checkbox &&
+        other.radio == radio &&
+        other.switchStyle == switchStyle;
   }
 
   @override
@@ -228,6 +273,9 @@ class NeoThemeData with Diagnosticable {
     chip,
     badge,
     divider,
+    checkbox,
+    radio,
+    switchStyle,
   );
 
   @override
@@ -243,6 +291,9 @@ class NeoThemeData with Diagnosticable {
       ..add(DiagnosticsProperty<NeoCardStyle>('card', card))
       ..add(DiagnosticsProperty<NeoChipStyle>('chip', chip))
       ..add(DiagnosticsProperty<NeoBadgeStyle>('badge', badge))
-      ..add(DiagnosticsProperty<NeoDividerStyle>('divider', divider));
+      ..add(DiagnosticsProperty<NeoDividerStyle>('divider', divider))
+      ..add(DiagnosticsProperty<NeoCheckboxStyle>('checkbox', checkbox))
+      ..add(DiagnosticsProperty<NeoRadioStyle>('radio', radio))
+      ..add(DiagnosticsProperty<NeoSwitchStyle>('switchStyle', switchStyle));
   }
 }

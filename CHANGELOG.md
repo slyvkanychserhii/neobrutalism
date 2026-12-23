@@ -18,5 +18,12 @@
   dot; inline or on a child) and `NeoDivider` (horizontal with an optional
   label, vertical), styled by `NeoCardStyle`, `NeoChipStyle`,
   `NeoBadgeStyle` and `NeoDividerStyle` in `NeoThemeData`.
-- `NeoGlyph`: painted check and cross marks, so the core needs no icon
-  font.
+- `NeoGlyph`: painted check, cross and dash marks, so the core needs no
+  icon font.
+- Toggles: `NeoCheckbox` (with tristate), `NeoRadio` (optionally
+  toggleable) and `NeoSwitch`, each with an optional wrapping label that
+  toggles too, styled by `NeoCheckboxStyle`, `NeoRadioStyle` and
+  `NeoSwitchStyle` in `NeoThemeData` (`switchStyle`, since `switch` is a
+  keyword).
+- `NeoInteraction.mixed`, `toggled` and `inMutuallyExclusiveGroup` for
+  screen readers.
