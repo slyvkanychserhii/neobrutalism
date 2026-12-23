@@ -1,0 +1,253 @@
+import 'dart:ui' show lerpDouble;
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:neobrutalism/src/theme/style_support.dart';
+
+/// Visual properties of `NeoTabBar`.
+///
+/// Every property is optional. The bar resolves each one from the first
+/// source that gives a non-null value: the `style` passed to it,
+/// `NeoThemeData.tabBar`, then the built-in defaults derived from
+/// `NeoColors` and `NeoMetrics`. The colors of a tab are resolved for its
+/// own [WidgetState]s ([WidgetState.selected] when it is the current one,
+/// hovered, pressed, disabled...).
+@immutable
+class NeoTabBarStyle with Diagnosticable {
+  /// Creates a style. Unset properties fall through to the next source.
+  const NeoTabBarStyle({
+    this.backgroundColor,
+    this.foregroundColor,
+    this.focusColor,
+    this.indicatorColor,
+    this.dividerColor,
+    this.indicatorHeight,
+    this.dividerHeight,
+    this.padding,
+    this.minHeight,
+    this.iconSize,
+    this.gap,
+    this.textStyle,
+    this.uppercase,
+  });
+
+  /// Fill of a tab.
+  final WidgetStateProperty<Color?>? backgroundColor;
+
+  /// Color of the label and icon of a tab.
+  final WidgetStateProperty<Color?>? foregroundColor;
+
+  /// Color of the keyboard focus ring inside a tab.
+  final WidgetStateProperty<Color?>? focusColor;
+
+  /// Color of the bar under a tab; transparent but for the
+  /// current tab by default.
+  final WidgetStateProperty<Color?>? indicatorColor;
+
+  /// Color of the line under the whole bar.
+  final Color? dividerColor;
+
+  /// Height of the bar under the current tab.
+  final double? indicatorHeight;
+
+  /// Height of the line under the whole bar; 0 for none.
+  final double? dividerHeight;
+
+  /// Space around the content of a tab, the indicator excluded.
+  final EdgeInsetsGeometry? padding;
+
+  /// Least height of a tab, the indicator included.
+  final double? minHeight;
+
+  /// Size of the icons.
+  final double? iconSize;
+
+  /// Space between the icon and the label of a tab.
+  final double? gap;
+
+  /// Style of the labels; its color is replaced by [foregroundColor].
+  final TextStyle? textStyle;
+
+  /// Whether the labels are shown in capitals.
+  final bool? uppercase;
+
+  /// Returns a copy with the given properties replaced.
+  NeoTabBarStyle copyWith({
+    WidgetStateProperty<Color?>? backgroundColor,
+    WidgetStateProperty<Color?>? foregroundColor,
+    WidgetStateProperty<Color?>? focusColor,
+    WidgetStateProperty<Color?>? indicatorColor,
+    Color? dividerColor,
+    double? indicatorHeight,
+    double? dividerHeight,
+    EdgeInsetsGeometry? padding,
+    double? minHeight,
+    double? iconSize,
+    double? gap,
+    TextStyle? textStyle,
+    bool? uppercase,
+  }) {
+    return NeoTabBarStyle(
+      backgroundColor: backgroundColor ?? this.backgroundColor,
+      foregroundColor: foregroundColor ?? this.foregroundColor,
+      focusColor: focusColor ?? this.focusColor,
+      indicatorColor: indicatorColor ?? this.indicatorColor,
+      dividerColor: dividerColor ?? this.dividerColor,
+      indicatorHeight: indicatorHeight ?? this.indicatorHeight,
+      dividerHeight: dividerHeight ?? this.dividerHeight,
+      padding: padding ?? this.padding,
+      minHeight: minHeight ?? this.minHeight,
+      iconSize: iconSize ?? this.iconSize,
+      gap: gap ?? this.gap,
+      textStyle: textStyle ?? this.textStyle,
+      uppercase: uppercase ?? this.uppercase,
+    );
+  }
+
+  /// Returns this style with its null properties taken from [other].
+  NeoTabBarStyle merge(NeoTabBarStyle? other) {
+    if (other == null) return this;
+    return NeoTabBarStyle(
+      backgroundColor: backgroundColor ?? other.backgroundColor,
+      foregroundColor: foregroundColor ?? other.foregroundColor,
+      focusColor: focusColor ?? other.focusColor,
+      indicatorColor: indicatorColor ?? other.indicatorColor,
+      dividerColor: dividerColor ?? other.dividerColor,
+      indicatorHeight: indicatorHeight ?? other.indicatorHeight,
+      dividerHeight: dividerHeight ?? other.dividerHeight,
+      padding: padding ?? other.padding,
+      minHeight: minHeight ?? other.minHeight,
+      iconSize: iconSize ?? other.iconSize,
+      gap: gap ?? other.gap,
+      textStyle: textStyle ?? other.textStyle,
+      uppercase: uppercase ?? other.uppercase,
+    );
+  }
+
+  /// Linearly interpolates between two styles.
+  ///
+  /// Null means "use the next source", not zero: where only one side has a
+  /// value, the result switches at the midpoint.
+  static NeoTabBarStyle? lerp(NeoTabBarStyle? a, NeoTabBarStyle? b, double t) {
+    if (identical(a, b)) return a;
+    if (a == null || b == null) return t < 0.5 ? a : b;
+    T? pick<T>(T? x, T? y) => lerpPick(x, y, t);
+    T? both<T extends Object>(T? x, T? y, T? Function(T, T, double) f) =>
+        lerpBoth(x, y, t, f);
+    WidgetStateProperty<T?>? states<T extends Object>(
+      WidgetStateProperty<T?>? x,
+      WidgetStateProperty<T?>? y,
+      T? Function(T, T, double) f,
+    ) => lerpStates(x, y, t, f);
+    return NeoTabBarStyle(
+      backgroundColor: states(a.backgroundColor, b.backgroundColor, Color.lerp),
+      foregroundColor: states(a.foregroundColor, b.foregroundColor, Color.lerp),
+      focusColor: states(a.focusColor, b.focusColor, Color.lerp),
+      indicatorColor: states(a.indicatorColor, b.indicatorColor, Color.lerp),
+      dividerColor: both(a.dividerColor, b.dividerColor, Color.lerp),
+      indicatorHeight: both(a.indicatorHeight, b.indicatorHeight, lerpDouble),
+      dividerHeight: both(a.dividerHeight, b.dividerHeight, lerpDouble),
+      padding: both(a.padding, b.padding, EdgeInsetsGeometry.lerp),
+      minHeight: both(a.minHeight, b.minHeight, lerpDouble),
+      iconSize: both(a.iconSize, b.iconSize, lerpDouble),
+      gap: both(a.gap, b.gap, lerpDouble),
+      textStyle: both(a.textStyle, b.textStyle, TextStyle.lerp),
+      uppercase: pick(a.uppercase, b.uppercase),
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    return other is NeoTabBarStyle &&
+        other.backgroundColor == backgroundColor &&
+        other.foregroundColor == foregroundColor &&
+        other.focusColor == focusColor &&
+        other.indicatorColor == indicatorColor &&
+        other.dividerColor == dividerColor &&
+        other.indicatorHeight == indicatorHeight &&
+        other.dividerHeight == dividerHeight &&
+        other.padding == padding &&
+        other.minHeight == minHeight &&
+        other.iconSize == iconSize &&
+        other.gap == gap &&
+        other.textStyle == textStyle &&
+        other.uppercase == uppercase;
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    backgroundColor,
+    foregroundColor,
+    focusColor,
+    indicatorColor,
+    dividerColor,
+    indicatorHeight,
+    dividerHeight,
+    padding,
+    minHeight,
+    iconSize,
+    gap,
+    textStyle,
+    uppercase,
+  );
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(
+        DiagnosticsProperty<WidgetStateProperty<Color?>>(
+          'backgroundColor',
+          backgroundColor,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<WidgetStateProperty<Color?>>(
+          'foregroundColor',
+          foregroundColor,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<WidgetStateProperty<Color?>>(
+          'focusColor',
+          focusColor,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<WidgetStateProperty<Color?>>(
+          'indicatorColor',
+          indicatorColor,
+          defaultValue: null,
+        ),
+      )
+      ..add(ColorProperty('dividerColor', dividerColor, defaultValue: null))
+      ..add(
+        DoubleProperty('indicatorHeight', indicatorHeight, defaultValue: null),
+      )
+      ..add(DoubleProperty('dividerHeight', dividerHeight, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<EdgeInsetsGeometry>(
+          'padding',
+          padding,
+          defaultValue: null,
+        ),
+      )
+      ..add(DoubleProperty('minHeight', minHeight, defaultValue: null))
+      ..add(DoubleProperty('iconSize', iconSize, defaultValue: null))
+      ..add(DoubleProperty('gap', gap, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<TextStyle>(
+          'textStyle',
+          textStyle,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<bool>('uppercase', uppercase, defaultValue: null),
+      );
+  }
+}

@@ -27,6 +27,7 @@ void main() {
     sheet: const NeoSheetStyle(maxWidth: 16),
     slider: const NeoSliderStyle(thumbSize: 17),
     segmentedControl: const NeoSegmentedControlStyle(height: 18),
+    tabBar: const NeoTabBarStyle(minHeight: 19),
   );
 
   testValueClass(
@@ -54,6 +55,7 @@ void main() {
       sheet: b.sheet,
       slider: b.slider,
       segmentedControl: b.segmentedControl,
+      tabBar: b.tabBar,
     ),
     withField: {
       'colors': () => a.copyWith(colors: b.colors),
@@ -77,6 +79,7 @@ void main() {
       'slider': () => a.copyWith(slider: b.slider),
       'segmentedControl': () =>
           a.copyWith(segmentedControl: b.segmentedControl),
+      'tabBar': () => a.copyWith(tabBar: b.tabBar),
     },
     lerp: NeoThemeData.lerp,
   );

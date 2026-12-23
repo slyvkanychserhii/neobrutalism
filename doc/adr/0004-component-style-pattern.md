@@ -357,3 +357,18 @@ keyboard; on a touch screen it would mark an option the finger has not
 chosen. The menu lies under the field's box, not under its helper text:
 a non-exported `NeoFieldAnchor` above a `NeoTextField` makes the field
 give its box a key and a layer link.
+
+## Implementation notes (tabs)
+
+`NeoTabBar` is controlled, like the other choosers: the app keeps the
+index and switches the content, with `NeoTabView` (an `IndexedStack` of
+tab panels) or anything else; there is no tab controller and no swipe
+between pages. The tabs lie on the page with no surface of their own;
+the current one stands on a bar of the border's color as thick as a
+small shadow plus a thin border, over a thin line under the whole row
+(drawn outside the scroll view, so it spans the bar when scrolling tabs
+do not reach its end). The bar shows at once, with no slide, as presses
+do. Hover and press take the accent, as links; the focus ring is drawn
+inside the tab, above the bar. Screen readers get the tab bar and tab
+roles (`NeoInteraction.semanticsRole`); a scrolling bar keeps the tab
+bar inside the scroll view, so its children are the tabs.

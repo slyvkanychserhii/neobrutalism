@@ -4,6 +4,7 @@ import 'package:neobrutalism_example/pages/buttons_page.dart';
 import 'package:neobrutalism_example/pages/content_page.dart';
 import 'package:neobrutalism_example/pages/fields_page.dart';
 import 'package:neobrutalism_example/pages/foundation_page.dart';
+import 'package:neobrutalism_example/pages/navigation_page.dart';
 import 'package:neobrutalism_example/pages/overlays_page.dart';
 import 'package:neobrutalism_example/pages/primitives_page.dart';
 import 'package:neobrutalism_example/pages/toggles_page.dart';
@@ -82,6 +83,7 @@ class _GalleryShellState extends State<GalleryShell> {
     ('Content', ContentPage()),
     ('Toggles', TogglesPage()),
     ('Fields', FieldsPage()),
+    ('Navigation', NavigationPage()),
     ('Overlays', OverlaysPage()),
   ];
 

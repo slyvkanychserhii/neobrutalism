@@ -124,6 +124,15 @@ void main() {
     expect(find.text('Choose a country'), findsNothing);
     expect(find.text('Germany'), findsOneWidget);
 
+    await tester.tap(find.text('NAVIGATION'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('REVIEWS'));
+    await tester.pumpAndSettle();
+    expect(find.text('Five stars: sits like a brick.'), findsOneWidget);
+    await tester.tap(find.text('FEBRUARY'));
+    await tester.pumpAndSettle();
+    expect(find.text('Month: February'), findsOneWidget);
+
     await tester.tap(find.text('OVERLAYS'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('CONFIRM'));

@@ -93,3 +93,10 @@
   to choose, Escape to hide; the focus stays in the field. Options of any
   type through `displayStringForOption`. Styled by `NeoThemeData.textField`
   and `NeoThemeData.menu`.
+- `NeoTabBar`, `NeoTab` and `NeoTabView`: a row of tabs over a line, the
+  current one on a thick bar; equal widths or `scrollable`, keeping the
+  current tab in view; labels, icons or both, a disabled tab, Tab and
+  arrows between tabs; read as a tab bar of tabs. `NeoTabView` shows the
+  current page and keeps the others' state. Styled by `NeoTabBarStyle` in
+  `NeoThemeData.tabBar`.
+- `NeoInteraction.semanticsRole`, for a role such as a tab.

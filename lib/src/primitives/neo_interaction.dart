@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/rendering.dart' show SemanticsRole;
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -50,6 +51,7 @@ class NeoInteraction extends StatefulWidget {
     this.mouseCursor,
     this.enableFeedback = true,
     this.isButton = true,
+    this.semanticsRole,
     this.semanticLabel,
     this.semanticValue,
     this.semanticHint,
@@ -107,6 +109,10 @@ class NeoInteraction extends StatefulWidget {
 
   /// Whether screen readers announce it as a button.
   final bool isButton;
+
+  /// The role screen readers give it, such as [SemanticsRole.tab]; none by
+  /// default.
+  final SemanticsRole? semanticsRole;
 
   /// Label for screen readers. Child text is still read unless
   /// [excludeSemantics] is true.
@@ -295,6 +301,7 @@ class _NeoInteractionState extends State<NeoInteraction> {
     return Semantics(
       container: true,
       button: widget.isButton,
+      role: widget.semanticsRole,
       enabled: enabled,
       selected: widget.selected,
       checked: widget.checked,
