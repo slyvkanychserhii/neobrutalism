@@ -5,19 +5,28 @@
 /// in a `WidgetsApp`, `MaterialApp` or `CupertinoApp` alike.
 library;
 
+export 'src/components/badge/neo_badge.dart';
 export 'src/components/button/button_core.dart' show NeoButtonSize;
 export 'src/components/button/neo_button.dart';
 export 'src/components/button/neo_icon_button.dart';
 export 'src/components/button/neo_link_button.dart';
+export 'src/components/card/neo_card.dart';
+export 'src/components/chip/neo_chip.dart';
+export 'src/components/divider/neo_divider.dart';
 export 'src/foundation/neo_colors.dart';
 export 'src/foundation/neo_metrics.dart';
 export 'src/foundation/neo_motion.dart';
 export 'src/foundation/neo_palette.dart';
 export 'src/foundation/neo_spacing.dart';
 export 'src/foundation/neo_typography.dart';
+export 'src/primitives/neo_glyph.dart';
 export 'src/primitives/neo_interaction.dart';
 export 'src/primitives/neo_surface.dart';
+export 'src/theme/badge/neo_badge_style.dart';
 export 'src/theme/button/neo_button_style.dart';
 export 'src/theme/button/neo_button_theme.dart';
+export 'src/theme/card/neo_card_style.dart';
+export 'src/theme/chip/neo_chip_style.dart';
+export 'src/theme/divider/neo_divider_style.dart';
 export 'src/theme/neo_theme.dart';
 export 'src/theme/neo_theme_data.dart';

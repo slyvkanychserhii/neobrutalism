@@ -241,14 +241,16 @@ class NeoButtonLabel extends StatelessWidget {
       TextSpan(
         children: [
           if (icon != null) ...[widget(icon!), widget(SizedBox(width: gap))],
-          TextSpan(text: text),
+          // The screen reader label goes on the text, not on the whole
+          // paragraph, so widgets inside (e.g. a chip's delete button)
+          // keep their own semantics.
+          TextSpan(text: text, semanticsLabel: label),
           if (trailingIcon != null) ...[
             widget(SizedBox(width: gap)),
             widget(trailingIcon!),
           ],
         ],
       ),
-      semanticsLabel: label,
       textAlign: TextAlign.center,
     );
   }

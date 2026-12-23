@@ -13,6 +13,10 @@ void main() {
     typography: NeoTypography.standard(package: null),
     motion: const NeoMotion(standard: Duration(seconds: 1)),
     button: const NeoButtonThemeData(style: NeoButtonStyle(radius: 4)),
+    card: const NeoCardStyle(radius: 5),
+    chip: const NeoChipStyle(radius: 6),
+    badge: const NeoBadgeStyle(radius: 7),
+    divider: const NeoDividerStyle(thickness: 8),
   );
 
   testValueClass(
@@ -26,6 +30,10 @@ void main() {
       typography: b.typography,
       motion: b.motion,
       button: b.button,
+      card: b.card,
+      chip: b.chip,
+      badge: b.badge,
+      divider: b.divider,
     ),
     withField: {
       'colors': () => a.copyWith(colors: b.colors),
@@ -34,6 +42,10 @@ void main() {
       'typography': () => a.copyWith(typography: b.typography),
       'motion': () => a.copyWith(motion: b.motion),
       'button': () => a.copyWith(button: b.button),
+      'card': () => a.copyWith(card: b.card),
+      'chip': () => a.copyWith(chip: b.chip),
+      'badge': () => a.copyWith(badge: b.badge),
+      'divider': () => a.copyWith(divider: b.divider),
     },
     lerp: NeoThemeData.lerp,
   );

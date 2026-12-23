@@ -85,3 +85,46 @@ every interactive component at once.
   soft), and an instant switch held 80 ms from every touch (lagged behind
   the finger). An opt-in animated mode was kept for a while and then
   removed as not worth its extra branches.
+
+## Implementation notes (step 4, card, chip, badge, divider)
+
+- **One style per component in the theme.** `NeoThemeData` holds
+  `card`, `chip`, `badge` and `divider` styles directly. There are no
+  per-component subtree widgets like `NeoButtonTheme`; a subtree is
+  restyled with `NeoTheme(data: theme.copyWith(chip: ...))`. Badge
+  variants share the one theme style: per-variant colors come from the
+  defaults and the widget's `style`.
+- **Shared support** (`theme/style_support.dart`, not exported): null-aware
+  `lerp` helpers, `EnabledOnly`/`EnabledOr` state properties and
+  `NeoStyleLayers`, which walks widget style → theme → defaults per
+  property and per state. The style classes themselves are plain value
+  classes with the same contract as `NeoButtonStyle`.
+- **Interactivity is opt-in where it is optional.** A `NeoCard` without
+  callbacks is a plain surface: no `NeoInteraction`, no button semantics,
+  no states. A `NeoChip` toggles through `onSelected`; one with only
+  `onDeleted` is not shown disabled, and only a selectable chip reports a
+  selected state to screen readers.
+- **Selection is not color alone.** A selected chip is inverted and its
+  leading icon becomes a check mark.
+- **Glyphs instead of an icon font.** The core cannot rely on
+  `MaterialIcons`, so the check mark and the delete cross are painted
+  (`NeoGlyph`), with square line ends and a stroke of 1/7 of their size.
+- **Labels keep inner semantics.** `NeoButtonLabel` puts the screen reader
+  text on its `TextSpan`, not on the whole `Text`: a `semanticsLabel` on
+  `Text` drops the semantics of every widget inside it, which hid a
+  chip's delete button. (`toPlainText()` of such a span returns the read
+  text, so tests find drawn text by `includeSemanticsLabels: false`.)
+- **The delete zone is beside the chip, not inside it.** A first version
+  put a small cross inside the label; it was about 22 px, hard to hit,
+  and a held cross pressed the chip too. Now a deletable chip is a
+  `Stack` of the chip and, over its end, a separate `NeoInteraction`
+  covering a square slot the height of the inside of the box plus the
+  border and shadow on that side (about 42 × 44 px). Touches there never
+  reach the chip. The slot, drawn inside the chip so it moves with a
+  press, is set off by a line and inverts on hover and press. Label and
+  slot are laid out by a small render object, since a `Row` with
+  `Flexible` asserts in unbounded width.
+- **Sizes.** A chip's box is `minTapTarget` minus its small shadow
+  (40 px), so with the shadow it is exactly the tap target. Badges are at
+  least 22 px, dots 12 px, and a badge on a `child` is centred on its
+  top-end corner without changing the child's size.

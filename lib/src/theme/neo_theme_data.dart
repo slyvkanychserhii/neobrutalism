@@ -5,7 +5,11 @@ import 'package:neobrutalism/src/foundation/neo_motion.dart';
 import 'package:neobrutalism/src/foundation/neo_palette.dart';
 import 'package:neobrutalism/src/foundation/neo_spacing.dart';
 import 'package:neobrutalism/src/foundation/neo_typography.dart';
+import 'package:neobrutalism/src/theme/badge/neo_badge_style.dart';
 import 'package:neobrutalism/src/theme/button/neo_button_theme.dart';
+import 'package:neobrutalism/src/theme/card/neo_card_style.dart';
+import 'package:neobrutalism/src/theme/chip/neo_chip_style.dart';
+import 'package:neobrutalism/src/theme/divider/neo_divider_style.dart';
 
 /// Everything that defines the look of the kit: colors, metrics, spacing,
 /// typography, motion and component themes.
@@ -27,6 +31,10 @@ class NeoThemeData with Diagnosticable {
     NeoTypography? typography,
     NeoMotion motion = NeoMotion.defaults,
     NeoButtonThemeData button = const NeoButtonThemeData(),
+    NeoCardStyle card = const NeoCardStyle(),
+    NeoChipStyle chip = const NeoChipStyle(),
+    NeoBadgeStyle badge = const NeoBadgeStyle(),
+    NeoDividerStyle divider = const NeoDividerStyle(),
   }) {
     return NeoThemeData.raw(
       colors:
@@ -40,6 +48,10 @@ class NeoThemeData with Diagnosticable {
       typography: typography ?? NeoTypography.standard(),
       motion: motion,
       button: button,
+      card: card,
+      chip: chip,
+      badge: badge,
+      divider: divider,
     );
   }
 
@@ -51,6 +63,10 @@ class NeoThemeData with Diagnosticable {
     NeoTypography? typography,
     NeoMotion motion = NeoMotion.defaults,
     NeoButtonThemeData button = const NeoButtonThemeData(),
+    NeoCardStyle card = const NeoCardStyle(),
+    NeoChipStyle chip = const NeoChipStyle(),
+    NeoBadgeStyle badge = const NeoBadgeStyle(),
+    NeoDividerStyle divider = const NeoDividerStyle(),
   }) => NeoThemeData(
     palette: palette,
     metrics: metrics,
@@ -58,6 +74,10 @@ class NeoThemeData with Diagnosticable {
     typography: typography,
     motion: motion,
     button: button,
+    card: card,
+    chip: chip,
+    badge: badge,
+    divider: divider,
   );
 
   /// A dark theme.
@@ -68,6 +88,10 @@ class NeoThemeData with Diagnosticable {
     NeoTypography? typography,
     NeoMotion motion = NeoMotion.defaults,
     NeoButtonThemeData button = const NeoButtonThemeData(),
+    NeoCardStyle card = const NeoCardStyle(),
+    NeoChipStyle chip = const NeoChipStyle(),
+    NeoBadgeStyle badge = const NeoBadgeStyle(),
+    NeoDividerStyle divider = const NeoDividerStyle(),
   }) => NeoThemeData(
     brightness: Brightness.dark,
     palette: palette,
@@ -76,6 +100,10 @@ class NeoThemeData with Diagnosticable {
     typography: typography,
     motion: motion,
     button: button,
+    card: card,
+    chip: chip,
+    badge: badge,
+    divider: divider,
   );
 
   /// Creates a theme with every part given explicitly.
@@ -86,6 +114,10 @@ class NeoThemeData with Diagnosticable {
     required this.typography,
     required this.motion,
     this.button = const NeoButtonThemeData(),
+    this.card = const NeoCardStyle(),
+    this.chip = const NeoChipStyle(),
+    this.badge = const NeoBadgeStyle(),
+    this.divider = const NeoDividerStyle(),
   });
 
   /// Semantic colors.
@@ -106,6 +138,18 @@ class NeoThemeData with Diagnosticable {
   /// Theme of `NeoButton`, `NeoIconButton` and `NeoLinkButton`.
   final NeoButtonThemeData button;
 
+  /// Style of `NeoCard`.
+  final NeoCardStyle card;
+
+  /// Style of `NeoChip`.
+  final NeoChipStyle chip;
+
+  /// Style of `NeoBadge`, for every variant.
+  final NeoBadgeStyle badge;
+
+  /// Style of `NeoDivider`.
+  final NeoDividerStyle divider;
+
   /// Whether the theme is light or dark.
   Brightness get brightness => colors.brightness;
 
@@ -120,6 +164,10 @@ class NeoThemeData with Diagnosticable {
     NeoTypography? typography,
     NeoMotion? motion,
     NeoButtonThemeData? button,
+    NeoCardStyle? card,
+    NeoChipStyle? chip,
+    NeoBadgeStyle? badge,
+    NeoDividerStyle? divider,
   }) {
     return NeoThemeData.raw(
       colors: colors ?? this.colors,
@@ -128,6 +176,10 @@ class NeoThemeData with Diagnosticable {
       typography: typography ?? this.typography,
       motion: motion ?? this.motion,
       button: button ?? this.button,
+      card: card ?? this.card,
+      chip: chip ?? this.chip,
+      badge: badge ?? this.badge,
+      divider: divider ?? this.divider,
     );
   }
 
@@ -141,6 +193,10 @@ class NeoThemeData with Diagnosticable {
       typography: NeoTypography.lerp(a.typography, b.typography, t),
       motion: NeoMotion.lerp(a.motion, b.motion, t),
       button: NeoButtonThemeData.lerp(a.button, b.button, t),
+      card: NeoCardStyle.lerp(a.card, b.card, t)!,
+      chip: NeoChipStyle.lerp(a.chip, b.chip, t)!,
+      badge: NeoBadgeStyle.lerp(a.badge, b.badge, t)!,
+      divider: NeoDividerStyle.lerp(a.divider, b.divider, t)!,
     );
   }
 
@@ -153,12 +209,26 @@ class NeoThemeData with Diagnosticable {
         other.spacing == spacing &&
         other.typography == typography &&
         other.motion == motion &&
-        other.button == button;
+        other.button == button &&
+        other.card == card &&
+        other.chip == chip &&
+        other.badge == badge &&
+        other.divider == divider;
   }
 
   @override
-  int get hashCode =>
-      Object.hash(colors, metrics, spacing, typography, motion, button);
+  int get hashCode => Object.hash(
+    colors,
+    metrics,
+    spacing,
+    typography,
+    motion,
+    button,
+    card,
+    chip,
+    badge,
+    divider,
+  );
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
@@ -169,6 +239,10 @@ class NeoThemeData with Diagnosticable {
       ..add(DiagnosticsProperty<NeoSpacing>('spacing', spacing))
       ..add(DiagnosticsProperty<NeoTypography>('typography', typography))
       ..add(DiagnosticsProperty<NeoMotion>('motion', motion))
-      ..add(DiagnosticsProperty<NeoButtonThemeData>('button', button));
+      ..add(DiagnosticsProperty<NeoButtonThemeData>('button', button))
+      ..add(DiagnosticsProperty<NeoCardStyle>('card', card))
+      ..add(DiagnosticsProperty<NeoChipStyle>('chip', chip))
+      ..add(DiagnosticsProperty<NeoBadgeStyle>('badge', badge))
+      ..add(DiagnosticsProperty<NeoDividerStyle>('divider', divider));
   }
 }

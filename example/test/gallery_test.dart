@@ -32,6 +32,16 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Last pressed: Accent'), findsOneWidget);
 
+    await tester.tap(find.text('CONTENT'));
+    await tester.pumpAndSettle();
+    expect(find.text('CARDS'), findsOneWidget);
+    await tester.tap(find.textContaining('MUSIC'));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('Filters: Design, Music'), findsOneWidget);
+    await tester.tap(find.bySemanticsLabel('Remove Kyiv'));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.bySemanticsLabel('Remove Kyiv'), findsNothing);
+
     await tester.tap(find.text('DARK'));
     await tester.pumpAndSettle();
     final context = tester.element(find.text('LIGHT'));

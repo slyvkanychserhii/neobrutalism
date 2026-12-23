@@ -13,3 +13,10 @@
   large; icons), `NeoIconButton` and `NeoLinkButton`, styled by
   `NeoButtonStyle` and `NeoButtonThemeData` / `NeoButtonTheme`, available
   as `NeoThemeData.button`.
+- Content: `NeoCard` (plain or interactive), `NeoChip` (toggle, icon,
+  delete), `NeoBadge` (primary, secondary, accent, danger; label, count,
+  dot; inline or on a child) and `NeoDivider` (horizontal with an optional
+  label, vertical), styled by `NeoCardStyle`, `NeoChipStyle`,
+  `NeoBadgeStyle` and `NeoDividerStyle` in `NeoThemeData`.
+- `NeoGlyph`: painted check and cross marks, so the core needs no icon
+  font.

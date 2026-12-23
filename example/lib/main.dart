@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:neobrutalism/neobrutalism.dart';
 import 'package:neobrutalism_example/pages/buttons_page.dart';
+import 'package:neobrutalism_example/pages/content_page.dart';
 import 'package:neobrutalism_example/pages/foundation_page.dart';
 import 'package:neobrutalism_example/pages/primitives_page.dart';
 
@@ -59,6 +60,7 @@ class _GalleryShellState extends State<GalleryShell> {
     ('Foundation', FoundationPage()),
     ('Primitives', PrimitivesPage()),
     ('Buttons', ButtonsPage()),
+    ('Content', ContentPage()),
   ];
 
   int _page = 0;

@@ -38,7 +38,7 @@ class NeoMetrics with Diagnosticable {
   /// Main border width of boxes and controls.
   final double borderWidth;
 
-  /// Border width of small elements: chips, badges, dividers.
+  /// Border width of small elements: chips and badges.
   final double borderWidthThin;
 
   /// Corner radius of boxes. 0 is the classic sharp look.
