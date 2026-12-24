@@ -341,6 +341,25 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Photo uploaded'), findsNothing);
 
+    // Material widgets in the kit's look, and a Material dialog.
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, 20000));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('MATERIAL'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('FILLED'));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('Taps: 1'), findsOneWidget);
+    await tester.ensureVisible(find.text('ASK'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('ASK'));
+    await tester.pumpAndSettle();
+    expect(find.text('DELETE THE FILE?'), findsOneWidget);
+    await tester.tap(find.text('DELETE'));
+    await tester.pumpAndSettle();
+    expect(find.text('Answer: Deleted'), findsOneWidget);
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, 20000));
+    await tester.pumpAndSettle();
+
     await tester.tap(find.text('DARK'));
     await tester.pumpAndSettle();
     final context = tester.element(find.text('LIGHT'));

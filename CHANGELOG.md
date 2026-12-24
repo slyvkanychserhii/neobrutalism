@@ -205,3 +205,8 @@
   step's marker goes back to it. `NeoStepIndicator` is the row of
   numbered markers on its own. Also `NeoStepIndicatorStyle`
   (`NeoThemeData.stepIndicator`).
+- The Material bridge, `package:neobrutalism/material.dart`:
+  `NeoThemeData.toMaterialTheme()` for Material widgets in the kit's
+  look, `NeoMaterialBridge` to give a `MaterialApp`'s theme to the kit,
+  `NeoMaterialBorder`, a bordered shape with a hard shadow for Material
+  widgets, and `NeoMaterialCalendarLabels` from Material's localizations.

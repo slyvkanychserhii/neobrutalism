@@ -5,6 +5,7 @@ import 'package:neobrutalism_example/pages/content_page.dart';
 import 'package:neobrutalism_example/pages/display_page.dart';
 import 'package:neobrutalism_example/pages/fields_page.dart';
 import 'package:neobrutalism_example/pages/foundation_page.dart';
+import 'package:neobrutalism_example/pages/material_page.dart';
 import 'package:neobrutalism_example/pages/navigation_page.dart';
 import 'package:neobrutalism_example/pages/overlays_page.dart';
 import 'package:neobrutalism_example/pages/primitives_page.dart';
@@ -13,7 +14,8 @@ import 'package:neobrutalism_example/pages/toggles_page.dart';
 void main() => runApp(const GalleryApp());
 
 /// Component gallery. Deliberately a plain [WidgetsApp]: the package must
-/// not need Material or Cupertino.
+/// not need Material or Cupertino. Only the Material page brings Material,
+/// to show the bridge.
 class GalleryApp extends StatefulWidget {
   const GalleryApp({super.key});
 
@@ -87,6 +89,7 @@ class _GalleryShellState extends State<GalleryShell> {
     ('Navigation', NavigationPage()),
     ('Display', DisplayPage()),
     ('Overlays', OverlaysPage()),
+    ('Material', MaterialBridgePage()),
   ];
 
   int _page = 0;

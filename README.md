@@ -29,6 +29,23 @@ Sharp by Google, bundled at weight 700 under the Apache License 2.0 (see
 const Icon(NeoIcons.search)
 ```
 
+## With Material
+
+The core needs no Material. In a `MaterialApp`, the bridge gives Material
+widgets the kit's look and the kit the app's theme:
+
+```dart
+import 'package:neobrutalism/material.dart';
+import 'package:neobrutalism/neobrutalism.dart';
+
+MaterialApp(
+  theme: NeoThemeData.light().toMaterialTheme(),
+  darkTheme: NeoThemeData.dark().toMaterialTheme(),
+  builder: NeoMaterialBridge.builder,
+  home: const HomePage(),
+);
+```
+
 ## Development
 
 ```sh
