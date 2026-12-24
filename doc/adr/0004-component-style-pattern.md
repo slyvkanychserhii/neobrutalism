@@ -363,11 +363,11 @@ give its box a key and a layer link.
 `NeoTabBar` is controlled, like the other choosers: the app keeps the
 index and switches the content, with `NeoTabView` (an `IndexedStack` of
 tab panels) or anything else; there is no tab controller and no swipe
-between pages. The tabs lie on the page with no surface of their own;
-the current one stands on a bar of the border's color as thick as a
-small shadow plus a thin border, over a thin line under the whole row
-(drawn outside the scroll view, so it spans the bar when scrolling tabs
-do not reach its end). The bar shows at once, with no slide, as presses
+between pages. The tabs follow neo_ui's: they lie on the page with no surface of their
+own, titles in the display font at 20, the others muted; the current
+one stands on a bar 5 thick of the border's color, over a line of the
+border's width under the whole row (drawn outside the scroll view, so
+it spans the bar when scrolling tabs do not reach its end). The bar shows at once, with no slide, as presses
 do. Hover and press take the accent, as links; the focus ring is drawn
 inside the tab, above the bar. Screen readers get the tab bar and tab
 roles (`NeoInteraction.semanticsRole`); a scrolling bar keeps the tab
@@ -381,7 +381,7 @@ and no shadow: it lies on the screen's edge, where a shadow would have
 nowhere to fall. Its fill reaches under the system's bottom and side
 insets, its destinations stay out of them. The current destination is a
 block of the accent in a border of the border's width, its icon and
-capital label in the accent's text color; hovered or pressed, the others
+capital label (the display font, bold, at 12) in the accent's text color; hovered or pressed, the others
 show the border alone. A badge is any widget in the destination's top end
 corner, as far from the top as from the side; screen readers get the
 label, then the badge. The focus ring is drawn inside the border, in the

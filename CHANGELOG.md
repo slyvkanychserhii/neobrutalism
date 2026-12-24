@@ -93,8 +93,9 @@
   to choose, Escape to hide; the focus stays in the field. Options of any
   type through `displayStringForOption`. Styled by `NeoThemeData.textField`
   and `NeoThemeData.menu`.
-- `NeoTabBar`, `NeoTab` and `NeoTabView`: a row of tabs over a line, the
-  current one on a thick bar; equal widths or `scrollable`, keeping the
+- `NeoTabBar`, `NeoTab` and `NeoTabView`, after neo_ui's tabs: a row of
+  titles in the display font over a line, the others muted, the current
+  one on a thick bar; equal widths or `scrollable`, keeping the
   current tab in view; labels, icons or both, a disabled tab, Tab and
   arrows between tabs; read as a tab bar of tabs. `NeoTabView` shows the
   current page and keeps the others' state. Styled by `NeoTabBarStyle` in

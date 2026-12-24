@@ -106,6 +106,11 @@ void main() {
     expect(_borderColor(tester, 'SEARCH'), _clear);
     expect(_iconColor(tester, 'SEARCH'), _c.onSurface);
     expect(_textColor(tester, 'SEARCH'), _c.onSurface);
+    // The labels: neo_ui's display font, bold, at 12.
+    final style = tester.widget<Text>(find.text('SEARCH')).style!;
+    expect(style.fontFamily, _light.typography.title.fontFamily);
+    expect(style.fontWeight, FontWeight.w600);
+    expect(style.fontSize, 12);
   });
 
   testWidgets('a tap chooses a destination', (tester) async {

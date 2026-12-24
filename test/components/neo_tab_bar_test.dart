@@ -124,7 +124,13 @@ void main() {
     expect(find.text('OVERVIEW'), findsOneWidget);
     expect(_indicator(tester, 'OVERVIEW'), _c.border);
     expect(_indicator(tester, 'SPECS'), const Color(0x00000000));
-    expect(_textColor(tester, 'SPECS'), _c.onBackground);
+    // The current one in full color, the others muted, as in neo_ui.
+    expect(_textColor(tester, 'OVERVIEW'), _c.onBackground);
+    expect(_textColor(tester, 'SPECS'), _c.onSurfaceMuted);
+    // The display font, at 20.
+    final style = tester.widget<Text>(find.text('SPECS')).style!;
+    expect(style.fontFamily, _light.typography.title.fontFamily);
+    expect(style.fontSize, 20);
     expect(find.text('Page 0: 0'), findsOneWidget);
     expect(find.text('Page 1: 0'), findsNothing);
   });
@@ -148,13 +154,14 @@ void main() {
     expect(find.text('Page 0: 1'), findsOneWidget);
   });
 
-  testWidgets('the tabs share the width equally; 48 high with a line', (
+  testWidgets('the tabs share the width equally; 48 high on a line', (
     tester,
   ) async {
     await tester.pumpWidget(testApp(const _Host()));
     for (final label in ['OVERVIEW', 'SPECS', 'REVIEWS']) {
       expect(tester.getSize(_tab(label)), const Size(120, 48));
     }
+    expect(tester.getSize(find.byType(NeoTabBar)).height, 48 + 3);
     final line = tester.getRect(
       find
           .descendant(
@@ -163,16 +170,16 @@ void main() {
           )
           .first,
     );
-    expect(line, const Rect.fromLTWH(0, 0, 360, 2).shift(line.topLeft));
+    expect(line, const Rect.fromLTWH(0, 0, 360, 3).shift(line.topLeft));
     expect(line.bottom, tester.getRect(find.byType(NeoTabBar)).bottom);
-    // The indicator is thicker than the line and covers it.
+    // The indicator stands on the line.
     final bar = tester.getRect(
       find
           .descendant(of: _tab('OVERVIEW'), matching: find.byType(ColoredBox))
           .last,
     );
-    expect(bar.height, 6);
-    expect(bar.bottom, line.bottom);
+    expect(bar.height, 5);
+    expect(bar.bottom, line.top);
   });
 
   testWidgets('hover and press show the accent', (tester) async {
@@ -278,7 +285,7 @@ void main() {
     );
     expect(find.byIcon(_star), findsNWidgets(2));
     final icon = tester.widget<Icon>(find.byIcon(_star).first);
-    expect(icon.size, 20);
+    expect(icon.size, 24);
     expect(icon.color, _c.onBackground);
   });
 
@@ -360,7 +367,7 @@ void main() {
     // Above the indicator.
     expect(
       tester.getRect(ring('SPECS')).bottom,
-      tester.getRect(_tab('SPECS')).bottom - 6 - 3,
+      tester.getRect(_tab('SPECS')).bottom - 5 - 3,
     );
 
     await tester.sendKeyEvent(LogicalKeyboardKey.space);

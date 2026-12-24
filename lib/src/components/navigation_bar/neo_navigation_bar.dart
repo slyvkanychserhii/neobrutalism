@@ -326,7 +326,12 @@ NeoNavigationBarStyle _defaults(NeoThemeData neo) {
     iconSize: 24,
     gap: 2,
     badgeInset: 2,
-    textStyle: neo.typography.label.copyWith(fontSize: 12),
+    // neo_ui's labels: the display font, condensed and bold.
+    textStyle: neo.typography.title.copyWith(
+      fontSize: 12,
+      height: 1.2,
+      letterSpacing: 0.4,
+    ),
     uppercase: true,
   );
 }

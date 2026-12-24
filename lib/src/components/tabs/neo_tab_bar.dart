@@ -191,7 +191,11 @@ class _NeoTabBarState extends State<NeoTabBar> {
             height: dividerHeight,
             child: ColoredBox(color: layers.value((s) => s.dividerColor)),
           ),
-        row,
+        // The tabs and their indicators stand on the line, as in neo_ui.
+        Padding(
+          padding: EdgeInsets.only(bottom: dividerHeight),
+          child: row,
+        ),
       ],
     );
   }
@@ -353,8 +357,10 @@ NeoTabBarStyle _defaults(NeoThemeData neo) {
   final m = neo.metrics;
   final s = neo.spacing;
   const clear = Color(0x00000000);
+  // As neo_ui's tabs: titles in the display font, the others muted, the
+  // current one on a thick bar over the bar's border line.
   return NeoTabBarStyle(
-    // Tabs lie on the page; hovered or pressed, the accent, as a link.
+    // Hovered or pressed, the accent, as a link.
     backgroundColor: WidgetStateProperty.fromMap({
       WidgetState.disabled: clear,
       WidgetState.hovered | WidgetState.pressed: c.accent,
@@ -363,24 +369,23 @@ NeoTabBarStyle _defaults(NeoThemeData neo) {
     foregroundColor: WidgetStateProperty.fromMap({
       WidgetState.disabled: c.onDisabled,
       WidgetState.hovered | WidgetState.pressed: c.onAccent,
-      WidgetState.any: c.onBackground,
+      WidgetState.selected: c.onBackground,
+      WidgetState.any: c.onSurfaceMuted,
     }),
     focusColor: WidgetStatePropertyAll(c.focus),
-    // The current tab stands on a bar of the border's color, thicker than
-    // the line under the whole row.
     indicatorColor: WidgetStateProperty.fromMap({
       WidgetState.selected & WidgetState.disabled: c.onDisabled,
       WidgetState.selected: c.border,
       WidgetState.any: clear,
     }),
     dividerColor: c.border,
-    indicatorHeight: m.shadowOffsetSmall.dy.abs() + m.borderWidthThin,
-    dividerHeight: m.borderWidthThin,
+    indicatorHeight: 5,
+    dividerHeight: m.borderWidth,
     padding: EdgeInsets.symmetric(horizontal: s.md, vertical: s.xs),
-    minHeight: m.minTapTarget + m.shadowOffsetSmall.dy.abs(),
-    iconSize: 20,
+    minHeight: 48,
+    iconSize: 24,
     gap: s.xs,
-    textStyle: neo.typography.label,
+    textStyle: neo.typography.title.copyWith(fontSize: 20, height: 1.15),
     uppercase: true,
   );
 }
