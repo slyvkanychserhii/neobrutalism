@@ -516,3 +516,18 @@ they may meet, not cross. Unlike the one-thumb slider, focus is per
 thumb: each is its own focusable, keyed so it keeps its focus when they
 are redrawn in another order (the last one moved on top), with its own
 keys and its own slider node for screen readers.
+
+## Implementation notes (stepper)
+
+`NeoStepper` follows neo_ui's: a bordered box without a shadow, its label
+in capitals over the value in the headline style, and two icon buttons
+at its end, + the primary one; the compact one puts the value between
+them, at a least width so they keep still as it changes. The value is a
+`double`, as the sliders', with optional `min` and `max`; a step past a
+limit stops at it, and each step is rounded to ten decimals so that
+fractions add up as written (0.1 + 0.2 is 0.3). The buttons' long press
+starts a repeat every 100 ms that a pointer up ends; while it runs, it
+steps from the last value it gave, not the widget's, as the parent may
+not have rebuilt yet. The value has its own adjustable node for screen
+readers, besides the buttons; with either button focused, the up and
+down arrow keys step too.

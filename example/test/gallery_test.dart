@@ -66,6 +66,19 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.text(r'Price: $20 to $100'), findsOneWidget);
 
+    // The minutes: five more.
+    final minutes = find.ancestor(
+      of: find.text('MINUTES'),
+      matching: find.byType(NeoStepper),
+    );
+    await tester.ensureVisible(minutes);
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.descendant(of: minutes, matching: find.byIcon(NeoIcons.add)),
+    );
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('30'), findsOneWidget);
+
     await tester.tap(find.text('FIELDS'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('CHECK'));

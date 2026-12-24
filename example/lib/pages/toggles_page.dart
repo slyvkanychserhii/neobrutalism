@@ -22,6 +22,10 @@ class _TogglesPageState extends State<TogglesPage> {
   double _volume = 0.4;
   double _rating = 3;
   NeoRangeValues _price = const NeoRangeValues(20, 60);
+  double _minutes = 25;
+  double _guests = 2;
+  double _apples = 3;
+  double _pears = 0;
 
   bool? get _all => _chosen.isEmpty
       ? false
@@ -237,6 +241,56 @@ class _TogglesPageState extends State<TogglesPage> {
                 const NeoRangeSlider(
                   values: NeoRangeValues(0.3, 0.7),
                   onChanged: null,
+                ),
+              ],
+            ),
+          ),
+        ),
+        GallerySection(
+          'Steppers',
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 420),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                NeoStepper(
+                  label: 'Minutes',
+                  value: _minutes,
+                  step: 5,
+                  min: 5,
+                  max: 120,
+                  onChanged: (v) => setState(() => _minutes = v),
+                ),
+                SizedBox(height: s.sm),
+                NeoStepper(
+                  label: 'Guests',
+                  value: _guests,
+                  min: 1,
+                  max: 8,
+                  format: (v) => v == 1 ? '1 guest' : '${v.round()} guests',
+                  onChanged: (v) => setState(() => _guests = v),
+                ),
+                SizedBox(height: s.sm),
+                const NeoStepper(label: 'Disabled', value: 3, onChanged: null),
+                SizedBox(height: s.md),
+                NeoListGroup(
+                  title: 'Basket',
+                  children: [
+                    for (final (name, value, set) in [
+                      ('Apples', _apples, (double v) => _apples = v),
+                      ('Pears', _pears, (double v) => _pears = v),
+                    ])
+                      NeoListTile(
+                        title: name,
+                        trailing: NeoStepper.compact(
+                          value: value,
+                          min: 0,
+                          max: 99,
+                          semanticLabel: name,
+                          onChanged: (v) => setState(() => set(v)),
+                        ),
+                      ),
+                  ],
                 ),
               ],
             ),

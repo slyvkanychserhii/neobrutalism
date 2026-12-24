@@ -176,3 +176,9 @@
   and the keys on its own and is read as a slider; `startLabel` and
   `endLabel` show over a held thumb, `minLabel` and `maxLabel` under the
   ends, and `divisions` snaps them to steps.
+- `NeoStepper`, after neo_ui's stepper: a number changed a step at a time
+  by − and + buttons, in a box with its label over the value;
+  `NeoStepper.compact` is − value + for a quantity in a row. `min`, `max`
+  and `step` bound and size the steps; a held button repeats; the arrow
+  keys step it; screen readers read it as an adjustable value. Also
+  `NeoStepperStyle` (`NeoThemeData.stepper`).

@@ -38,6 +38,7 @@ void main() {
     tooltip: const NeoTooltipStyle(margin: 28),
     timePicker: const NeoTimePickerStyle(itemExtent: 29),
     calendar: const NeoCalendarStyle(gap: 30),
+    stepper: const NeoStepperStyle(gap: 31),
   );
 
   testValueClass(
@@ -76,6 +77,7 @@ void main() {
       tooltip: b.tooltip,
       timePicker: b.timePicker,
       calendar: b.calendar,
+      stepper: b.stepper,
     ),
     withField: {
       'colors': () => a.copyWith(colors: b.colors),
@@ -110,6 +112,7 @@ void main() {
       'tooltip': () => a.copyWith(tooltip: b.tooltip),
       'timePicker': () => a.copyWith(timePicker: b.timePicker),
       'calendar': () => a.copyWith(calendar: b.calendar),
+      'stepper': () => a.copyWith(stepper: b.stepper),
     },
     lerp: NeoThemeData.lerp,
   );
