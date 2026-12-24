@@ -556,3 +556,21 @@ value.
 shadow, so that the line and the texts line up from step to step; the
 current marker's arrow turns for right to left. Each step is one node,
 read with its state in `stateLabels`' words.
+
+## Implementation notes (card tile, notice)
+
+`NeoCardTile` is a `NeoCard` with no padding around a row of blocks
+parted by lines, so that the card's surface, press and focus are the
+card's, styled by `NeoCardStyle`; the tile's own style is for its
+blocks and texts. A tile that cannot be pressed has no shadow, as in
+neo_ui, and no arrow; the arrow and the leading block swap sides for
+right to left. Its texts merge into the card's one node.
+
+`NeoNotice`'s kind picks the icon block's fill, its ink and its icon,
+from the color roles: primary for info, accent for a tip, success,
+warning and danger. The icon carries the meaning along with the color,
+and the texts stay in the surface's ink whatever the kind, for contrast.
+In the classic palette success is the accent, so a tip and a success
+part only by their icons. The close button is a 44 square with its own
+focus ring, not an icon button, as it sits on the notice's border-less
+inside.

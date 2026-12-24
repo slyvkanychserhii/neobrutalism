@@ -12,6 +12,7 @@ import 'package:neobrutalism/src/theme/bar_chart/neo_bar_chart_style.dart';
 import 'package:neobrutalism/src/theme/button/neo_button_theme.dart';
 import 'package:neobrutalism/src/theme/calendar/neo_calendar_style.dart';
 import 'package:neobrutalism/src/theme/card/neo_card_style.dart';
+import 'package:neobrutalism/src/theme/card_tile/neo_card_tile_style.dart';
 import 'package:neobrutalism/src/theme/checkbox/neo_checkbox_style.dart';
 import 'package:neobrutalism/src/theme/chip/neo_chip_style.dart';
 import 'package:neobrutalism/src/theme/dialog/neo_dialog_style.dart';
@@ -20,6 +21,7 @@ import 'package:neobrutalism/src/theme/list/neo_list_group_style.dart';
 import 'package:neobrutalism/src/theme/list/neo_list_tile_style.dart';
 import 'package:neobrutalism/src/theme/menu/neo_menu_style.dart';
 import 'package:neobrutalism/src/theme/navigation_bar/neo_navigation_bar_style.dart';
+import 'package:neobrutalism/src/theme/notice/neo_notice_style.dart';
 import 'package:neobrutalism/src/theme/progress/neo_progress_style.dart';
 import 'package:neobrutalism/src/theme/radio/neo_radio_style.dart';
 import 'package:neobrutalism/src/theme/segmented/neo_segmented_control_style.dart';
@@ -84,6 +86,8 @@ class NeoThemeData with Diagnosticable {
     NeoTableStyle table = const NeoTableStyle(),
     NeoBarChartStyle barChart = const NeoBarChartStyle(),
     NeoTimelineStyle timeline = const NeoTimelineStyle(),
+    NeoCardTileStyle cardTile = const NeoCardTileStyle(),
+    NeoNoticeStyle notice = const NeoNoticeStyle(),
     NeoTooltipStyle tooltip = const NeoTooltipStyle(),
     NeoTimePickerStyle timePicker = const NeoTimePickerStyle(),
   }) {
@@ -126,6 +130,8 @@ class NeoThemeData with Diagnosticable {
       table: table,
       barChart: barChart,
       timeline: timeline,
+      cardTile: cardTile,
+      notice: notice,
       tooltip: tooltip,
       timePicker: timePicker,
     );
@@ -167,6 +173,8 @@ class NeoThemeData with Diagnosticable {
     NeoTableStyle table = const NeoTableStyle(),
     NeoBarChartStyle barChart = const NeoBarChartStyle(),
     NeoTimelineStyle timeline = const NeoTimelineStyle(),
+    NeoCardTileStyle cardTile = const NeoCardTileStyle(),
+    NeoNoticeStyle notice = const NeoNoticeStyle(),
     NeoTooltipStyle tooltip = const NeoTooltipStyle(),
     NeoTimePickerStyle timePicker = const NeoTimePickerStyle(),
   }) => NeoThemeData(
@@ -203,6 +211,8 @@ class NeoThemeData with Diagnosticable {
     table: table,
     barChart: barChart,
     timeline: timeline,
+    cardTile: cardTile,
+    notice: notice,
     tooltip: tooltip,
     timePicker: timePicker,
   );
@@ -243,6 +253,8 @@ class NeoThemeData with Diagnosticable {
     NeoTableStyle table = const NeoTableStyle(),
     NeoBarChartStyle barChart = const NeoBarChartStyle(),
     NeoTimelineStyle timeline = const NeoTimelineStyle(),
+    NeoCardTileStyle cardTile = const NeoCardTileStyle(),
+    NeoNoticeStyle notice = const NeoNoticeStyle(),
     NeoTooltipStyle tooltip = const NeoTooltipStyle(),
     NeoTimePickerStyle timePicker = const NeoTimePickerStyle(),
   }) => NeoThemeData(
@@ -280,6 +292,8 @@ class NeoThemeData with Diagnosticable {
     table: table,
     barChart: barChart,
     timeline: timeline,
+    cardTile: cardTile,
+    notice: notice,
     tooltip: tooltip,
     timePicker: timePicker,
   );
@@ -319,6 +333,8 @@ class NeoThemeData with Diagnosticable {
     this.table = const NeoTableStyle(),
     this.barChart = const NeoBarChartStyle(),
     this.timeline = const NeoTimelineStyle(),
+    this.cardTile = const NeoCardTileStyle(),
+    this.notice = const NeoNoticeStyle(),
     this.tooltip = const NeoTooltipStyle(),
     this.timePicker = const NeoTimePickerStyle(),
   });
@@ -422,6 +438,12 @@ class NeoThemeData with Diagnosticable {
   /// Default style of `NeoTimeline`.
   final NeoTimelineStyle timeline;
 
+  /// Default style of `NeoCardTile`.
+  final NeoCardTileStyle cardTile;
+
+  /// Default style of `NeoNotice`.
+  final NeoNoticeStyle notice;
+
   /// Default style of `NeoTooltip`.
   final NeoTooltipStyle tooltip;
 
@@ -469,6 +491,8 @@ class NeoThemeData with Diagnosticable {
     NeoTableStyle? table,
     NeoBarChartStyle? barChart,
     NeoTimelineStyle? timeline,
+    NeoCardTileStyle? cardTile,
+    NeoNoticeStyle? notice,
     NeoTooltipStyle? tooltip,
     NeoTimePickerStyle? timePicker,
   }) {
@@ -506,6 +530,8 @@ class NeoThemeData with Diagnosticable {
       table: table ?? this.table,
       barChart: barChart ?? this.barChart,
       timeline: timeline ?? this.timeline,
+      cardTile: cardTile ?? this.cardTile,
+      notice: notice ?? this.notice,
       tooltip: tooltip ?? this.tooltip,
       timePicker: timePicker ?? this.timePicker,
     );
@@ -556,6 +582,8 @@ class NeoThemeData with Diagnosticable {
       table: NeoTableStyle.lerp(a.table, b.table, t)!,
       barChart: NeoBarChartStyle.lerp(a.barChart, b.barChart, t)!,
       timeline: NeoTimelineStyle.lerp(a.timeline, b.timeline, t)!,
+      cardTile: NeoCardTileStyle.lerp(a.cardTile, b.cardTile, t)!,
+      notice: NeoNoticeStyle.lerp(a.notice, b.notice, t)!,
       tooltip: NeoTooltipStyle.lerp(a.tooltip, b.tooltip, t)!,
       timePicker: NeoTimePickerStyle.lerp(a.timePicker, b.timePicker, t)!,
     );
@@ -598,6 +626,8 @@ class NeoThemeData with Diagnosticable {
         other.table == table &&
         other.barChart == barChart &&
         other.timeline == timeline &&
+        other.cardTile == cardTile &&
+        other.notice == notice &&
         other.tooltip == tooltip &&
         other.timePicker == timePicker;
   }
@@ -637,6 +667,8 @@ class NeoThemeData with Diagnosticable {
     table,
     barChart,
     timeline,
+    cardTile,
+    notice,
     tooltip,
     timePicker,
   ]);
@@ -688,6 +720,8 @@ class NeoThemeData with Diagnosticable {
       ..add(DiagnosticsProperty<NeoTableStyle>('table', table))
       ..add(DiagnosticsProperty<NeoBarChartStyle>('barChart', barChart))
       ..add(DiagnosticsProperty<NeoTimelineStyle>('timeline', timeline))
+      ..add(DiagnosticsProperty<NeoCardTileStyle>('cardTile', cardTile))
+      ..add(DiagnosticsProperty<NeoNoticeStyle>('notice', notice))
       ..add(DiagnosticsProperty<NeoTooltipStyle>('tooltip', tooltip))
       ..add(DiagnosticsProperty<NeoTimePickerStyle>('timePicker', timePicker));
   }

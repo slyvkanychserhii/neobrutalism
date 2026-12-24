@@ -191,3 +191,11 @@
   upcoming, by the shape of their markers. Also `NeoTableStyle`,
   `NeoBarChartStyle` and `NeoTimelineStyle` (`NeoThemeData.table`,
   `.barChart` and `.timeline`).
+- `NeoCardTile`, after neo_ui's tile: a card in a row with a colored
+  leading block for a short code or an icon, the title in capitals over a
+  subtitle, and an arrow when it can be pressed; it lies flat otherwise.
+  Also `NeoCardTileStyle` (`NeoThemeData.cardTile`).
+- `NeoNotice`, after neo_ui's: a notice in the page's flow with a colored
+  icon block for its kind (info, tip, success, warning, danger), a title,
+  a message, an optional action and a close button. Also
+  `NeoNoticeStyle` (`NeoThemeData.notice`).

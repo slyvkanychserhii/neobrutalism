@@ -36,6 +36,16 @@ void main() {
     await tester.tap(find.text('CONTENT'));
     await tester.pumpAndSettle();
     expect(find.text('CARDS'), findsOneWidget);
+    await tester.ensureVisible(find.text('DEEP WORK'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('DEEP WORK'));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('Opened: Deep work'), findsOneWidget);
+    await tester.ensureVisible(find.bySemanticsLabel('Close'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.bySemanticsLabel('Close'));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('SHOW THE TIP AGAIN'), findsOneWidget);
     await tester.tap(find.textContaining('MUSIC'));
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.text('Filters: Design, Music'), findsOneWidget);
