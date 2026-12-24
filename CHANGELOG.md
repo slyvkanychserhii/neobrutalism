@@ -140,3 +140,13 @@
   its end, or above it; entries with icons, destructive (a red icon) or
   disabled; closed by a choice, a tap outside, back or Escape; keyboard
   focus on the entries. It looks like `NeoSelect`'s menu.
+- `NeoTimeField` and `NeoDurationField`, after neo_ui's time field: a
+  field that opens a bottom sheet of wheels, the picked number in an
+  accent frame. A time of day on the 24-hour clock (`NeoTimeOfDay`) or a
+  duration, as for a timer; `units` chooses the wheels (hours, minutes,
+  seconds), `minuteStep` and `secondStep` their steps, and `max` the
+  longest duration. Wheels turn by dragging, a tap on a number, the arrow
+  keys or a screen reader. Also `showNeoTimePicker`,
+  `showNeoDurationPicker`, `NeoTimePickerLabels`, `NeoTimePickerStyle`
+  (`NeoThemeData.timePicker`) and `NeoPickerField`, the field's box, for
+  pickers of your own.

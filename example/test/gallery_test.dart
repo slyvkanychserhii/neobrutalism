@@ -68,6 +68,20 @@ void main() {
     expect(find.text('Required'), findsNothing);
     expect(find.text('Not an email'), findsNothing);
 
+    // The timer: a minute more on its wheel.
+    await tester.ensureVisible(find.text('25 min'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('25 min'));
+    await tester.pumpAndSettle();
+    await tester.drag(
+      find.byType(ListWheelScrollView).first,
+      const Offset(0, -52),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('DONE'));
+    await tester.pumpAndSettle();
+    expect(find.text('26 min'), findsOneWidget);
+
     final phone = find.ancestor(
       of: find.text('Phone (Ukraine)'),
       matching: find.byType(NeoTextField),

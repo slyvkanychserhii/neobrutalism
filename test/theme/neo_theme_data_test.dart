@@ -36,6 +36,7 @@ void main() {
     progress: const NeoProgressStyle(height: 26),
     accordion: const NeoAccordionStyle(gap: 27),
     tooltip: const NeoTooltipStyle(margin: 28),
+    timePicker: const NeoTimePickerStyle(itemExtent: 29),
   );
 
   testValueClass(
@@ -72,6 +73,7 @@ void main() {
       progress: b.progress,
       accordion: b.accordion,
       tooltip: b.tooltip,
+      timePicker: b.timePicker,
     ),
     withField: {
       'colors': () => a.copyWith(colors: b.colors),
@@ -104,6 +106,7 @@ void main() {
       'progress': () => a.copyWith(progress: b.progress),
       'accordion': () => a.copyWith(accordion: b.accordion),
       'tooltip': () => a.copyWith(tooltip: b.tooltip),
+      'timePicker': () => a.copyWith(timePicker: b.timePicker),
     },
     lerp: NeoThemeData.lerp,
   );

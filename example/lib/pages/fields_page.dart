@@ -3,7 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'package:neobrutalism/neobrutalism.dart';
 import 'package:neobrutalism_example/widgets/section.dart';
 
-/// NeoTextField, NeoAutocomplete and NeoSelect.
+/// NeoTextField, NeoAutocomplete, NeoSelect and the time fields.
 class FieldsPage extends StatefulWidget {
   const FieldsPage({super.key});
 
@@ -26,6 +26,10 @@ class _FieldsPageState extends State<FieldsPage> {
   String? _city;
   String? _size = 'm';
   String? _plan;
+  NeoTimeOfDay? _wake = const NeoTimeOfDay(hour: 7, minute: 30);
+  NeoTimeOfDay? _alarm;
+  Duration _timer = const Duration(minutes: 25);
+  Duration _workout = const Duration(hours: 1, minutes: 15);
 
   @override
   void dispose() {
@@ -241,6 +245,50 @@ class _FieldsPageState extends State<FieldsPage> {
                   ? const Icon(NeoIcons.check)
                   : null,
               onChanged: (v) => setState(() => _card = v),
+            ),
+          ]),
+        ),
+        GallerySection(
+          'Time',
+          child: column([
+            NeoTimeField(
+              label: 'Wake up',
+              helper: 'Minutes in steps of 5',
+              value: _wake,
+              minuteStep: 5,
+              onChanged: (v) => setState(() => _wake = v),
+            ),
+            NeoTimeField(
+              label: 'Alarm, to the second',
+              hint: 'Not set',
+              value: _alarm,
+              units: const {
+                NeoTimeUnit.hours,
+                NeoTimeUnit.minutes,
+                NeoTimeUnit.seconds,
+              },
+              onChanged: (v) => setState(() => _alarm = v),
+            ),
+            NeoDurationField(
+              label: 'Timer',
+              helper: 'Minutes and seconds, up to 90 minutes',
+              value: _timer,
+              units: const {NeoTimeUnit.minutes, NeoTimeUnit.seconds},
+              max: const Duration(minutes: 90),
+              onChanged: (v) => setState(() => _timer = v),
+            ),
+            NeoDurationField(
+              label: 'Workout',
+              helper: 'Hours and minutes',
+              value: _workout,
+              units: const {NeoTimeUnit.hours, NeoTimeUnit.minutes},
+              minuteStep: 5,
+              onChanged: (v) => setState(() => _workout = v),
+            ),
+            const NeoTimeField(
+              label: 'Disabled',
+              value: NeoTimeOfDay(hour: 12),
+              onChanged: null,
             ),
           ]),
         ),

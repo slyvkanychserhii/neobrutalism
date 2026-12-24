@@ -439,3 +439,23 @@ not fit below. Its panel and entries are those of the shared menu
 icon is red while it rests, and takes the mark's color when hovered or
 focused. A choice is wrapped before it is returned, so a null value is
 told from closing with nothing chosen.
+
+## Implementation notes (time pickers)
+
+The time and duration fields follow neo_ui's time field: a box like a
+text field (`NeoPickerField`, shared with pickers to come) opens a bottom
+sheet of `ListWheelScrollView`s, three numbers high, the middle one in an
+accent frame. They live in `overlays/` as they open a sheet. Material's
+`TimeOfDay` is out of the core and has no seconds, so a time of day is a
+`NeoTimeOfDay`; a duration is a `Duration`. Both pickers are one sheet
+over a duration: a time of day is its time since midnight, every wheel
+goes round, and the hours are always there; a duration's first unit holds
+the whole of it in that unit (90 minutes without hours) and does not go
+round, and a pick past `max` turns the wheels back to it. The units are a
+`Set<NeoTimeUnit>` that must follow one another. Values between steps go
+down to a step. Each wheel takes the focus (the first one on opening):
+the arrow keys turn it and a ring shows around its frame in keyboard
+mode; a tap on the number above or below turns to it, a mouse can drag
+it, and a screen reader reads it as an adjustable with its caption. The
+texts are a `NeoTimePickerLabels`, English by default. The clock is
+24-hour only: an AM/PM wheel can come later.

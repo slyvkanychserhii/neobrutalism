@@ -26,6 +26,7 @@ import 'package:neobrutalism/src/theme/slider/neo_slider_style.dart';
 import 'package:neobrutalism/src/theme/switch/neo_switch_style.dart';
 import 'package:neobrutalism/src/theme/tabs/neo_tab_bar_style.dart';
 import 'package:neobrutalism/src/theme/text_field/neo_text_field_style.dart';
+import 'package:neobrutalism/src/theme/time_picker/neo_time_picker_style.dart';
 import 'package:neobrutalism/src/theme/toast/neo_toast_style.dart';
 import 'package:neobrutalism/src/theme/tooltip/neo_tooltip_style.dart';
 import 'package:neobrutalism/src/theme/top_bar/neo_top_bar_style.dart';
@@ -74,6 +75,7 @@ class NeoThemeData with Diagnosticable {
     NeoProgressStyle progress = const NeoProgressStyle(),
     NeoAccordionStyle accordion = const NeoAccordionStyle(),
     NeoTooltipStyle tooltip = const NeoTooltipStyle(),
+    NeoTimePickerStyle timePicker = const NeoTimePickerStyle(),
   }) {
     return NeoThemeData.raw(
       colors:
@@ -110,6 +112,7 @@ class NeoThemeData with Diagnosticable {
       progress: progress,
       accordion: accordion,
       tooltip: tooltip,
+      timePicker: timePicker,
     );
   }
 
@@ -145,6 +148,7 @@ class NeoThemeData with Diagnosticable {
     NeoProgressStyle progress = const NeoProgressStyle(),
     NeoAccordionStyle accordion = const NeoAccordionStyle(),
     NeoTooltipStyle tooltip = const NeoTooltipStyle(),
+    NeoTimePickerStyle timePicker = const NeoTimePickerStyle(),
   }) => NeoThemeData(
     palette: palette,
     metrics: metrics,
@@ -175,6 +179,7 @@ class NeoThemeData with Diagnosticable {
     progress: progress,
     accordion: accordion,
     tooltip: tooltip,
+    timePicker: timePicker,
   );
 
   /// A dark theme.
@@ -209,6 +214,7 @@ class NeoThemeData with Diagnosticable {
     NeoProgressStyle progress = const NeoProgressStyle(),
     NeoAccordionStyle accordion = const NeoAccordionStyle(),
     NeoTooltipStyle tooltip = const NeoTooltipStyle(),
+    NeoTimePickerStyle timePicker = const NeoTimePickerStyle(),
   }) => NeoThemeData(
     brightness: Brightness.dark,
     palette: palette,
@@ -240,6 +246,7 @@ class NeoThemeData with Diagnosticable {
     progress: progress,
     accordion: accordion,
     tooltip: tooltip,
+    timePicker: timePicker,
   );
 
   /// Creates a theme with every part given explicitly.
@@ -273,6 +280,7 @@ class NeoThemeData with Diagnosticable {
     this.progress = const NeoProgressStyle(),
     this.accordion = const NeoAccordionStyle(),
     this.tooltip = const NeoTooltipStyle(),
+    this.timePicker = const NeoTimePickerStyle(),
   });
 
   /// Semantic colors.
@@ -362,6 +370,9 @@ class NeoThemeData with Diagnosticable {
   /// Default style of `NeoTooltip`.
   final NeoTooltipStyle tooltip;
 
+  /// Default style of the time and duration pickers' wheels.
+  final NeoTimePickerStyle timePicker;
+
   /// Whether the theme is light or dark.
   Brightness get brightness => colors.brightness;
 
@@ -399,6 +410,7 @@ class NeoThemeData with Diagnosticable {
     NeoProgressStyle? progress,
     NeoAccordionStyle? accordion,
     NeoTooltipStyle? tooltip,
+    NeoTimePickerStyle? timePicker,
   }) {
     return NeoThemeData.raw(
       colors: colors ?? this.colors,
@@ -430,6 +442,7 @@ class NeoThemeData with Diagnosticable {
       progress: progress ?? this.progress,
       accordion: accordion ?? this.accordion,
       tooltip: tooltip ?? this.tooltip,
+      timePicker: timePicker ?? this.timePicker,
     );
   }
 
@@ -474,6 +487,7 @@ class NeoThemeData with Diagnosticable {
       progress: NeoProgressStyle.lerp(a.progress, b.progress, t)!,
       accordion: NeoAccordionStyle.lerp(a.accordion, b.accordion, t)!,
       tooltip: NeoTooltipStyle.lerp(a.tooltip, b.tooltip, t)!,
+      timePicker: NeoTimePickerStyle.lerp(a.timePicker, b.timePicker, t)!,
     );
   }
 
@@ -509,7 +523,8 @@ class NeoThemeData with Diagnosticable {
         other.avatar == avatar &&
         other.progress == progress &&
         other.accordion == accordion &&
-        other.tooltip == tooltip;
+        other.tooltip == tooltip &&
+        other.timePicker == timePicker;
   }
 
   @override
@@ -543,6 +558,7 @@ class NeoThemeData with Diagnosticable {
     progress,
     accordion,
     tooltip,
+    timePicker,
   ]);
 
   @override
@@ -587,6 +603,7 @@ class NeoThemeData with Diagnosticable {
       ..add(DiagnosticsProperty<NeoAvatarStyle>('avatar', avatar))
       ..add(DiagnosticsProperty<NeoProgressStyle>('progress', progress))
       ..add(DiagnosticsProperty<NeoAccordionStyle>('accordion', accordion))
-      ..add(DiagnosticsProperty<NeoTooltipStyle>('tooltip', tooltip));
+      ..add(DiagnosticsProperty<NeoTooltipStyle>('tooltip', tooltip))
+      ..add(DiagnosticsProperty<NeoTimePickerStyle>('timePicker', timePicker));
   }
 }
