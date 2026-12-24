@@ -21,6 +21,7 @@ class _TogglesPageState extends State<TogglesPage> {
   String _view = 'list';
   double _volume = 0.4;
   double _rating = 3;
+  NeoRangeValues _price = const NeoRangeValues(20, 60);
 
   bool? get _all => _chosen.isEmpty
       ? false
@@ -212,8 +213,31 @@ class _TogglesPageState extends State<TogglesPage> {
                   onChanged: (v) => setState(() => _rating = v),
                 ),
                 SizedBox(height: s.sm),
+                Text(
+                  'Price: \$${_price.start.round()} to \$${_price.end.round()}',
+                  style: caption,
+                ),
+                NeoRangeSlider(
+                  values: _price,
+                  max: 100,
+                  divisions: 20,
+                  startLabel: '\$${_price.start.round()}',
+                  endLabel: '\$${_price.end.round()}',
+                  minLabel: r'$0',
+                  maxLabel: r'$100',
+                  startSemanticLabel: 'Lowest price',
+                  endSemanticLabel: 'Highest price',
+                  semanticFormatterCallback: (v) => '\$${v.round()}',
+                  onChanged: (v) => setState(() => _price = v),
+                ),
+                SizedBox(height: s.sm),
                 Text('Disabled', style: caption),
                 const NeoSlider(value: 0.7, onChanged: null),
+                SizedBox(height: s.xs),
+                const NeoRangeSlider(
+                  values: NeoRangeValues(0.3, 0.7),
+                  onChanged: null,
+                ),
               ],
             ),
           ),

@@ -502,3 +502,17 @@ button: as the select's box, a tap focuses it and its ring shows while
 it has the focus however it got it (not only by the keyboard), and while
 its picker is open; the picker's route gives the focus back to it when
 it closes. A press on a focused box does not sink it, as on a text field.
+
+## Implementation notes (range slider)
+
+`NeoRangeSlider` shares `NeoSlider`'s style and pieces (`slider_core.dart`:
+the track painter, which now fills from one share of the track to
+another, the label over a held thumb, the labels of the ends, the
+defaults), and lays out the same way, so the two line up. Its values are
+a `NeoRangeValues`, Material's `RangeValues` being out of the core. A
+pointer takes the thumb nearer to it; where they meet, the one that can
+move toward it, so they never lock. A thumb is held back by the other:
+they may meet, not cross. Unlike the one-thumb slider, focus is per
+thumb: each is its own focusable, keyed so it keeps its focus when they
+are redrawn in another order (the last one moved on top), with its own
+keys and its own slider node for screen readers.

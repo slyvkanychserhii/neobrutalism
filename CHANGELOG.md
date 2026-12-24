@@ -169,3 +169,10 @@
   text field or a select: its focus ring shows while it has the focus,
   while its picker is open, and again when the picker closes; a press
   on a focused box does not sink it.
+- `NeoRangeSlider` and `NeoRangeValues`: a slider with two thumbs for a
+  range, filled between them, with the look of `NeoSlider`
+  (`NeoThemeData.slider`). A tap moves the nearer thumb, a drag moves it
+  along; the thumbs do not pass each other. Each thumb takes the focus
+  and the keys on its own and is read as a slider; `startLabel` and
+  `endLabel` show over a held thumb, `minLabel` and `maxLabel` under the
+  ends, and `divisions` snaps them to steps.

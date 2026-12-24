@@ -58,6 +58,14 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.text('Rating: 5 of 5'), findsOneWidget);
 
+    // The price: the end thumb to the end.
+    await tester.ensureVisible(find.byType(NeoRangeSlider).first);
+    await tester.pumpAndSettle();
+    final range = tester.getRect(find.byType(NeoRangeSlider).first);
+    await tester.tapAt(Offset(range.right - 22, range.top + 22));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text(r'Price: $20 to $100'), findsOneWidget);
+
     await tester.tap(find.text('FIELDS'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('CHECK'));

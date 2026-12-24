@@ -24,6 +24,7 @@ export 'src/components/picker_field/neo_picker_field.dart';
 export 'src/components/progress/neo_progress.dart';
 export 'src/components/segmented/neo_segmented_control.dart';
 export 'src/components/select/neo_select.dart';
+export 'src/components/slider/neo_range_slider.dart';
 export 'src/components/slider/neo_slider.dart';
 export 'src/components/tabs/neo_tab_bar.dart';
 export 'src/components/text_field/neo_mask_formatter.dart';

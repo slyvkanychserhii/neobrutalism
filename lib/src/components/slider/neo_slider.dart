@@ -5,10 +5,9 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
-import 'package:neobrutalism/src/components/toggle/toggle_core.dart';
+import 'package:neobrutalism/src/components/slider/slider_core.dart';
 import 'package:neobrutalism/src/primitives/neo_surface.dart';
 import 'package:neobrutalism/src/theme/neo_theme.dart';
-import 'package:neobrutalism/src/theme/neo_theme_data.dart';
 import 'package:neobrutalism/src/theme/slider/neo_slider_style.dart';
 import 'package:neobrutalism/src/theme/style_support.dart';
 
@@ -278,7 +277,7 @@ class _NeoSliderState extends State<NeoSlider> {
     final layers = NeoStyleLayers<NeoSliderStyle>([
       widget.style,
       neo.slider,
-      _defaults(neo),
+      neoSliderDefaults(neo),
     ]);
     final states = <WidgetState>{
       if (!_enabled) WidgetState.disabled,
@@ -334,9 +333,9 @@ class _NeoSliderState extends State<NeoSlider> {
                 width: _travel,
                 height: trackHeight,
                 child: CustomPaint(
-                  painter: _TrackPainter(
-                    fill: t,
-                    fromEnd: rtl,
+                  painter: NeoSliderTrackPainter(
+                    from: rtl ? t : 0,
+                    to: rtl ? 1 : t,
                     divisions: widget.divisions,
                     tickColor: layers.resolve((s) => s.tickColor, states),
                     activeTickColor: layers.resolve(
@@ -378,34 +377,11 @@ class _NeoSliderState extends State<NeoSlider> {
               if (label != null && states.contains(WidgetState.pressed))
                 Positioned(
                   left: t * _travel + boxLeft + _thumbHalf,
-                  top: boxTop - _labelGap,
-                  child: IgnorePointer(
-                    // Its middle over the thumb's, its bottom above it.
-                    child: FractionalTranslation(
-                      translation: const Offset(-0.5, -1),
-                      child: NeoSurface(
-                        color: layers.value((s) => s.valueIndicatorColor),
-                        borderColor: border,
-                        borderWidth: borderWidth,
-                        radius: radius,
-                        shadowOffset: Offset.zero,
-                        padding: EdgeInsets.symmetric(
-                          horizontal: neo.spacing.xs,
-                          vertical: neo.spacing.xxs,
-                        ),
-                        child: Text(
-                          label,
-                          maxLines: 1,
-                          style: layers
-                              .value((s) => s.valueIndicatorTextStyle)
-                              .copyWith(
-                                color: layers.value(
-                                  (s) => s.valueIndicatorTextColor,
-                                ),
-                              ),
-                        ),
-                      ),
-                    ),
+                  top: boxTop - neoSliderLabelGap,
+                  child: NeoSliderValueLabel(
+                    text: label,
+                    style: layers,
+                    borderColor: border,
                   ),
                 ),
             ],
@@ -437,35 +413,15 @@ class _NeoSliderState extends State<NeoSlider> {
         final rangeStyle = layers
             .value((s) => s.rangeLabelTextStyle)
             .copyWith(color: layers.resolve((s) => s.rangeLabelColor, states));
-        return SizedBox(
+        return neoSliderWithEndLabels(
+          context: context,
+          track: track,
           width: width.toDouble(),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              track,
-              Padding(
-                padding: EdgeInsets.only(
-                  left: trackLeft,
-                  right: math.max(0, width - trackLeft - _travel).toDouble(),
-                ),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(child: Text(minLabel ?? '', style: rangeStyle)),
-                    SizedBox(width: neo.spacing.xs),
-                    Expanded(
-                      child: Text(
-                        maxLabel ?? '',
-                        style: rangeStyle,
-                        textAlign: TextAlign.end,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
+          trackLeft: trackLeft,
+          travel: _travel,
+          minLabel: minLabel,
+          maxLabel: maxLabel,
+          style: rangeStyle,
         );
       },
     );
@@ -549,116 +505,4 @@ class _Home extends Intent {
 
 class _End extends Intent {
   const _End();
-}
-
-/// The track: a bordered bar filled up to [fill] of its length, from its
-/// start (or its end, with [fromEnd]).
-class _TrackPainter extends CustomPainter {
-  const _TrackPainter({
-    required this.fill,
-    required this.fromEnd,
-    required this.divisions,
-    required this.tickColor,
-    required this.activeTickColor,
-    required this.tickWidth,
-    required this.color,
-    required this.activeColor,
-    required this.borderColor,
-    required this.borderWidth,
-    required this.radius,
-  });
-
-  final double fill;
-  final bool fromEnd;
-  final int? divisions;
-  final Color tickColor;
-  final Color activeTickColor;
-  final double tickWidth;
-  final Color color;
-  final Color activeColor;
-  final Color borderColor;
-  final double borderWidth;
-  final double radius;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final outer = RRect.fromRectAndRadius(
-      Offset.zero & size,
-      Radius.circular(radius),
-    );
-    final inner = outer.deflate(borderWidth);
-    canvas
-      ..drawRRect(outer, Paint()..color = borderColor)
-      ..drawRRect(inner, Paint()..color = color)
-      ..save()
-      ..clipRRect(inner);
-    final filled = size.width * fill;
-    final rect = fromEnd
-        ? Rect.fromLTRB(size.width - filled, 0, size.width, size.height)
-        : Rect.fromLTRB(0, 0, filled, size.height);
-    canvas.drawRect(rect, Paint()..color = activeColor);
-    // A mark at each step between the ends, unless they would crowd.
-    final divisions = this.divisions;
-    if (divisions != null && size.width / divisions >= _minTickSpacing) {
-      for (var i = 1; i < divisions; i++) {
-        final x = size.width * i / divisions;
-        final active = fromEnd ? x >= size.width - filled : x <= filled;
-        canvas.drawRect(
-          Rect.fromCenter(
-            center: Offset(x, size.height / 2),
-            width: tickWidth,
-            height: inner.height,
-          ),
-          Paint()..color = active ? activeTickColor : tickColor,
-        );
-      }
-    }
-    canvas.restore();
-  }
-
-  @override
-  bool shouldRepaint(_TrackPainter old) =>
-      old.fill != fill ||
-      old.fromEnd != fromEnd ||
-      old.divisions != divisions ||
-      old.tickColor != tickColor ||
-      old.activeTickColor != activeTickColor ||
-      old.tickWidth != tickWidth ||
-      old.color != color ||
-      old.activeColor != activeColor ||
-      old.borderColor != borderColor ||
-      old.borderWidth != borderWidth ||
-      old.radius != radius;
-}
-
-/// The least space between two step marks; closer, they are left out.
-const double _minTickSpacing = 8;
-
-/// The gap between the thumb and the label above it.
-const double _labelGap = 8;
-
-NeoSliderStyle _defaults(NeoThemeData neo) {
-  final c = neo.colors;
-  final m = neo.metrics;
-  return NeoSliderStyle(
-    trackColor: EnabledOr(c.surface, c.disabled),
-    activeTrackColor: EnabledOr(c.primary, c.onDisabled),
-    tickColor: EnabledOr(c.border, c.onDisabled),
-    activeTickColor: EnabledOr(c.onPrimary, c.disabled),
-    thumbColor: EnabledOr(c.accent, c.disabled),
-    borderColor: EnabledOr(c.border, c.onDisabled),
-    shadowColor: WidgetStatePropertyAll(c.shadow),
-    shadowOffset: neoToggleShadow(neo),
-    // The label is the dark (light, in the dark theme) inverse of the page.
-    valueIndicatorColor: c.inverse,
-    valueIndicatorTextColor: c.onInverse,
-    valueIndicatorTextStyle: neo.typography.button,
-    rangeLabelColor: EnabledOr(c.onSurfaceMuted, c.onDisabled),
-    rangeLabelTextStyle: neo.typography.caption,
-    borderWidth: m.borderWidth,
-    radius: m.radius,
-    // The thumb is the kit's 32 px square, as on a checkbox.
-    trackHeight: 16,
-    thumbSize: 32,
-  );
 }
