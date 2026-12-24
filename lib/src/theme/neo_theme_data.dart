@@ -8,6 +8,7 @@ import 'package:neobrutalism/src/foundation/neo_typography.dart';
 import 'package:neobrutalism/src/theme/accordion/neo_accordion_style.dart';
 import 'package:neobrutalism/src/theme/avatar/neo_avatar_style.dart';
 import 'package:neobrutalism/src/theme/badge/neo_badge_style.dart';
+import 'package:neobrutalism/src/theme/bar_chart/neo_bar_chart_style.dart';
 import 'package:neobrutalism/src/theme/button/neo_button_theme.dart';
 import 'package:neobrutalism/src/theme/calendar/neo_calendar_style.dart';
 import 'package:neobrutalism/src/theme/card/neo_card_style.dart';
@@ -26,9 +27,11 @@ import 'package:neobrutalism/src/theme/sheet/neo_sheet_style.dart';
 import 'package:neobrutalism/src/theme/slider/neo_slider_style.dart';
 import 'package:neobrutalism/src/theme/stepper/neo_stepper_style.dart';
 import 'package:neobrutalism/src/theme/switch/neo_switch_style.dart';
+import 'package:neobrutalism/src/theme/table/neo_table_style.dart';
 import 'package:neobrutalism/src/theme/tabs/neo_tab_bar_style.dart';
 import 'package:neobrutalism/src/theme/text_field/neo_text_field_style.dart';
 import 'package:neobrutalism/src/theme/time_picker/neo_time_picker_style.dart';
+import 'package:neobrutalism/src/theme/timeline/neo_timeline_style.dart';
 import 'package:neobrutalism/src/theme/toast/neo_toast_style.dart';
 import 'package:neobrutalism/src/theme/tooltip/neo_tooltip_style.dart';
 import 'package:neobrutalism/src/theme/top_bar/neo_top_bar_style.dart';
@@ -78,6 +81,9 @@ class NeoThemeData with Diagnosticable {
     NeoAccordionStyle accordion = const NeoAccordionStyle(),
     NeoCalendarStyle calendar = const NeoCalendarStyle(),
     NeoStepperStyle stepper = const NeoStepperStyle(),
+    NeoTableStyle table = const NeoTableStyle(),
+    NeoBarChartStyle barChart = const NeoBarChartStyle(),
+    NeoTimelineStyle timeline = const NeoTimelineStyle(),
     NeoTooltipStyle tooltip = const NeoTooltipStyle(),
     NeoTimePickerStyle timePicker = const NeoTimePickerStyle(),
   }) {
@@ -117,6 +123,9 @@ class NeoThemeData with Diagnosticable {
       accordion: accordion,
       calendar: calendar,
       stepper: stepper,
+      table: table,
+      barChart: barChart,
+      timeline: timeline,
       tooltip: tooltip,
       timePicker: timePicker,
     );
@@ -155,6 +164,9 @@ class NeoThemeData with Diagnosticable {
     NeoAccordionStyle accordion = const NeoAccordionStyle(),
     NeoCalendarStyle calendar = const NeoCalendarStyle(),
     NeoStepperStyle stepper = const NeoStepperStyle(),
+    NeoTableStyle table = const NeoTableStyle(),
+    NeoBarChartStyle barChart = const NeoBarChartStyle(),
+    NeoTimelineStyle timeline = const NeoTimelineStyle(),
     NeoTooltipStyle tooltip = const NeoTooltipStyle(),
     NeoTimePickerStyle timePicker = const NeoTimePickerStyle(),
   }) => NeoThemeData(
@@ -188,6 +200,9 @@ class NeoThemeData with Diagnosticable {
     accordion: accordion,
     calendar: calendar,
     stepper: stepper,
+    table: table,
+    barChart: barChart,
+    timeline: timeline,
     tooltip: tooltip,
     timePicker: timePicker,
   );
@@ -225,6 +240,9 @@ class NeoThemeData with Diagnosticable {
     NeoAccordionStyle accordion = const NeoAccordionStyle(),
     NeoCalendarStyle calendar = const NeoCalendarStyle(),
     NeoStepperStyle stepper = const NeoStepperStyle(),
+    NeoTableStyle table = const NeoTableStyle(),
+    NeoBarChartStyle barChart = const NeoBarChartStyle(),
+    NeoTimelineStyle timeline = const NeoTimelineStyle(),
     NeoTooltipStyle tooltip = const NeoTooltipStyle(),
     NeoTimePickerStyle timePicker = const NeoTimePickerStyle(),
   }) => NeoThemeData(
@@ -259,6 +277,9 @@ class NeoThemeData with Diagnosticable {
     accordion: accordion,
     calendar: calendar,
     stepper: stepper,
+    table: table,
+    barChart: barChart,
+    timeline: timeline,
     tooltip: tooltip,
     timePicker: timePicker,
   );
@@ -295,6 +316,9 @@ class NeoThemeData with Diagnosticable {
     this.accordion = const NeoAccordionStyle(),
     this.calendar = const NeoCalendarStyle(),
     this.stepper = const NeoStepperStyle(),
+    this.table = const NeoTableStyle(),
+    this.barChart = const NeoBarChartStyle(),
+    this.timeline = const NeoTimelineStyle(),
     this.tooltip = const NeoTooltipStyle(),
     this.timePicker = const NeoTimePickerStyle(),
   });
@@ -389,6 +413,15 @@ class NeoThemeData with Diagnosticable {
   /// Default style of `NeoStepper`.
   final NeoStepperStyle stepper;
 
+  /// Default style of `NeoTable`.
+  final NeoTableStyle table;
+
+  /// Default style of `NeoBarChart`.
+  final NeoBarChartStyle barChart;
+
+  /// Default style of `NeoTimeline`.
+  final NeoTimelineStyle timeline;
+
   /// Default style of `NeoTooltip`.
   final NeoTooltipStyle tooltip;
 
@@ -433,6 +466,9 @@ class NeoThemeData with Diagnosticable {
     NeoAccordionStyle? accordion,
     NeoCalendarStyle? calendar,
     NeoStepperStyle? stepper,
+    NeoTableStyle? table,
+    NeoBarChartStyle? barChart,
+    NeoTimelineStyle? timeline,
     NeoTooltipStyle? tooltip,
     NeoTimePickerStyle? timePicker,
   }) {
@@ -467,6 +503,9 @@ class NeoThemeData with Diagnosticable {
       accordion: accordion ?? this.accordion,
       calendar: calendar ?? this.calendar,
       stepper: stepper ?? this.stepper,
+      table: table ?? this.table,
+      barChart: barChart ?? this.barChart,
+      timeline: timeline ?? this.timeline,
       tooltip: tooltip ?? this.tooltip,
       timePicker: timePicker ?? this.timePicker,
     );
@@ -514,6 +553,9 @@ class NeoThemeData with Diagnosticable {
       accordion: NeoAccordionStyle.lerp(a.accordion, b.accordion, t)!,
       calendar: NeoCalendarStyle.lerp(a.calendar, b.calendar, t)!,
       stepper: NeoStepperStyle.lerp(a.stepper, b.stepper, t)!,
+      table: NeoTableStyle.lerp(a.table, b.table, t)!,
+      barChart: NeoBarChartStyle.lerp(a.barChart, b.barChart, t)!,
+      timeline: NeoTimelineStyle.lerp(a.timeline, b.timeline, t)!,
       tooltip: NeoTooltipStyle.lerp(a.tooltip, b.tooltip, t)!,
       timePicker: NeoTimePickerStyle.lerp(a.timePicker, b.timePicker, t)!,
     );
@@ -553,6 +595,9 @@ class NeoThemeData with Diagnosticable {
         other.accordion == accordion &&
         other.calendar == calendar &&
         other.stepper == stepper &&
+        other.table == table &&
+        other.barChart == barChart &&
+        other.timeline == timeline &&
         other.tooltip == tooltip &&
         other.timePicker == timePicker;
   }
@@ -589,6 +634,9 @@ class NeoThemeData with Diagnosticable {
     accordion,
     calendar,
     stepper,
+    table,
+    barChart,
+    timeline,
     tooltip,
     timePicker,
   ]);
@@ -637,6 +685,9 @@ class NeoThemeData with Diagnosticable {
       ..add(DiagnosticsProperty<NeoAccordionStyle>('accordion', accordion))
       ..add(DiagnosticsProperty<NeoCalendarStyle>('calendar', calendar))
       ..add(DiagnosticsProperty<NeoStepperStyle>('stepper', stepper))
+      ..add(DiagnosticsProperty<NeoTableStyle>('table', table))
+      ..add(DiagnosticsProperty<NeoBarChartStyle>('barChart', barChart))
+      ..add(DiagnosticsProperty<NeoTimelineStyle>('timeline', timeline))
       ..add(DiagnosticsProperty<NeoTooltipStyle>('tooltip', tooltip))
       ..add(DiagnosticsProperty<NeoTimePickerStyle>('timePicker', timePicker));
   }

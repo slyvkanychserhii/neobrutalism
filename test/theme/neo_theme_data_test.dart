@@ -39,6 +39,9 @@ void main() {
     timePicker: const NeoTimePickerStyle(itemExtent: 29),
     calendar: const NeoCalendarStyle(gap: 30),
     stepper: const NeoStepperStyle(gap: 31),
+    table: const NeoTableStyle(minRowHeight: 32),
+    barChart: const NeoBarChartStyle(barSpacing: 33),
+    timeline: const NeoTimelineStyle(gap: 34),
   );
 
   testValueClass(
@@ -78,6 +81,9 @@ void main() {
       timePicker: b.timePicker,
       calendar: b.calendar,
       stepper: b.stepper,
+      table: b.table,
+      barChart: b.barChart,
+      timeline: b.timeline,
     ),
     withField: {
       'colors': () => a.copyWith(colors: b.colors),
@@ -113,6 +119,9 @@ void main() {
       'timePicker': () => a.copyWith(timePicker: b.timePicker),
       'calendar': () => a.copyWith(calendar: b.calendar),
       'stepper': () => a.copyWith(stepper: b.stepper),
+      'table': () => a.copyWith(table: b.table),
+      'barChart': () => a.copyWith(barChart: b.barChart),
+      'timeline': () => a.copyWith(timeline: b.timeline),
     },
     lerp: NeoThemeData.lerp,
   );

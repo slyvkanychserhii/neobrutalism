@@ -531,3 +531,28 @@ steps from the last value it gave, not the widget's, as the parent may
 not have rebuilt yet. The value has its own adjustable node for screen
 readers, besides the buttons; with either button focused, the up and
 down arrow keys step too.
+
+## Implementation notes (table, bar chart, timeline)
+
+The three follow neo_ui's. `NeoTable` is a Flutter `Table` in a bordered
+box with a small shadow. A non-numeric column's width is flexible but
+never under its longest word, so text wraps between words; a numeric one
+is as wide as its figures, which are of one width and lined up at the
+end. The table does not sort its rows: a header given `onSort` is a
+button that reports the column and the new direction, ascending first,
+and the caller sorts. Hovered or pressed, such a header turns primary,
+not the accent, which is the dark theme's inverse already; its focus
+ring takes the header's text color for the same reason. The header's
+semantics are merged into one node, a header and a button with the
+sort order as its value.
+
+`NeoBarChart` sizes the bars to the room left under the values, the
+tallest or `maxValue` reaching its top, and a zero shows as a bar of the
+border's width. Its texts grow with the text scale only to 1.3 times,
+so that a chart keeps its shape. Each bar is read as its label and
+value.
+
+`NeoTimeline`'s markers keep room beside them for the current marker's
+shadow, so that the line and the texts line up from step to step; the
+current marker's arrow turns for right to left. Each step is one node,
+read with its state in `stateLabels`' words.

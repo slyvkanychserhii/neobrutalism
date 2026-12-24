@@ -182,3 +182,12 @@
   and `step` bound and size the steps; a held button repeats; the arrow
   keys step it; screen readers read it as an adjustable value. Also
   `NeoStepperStyle` (`NeoThemeData.stepper`).
+- `NeoTable`, `NeoBarChart` and `NeoTimeline`, after neo_ui's. The table
+  has a header in the inverse colors that sorts by a column when given
+  `onSort`, rows in two alternating fills, numeric columns lined up at the
+  end, and words never broken; `scrollable` makes it scroll sideways. The
+  bar chart shows a short series of bars with their values and labels,
+  one of them highlighted. The timeline lists steps done, current and
+  upcoming, by the shape of their markers. Also `NeoTableStyle`,
+  `NeoBarChartStyle` and `NeoTimelineStyle` (`NeoThemeData.table`,
+  `.barChart` and `.timeline`).

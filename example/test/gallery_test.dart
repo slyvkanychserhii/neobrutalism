@@ -254,6 +254,16 @@ void main() {
       find.text('Send it back within 30 days, no questions.'),
       findsOneWidget,
     );
+    // The table: sorted by minutes, most first; Task sorts by name.
+    await tester.ensureVisible(find.text('TASK'));
+    await tester.pump(const Duration(milliseconds: 300));
+    double top(String text) => tester.getTopLeft(find.text(text)).dy;
+    expect(top('Write the report'), lessThan(top('Call mum')));
+    await tester.tap(find.text('TASK'));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(top('Call mum'), lessThan(top('Write the report')));
+    expect(find.bySemanticsLabel('Th: 6'), findsOneWidget);
+    expect(find.text('Goals for the year'), findsOneWidget);
     await tester.drag(find.byType(Scrollable).first, const Offset(0, 5000));
     await tester.pump(const Duration(milliseconds: 300));
 

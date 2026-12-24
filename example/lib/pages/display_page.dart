@@ -3,7 +3,8 @@ import 'package:neobrutalism/neobrutalism.dart';
 import 'package:neobrutalism_example/widgets/section.dart';
 
 /// NeoListTile, NeoListGroup, NeoAvatar, NeoProgressBar,
-/// NeoStepsProgress, NeoSpinner, NeoAccordion and NeoTooltip.
+/// NeoStepsProgress, NeoSpinner, NeoAccordion, NeoTooltip, NeoTable,
+/// NeoBarChart and NeoTimeline.
 class DisplayPage extends StatefulWidget {
   const DisplayPage({super.key});
 
@@ -17,6 +18,16 @@ class _DisplayPageState extends State<DisplayPage> {
   int _step = 1;
 
   static const _steps = 4;
+
+  static const _tasks = [
+    ('Write the report', 'Work', 90),
+    ('Run', 'Health', 45),
+    ('Call mum', 'Family', 15),
+    ('Read', 'Growth', 30),
+  ];
+
+  int _sortColumn = 2;
+  bool _ascending = false;
 
   @override
   Widget build(BuildContext context) {
@@ -238,6 +249,71 @@ class _DisplayPageState extends State<DisplayPage> {
               Text(
                 'Rest the mouse on a button, or press and hold it',
                 style: caption,
+              ),
+            ],
+          ),
+        ),
+        GallerySection(
+          'Data',
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              NeoTable(
+                columns: const [
+                  NeoTableColumn(label: 'Task', flex: 1.4),
+                  NeoTableColumn(label: 'Area'),
+                  NeoTableColumn(label: 'Min', numeric: true),
+                ],
+                rows: [
+                  for (final (task, area, minutes)
+                      in [..._tasks]..sort((a, b) {
+                        final order = switch (_sortColumn) {
+                          0 => a.$1.compareTo(b.$1),
+                          1 => a.$2.compareTo(b.$2),
+                          _ => a.$3.compareTo(b.$3),
+                        };
+                        return _ascending ? order : -order;
+                      }))
+                    NeoTableRow.text([task, area, '$minutes']),
+                ],
+                sortColumn: _sortColumn,
+                sortAscending: _ascending,
+                onSort: (column, {required ascending}) => setState(() {
+                  _sortColumn = column;
+                  _ascending = ascending;
+                }),
+              ),
+              SizedBox(height: s.lg),
+              const NeoCard(
+                child: NeoBarChart(
+                  semanticLabel: 'Tasks done this week',
+                  bars: [
+                    NeoBar(label: 'Mo', value: 3),
+                    NeoBar(label: 'Tu', value: 5),
+                    NeoBar(label: 'We', value: 2),
+                    NeoBar(label: 'Th', value: 6, highlight: true),
+                    NeoBar(label: 'Fr', value: 0),
+                    NeoBar(label: 'Sa', value: 4),
+                    NeoBar(label: 'Su', value: 1),
+                  ],
+                ),
+              ),
+              SizedBox(height: s.lg),
+              const NeoTimeline(
+                items: [
+                  NeoTimelineItem(
+                    title: 'Wheel of life',
+                    subtitle: 'March 2',
+                    state: NeoTimelineState.done,
+                  ),
+                  NeoTimelineItem(
+                    title: 'Goals for the year',
+                    subtitle: 'Three at most',
+                    state: NeoTimelineState.current,
+                  ),
+                  NeoTimelineItem(title: 'Plan the week'),
+                  NeoTimelineItem(title: 'Review on Sunday'),
+                ],
               ),
             ],
           ),
