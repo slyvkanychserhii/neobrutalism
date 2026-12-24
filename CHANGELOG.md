@@ -199,3 +199,9 @@
   icon block for its kind (info, tip, success, warning, danger), a title,
   a message, an optional action and a close button. Also
   `NeoNoticeStyle` (`NeoThemeData.notice`).
+- `NeoWizard`, a form in steps: a `NeoStepIndicator` at the top, the
+  current step's content, and back and next buttons, the last one
+  finishing; a step can keep next off until it is filled in, and a done
+  step's marker goes back to it. `NeoStepIndicator` is the row of
+  numbered markers on its own. Also `NeoStepIndicatorStyle`
+  (`NeoThemeData.stepIndicator`).

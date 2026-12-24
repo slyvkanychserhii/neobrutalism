@@ -37,6 +37,7 @@ import 'package:neobrutalism/src/theme/timeline/neo_timeline_style.dart';
 import 'package:neobrutalism/src/theme/toast/neo_toast_style.dart';
 import 'package:neobrutalism/src/theme/tooltip/neo_tooltip_style.dart';
 import 'package:neobrutalism/src/theme/top_bar/neo_top_bar_style.dart';
+import 'package:neobrutalism/src/theme/wizard/neo_step_indicator_style.dart';
 
 /// Everything that defines the look of the kit: colors, metrics, spacing,
 /// typography, motion and component themes.
@@ -88,6 +89,7 @@ class NeoThemeData with Diagnosticable {
     NeoTimelineStyle timeline = const NeoTimelineStyle(),
     NeoCardTileStyle cardTile = const NeoCardTileStyle(),
     NeoNoticeStyle notice = const NeoNoticeStyle(),
+    NeoStepIndicatorStyle stepIndicator = const NeoStepIndicatorStyle(),
     NeoTooltipStyle tooltip = const NeoTooltipStyle(),
     NeoTimePickerStyle timePicker = const NeoTimePickerStyle(),
   }) {
@@ -132,6 +134,7 @@ class NeoThemeData with Diagnosticable {
       timeline: timeline,
       cardTile: cardTile,
       notice: notice,
+      stepIndicator: stepIndicator,
       tooltip: tooltip,
       timePicker: timePicker,
     );
@@ -175,6 +178,7 @@ class NeoThemeData with Diagnosticable {
     NeoTimelineStyle timeline = const NeoTimelineStyle(),
     NeoCardTileStyle cardTile = const NeoCardTileStyle(),
     NeoNoticeStyle notice = const NeoNoticeStyle(),
+    NeoStepIndicatorStyle stepIndicator = const NeoStepIndicatorStyle(),
     NeoTooltipStyle tooltip = const NeoTooltipStyle(),
     NeoTimePickerStyle timePicker = const NeoTimePickerStyle(),
   }) => NeoThemeData(
@@ -213,6 +217,7 @@ class NeoThemeData with Diagnosticable {
     timeline: timeline,
     cardTile: cardTile,
     notice: notice,
+    stepIndicator: stepIndicator,
     tooltip: tooltip,
     timePicker: timePicker,
   );
@@ -255,6 +260,7 @@ class NeoThemeData with Diagnosticable {
     NeoTimelineStyle timeline = const NeoTimelineStyle(),
     NeoCardTileStyle cardTile = const NeoCardTileStyle(),
     NeoNoticeStyle notice = const NeoNoticeStyle(),
+    NeoStepIndicatorStyle stepIndicator = const NeoStepIndicatorStyle(),
     NeoTooltipStyle tooltip = const NeoTooltipStyle(),
     NeoTimePickerStyle timePicker = const NeoTimePickerStyle(),
   }) => NeoThemeData(
@@ -294,6 +300,7 @@ class NeoThemeData with Diagnosticable {
     timeline: timeline,
     cardTile: cardTile,
     notice: notice,
+    stepIndicator: stepIndicator,
     tooltip: tooltip,
     timePicker: timePicker,
   );
@@ -335,6 +342,7 @@ class NeoThemeData with Diagnosticable {
     this.timeline = const NeoTimelineStyle(),
     this.cardTile = const NeoCardTileStyle(),
     this.notice = const NeoNoticeStyle(),
+    this.stepIndicator = const NeoStepIndicatorStyle(),
     this.tooltip = const NeoTooltipStyle(),
     this.timePicker = const NeoTimePickerStyle(),
   });
@@ -444,6 +452,9 @@ class NeoThemeData with Diagnosticable {
   /// Default style of `NeoNotice`.
   final NeoNoticeStyle notice;
 
+  /// Default style of `NeoStepIndicator` and `NeoWizard`.
+  final NeoStepIndicatorStyle stepIndicator;
+
   /// Default style of `NeoTooltip`.
   final NeoTooltipStyle tooltip;
 
@@ -493,6 +504,7 @@ class NeoThemeData with Diagnosticable {
     NeoTimelineStyle? timeline,
     NeoCardTileStyle? cardTile,
     NeoNoticeStyle? notice,
+    NeoStepIndicatorStyle? stepIndicator,
     NeoTooltipStyle? tooltip,
     NeoTimePickerStyle? timePicker,
   }) {
@@ -532,6 +544,7 @@ class NeoThemeData with Diagnosticable {
       timeline: timeline ?? this.timeline,
       cardTile: cardTile ?? this.cardTile,
       notice: notice ?? this.notice,
+      stepIndicator: stepIndicator ?? this.stepIndicator,
       tooltip: tooltip ?? this.tooltip,
       timePicker: timePicker ?? this.timePicker,
     );
@@ -584,6 +597,11 @@ class NeoThemeData with Diagnosticable {
       timeline: NeoTimelineStyle.lerp(a.timeline, b.timeline, t)!,
       cardTile: NeoCardTileStyle.lerp(a.cardTile, b.cardTile, t)!,
       notice: NeoNoticeStyle.lerp(a.notice, b.notice, t)!,
+      stepIndicator: NeoStepIndicatorStyle.lerp(
+        a.stepIndicator,
+        b.stepIndicator,
+        t,
+      )!,
       tooltip: NeoTooltipStyle.lerp(a.tooltip, b.tooltip, t)!,
       timePicker: NeoTimePickerStyle.lerp(a.timePicker, b.timePicker, t)!,
     );
@@ -628,6 +646,7 @@ class NeoThemeData with Diagnosticable {
         other.timeline == timeline &&
         other.cardTile == cardTile &&
         other.notice == notice &&
+        other.stepIndicator == stepIndicator &&
         other.tooltip == tooltip &&
         other.timePicker == timePicker;
   }
@@ -669,6 +688,7 @@ class NeoThemeData with Diagnosticable {
     timeline,
     cardTile,
     notice,
+    stepIndicator,
     tooltip,
     timePicker,
   ]);
@@ -722,6 +742,12 @@ class NeoThemeData with Diagnosticable {
       ..add(DiagnosticsProperty<NeoTimelineStyle>('timeline', timeline))
       ..add(DiagnosticsProperty<NeoCardTileStyle>('cardTile', cardTile))
       ..add(DiagnosticsProperty<NeoNoticeStyle>('notice', notice))
+      ..add(
+        DiagnosticsProperty<NeoStepIndicatorStyle>(
+          'stepIndicator',
+          stepIndicator,
+        ),
+      )
       ..add(DiagnosticsProperty<NeoTooltipStyle>('tooltip', tooltip))
       ..add(DiagnosticsProperty<NeoTimePickerStyle>('timePicker', timePicker));
   }

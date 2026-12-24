@@ -223,7 +223,13 @@ void main() {
     expect(find.text('Duplicate'), findsOneWidget);
     await tester.pumpAndSettle(const Duration(seconds: 10));
     expect(find.text('Duplicate'), findsNothing);
-    expect(find.text('3'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(NeoNavigationBar),
+        matching: find.text('3'),
+      ),
+      findsOneWidget,
+    );
     await tester.tap(
       find.descendant(
         of: find.byType(NeoNavigationBar),
@@ -238,13 +244,47 @@ void main() {
       1,
     );
     // The badge stays on the current destination.
-    expect(find.text('3'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(NeoNavigationBar),
+        matching: find.text('3'),
+      ),
+      findsOneWidget,
+    );
     await tester.tap(find.text('REVIEWS'));
     await tester.pumpAndSettle();
     expect(find.text('Five stars: sits like a brick.'), findsOneWidget);
     await tester.tap(find.text('FEBRUARY'));
     await tester.pumpAndSettle();
     expect(find.text('Month: February'), findsOneWidget);
+
+    // The wizard: a name, the Pro plan, sign up.
+    Finder label(String text) => find.descendant(
+      of: find.byType(NeoButton),
+      matching: find.textContaining(
+        RegExp(text, caseSensitive: false),
+        findRichText: true,
+      ),
+    );
+    await tester.ensureVisible(find.text('Your name'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.descendant(
+        of: find.byType(NeoWizard),
+        matching: find.byType(EditableText),
+      ),
+      'Ada',
+    );
+    await tester.pump();
+    await tester.tap(label('Next'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('PRO'));
+    await tester.tap(label('Next'));
+    await tester.pumpAndSettle();
+    expect(find.text('Sign up as Ada on the Pro plan.'), findsOneWidget);
+    await tester.tap(label('Sign up'));
+    await tester.pumpAndSettle();
+    expect(find.text('Welcome, Ada: the Pro plan is yours.'), findsOneWidget);
 
     // The spinner and the sliding bar run for ever: no settling here.
     await tester.tap(find.text('DISPLAY'));

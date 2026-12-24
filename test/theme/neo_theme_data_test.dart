@@ -44,6 +44,7 @@ void main() {
     timeline: const NeoTimelineStyle(gap: 34),
     cardTile: const NeoCardTileStyle(leadingWidth: 35),
     notice: const NeoNoticeStyle(gap: 36),
+    stepIndicator: const NeoStepIndicatorStyle(titleGap: 37),
   );
 
   testValueClass(
@@ -88,6 +89,7 @@ void main() {
       timeline: b.timeline,
       cardTile: b.cardTile,
       notice: b.notice,
+      stepIndicator: b.stepIndicator,
     ),
     withField: {
       'colors': () => a.copyWith(colors: b.colors),
@@ -128,6 +130,7 @@ void main() {
       'timeline': () => a.copyWith(timeline: b.timeline),
       'cardTile': () => a.copyWith(cardTile: b.cardTile),
       'notice': () => a.copyWith(notice: b.notice),
+      'stepIndicator': () => a.copyWith(stepIndicator: b.stepIndicator),
     },
     lerp: NeoThemeData.lerp,
   );

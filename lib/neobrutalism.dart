@@ -42,6 +42,9 @@ export 'src/components/toggle/neo_checkbox.dart';
 export 'src/components/toggle/neo_radio.dart';
 export 'src/components/toggle/neo_switch.dart';
 export 'src/components/top_bar/neo_top_bar.dart' hide neoFitLongestWord;
+export 'src/components/wizard/neo_step_indicator.dart'
+    hide neoStepIndicatorDefaults;
+export 'src/components/wizard/neo_wizard.dart';
 export 'src/foundation/neo_colors.dart';
 export 'src/foundation/neo_icons.dart';
 export 'src/foundation/neo_metrics.dart';
@@ -97,3 +100,4 @@ export 'src/theme/timeline/neo_timeline_style.dart';
 export 'src/theme/toast/neo_toast_style.dart';
 export 'src/theme/tooltip/neo_tooltip_style.dart';
 export 'src/theme/top_bar/neo_top_bar_style.dart';
+export 'src/theme/wizard/neo_step_indicator_style.dart';

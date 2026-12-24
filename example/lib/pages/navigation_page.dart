@@ -2,7 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:neobrutalism/neobrutalism.dart';
 import 'package:neobrutalism_example/widgets/section.dart';
 
-/// NeoTopBar, NeoTabBar, NeoTabView and NeoNavigationBar.
+/// NeoTopBar, NeoTabBar, NeoTabView, NeoNavigationBar and NeoWizard.
 class NavigationPage extends StatefulWidget {
   const NavigationPage({super.key});
 
@@ -15,6 +15,18 @@ class _NavigationPageState extends State<NavigationPage> {
   int _folder = 0;
   int _month = 0;
   int _section = 0;
+  int _step = 0;
+  String _name = '';
+  String _plan = 'Free';
+  bool _signedUp = false;
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    super.dispose();
+  }
+
+  final _nameController = TextEditingController();
 
   static const _months = [
     'January',
@@ -229,6 +241,71 @@ class _NavigationPageState extends State<NavigationPage> {
               SizedBox(height: s.xs),
               Text('Month: ${_months[_month]}', style: caption),
             ],
+          ),
+        ),
+        GallerySection(
+          'Wizard',
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 480),
+            child: _signedUp
+                ? Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      NeoNotice(
+                        kind: NeoNoticeKind.success,
+                        title: 'Signed up',
+                        message: 'Welcome, $_name: the $_plan plan is yours.',
+                      ),
+                      SizedBox(height: s.sm),
+                      Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: NeoLinkButton(
+                          label: 'Start again',
+                          onPressed: () => setState(() {
+                            _signedUp = false;
+                            _step = 0;
+                          }),
+                        ),
+                      ),
+                    ],
+                  )
+                : NeoWizard(
+                    currentStep: _step,
+                    onStepChanged: (step) => setState(() => _step = step),
+                    onFinish: () => setState(() => _signedUp = true),
+                    finishLabel: 'Sign up',
+                    steps: [
+                      NeoWizardStep(
+                        title: 'Name',
+                        canContinue: _name.trim().isNotEmpty,
+                        content: NeoTextField(
+                          label: 'Your name',
+                          helper: 'Next turns on once it is filled in',
+                          controller: _nameController,
+                          onChanged: (v) => setState(() => _name = v),
+                        ),
+                      ),
+                      NeoWizardStep(
+                        title: 'Plan',
+                        content: NeoSegmentedControl<String>(
+                          semanticLabel: 'Plan',
+                          value: _plan,
+                          onChanged: (v) => setState(() => _plan = v),
+                          segments: const [
+                            NeoSegment(value: 'Free', label: 'Free'),
+                            NeoSegment(value: 'Pro', label: 'Pro'),
+                            NeoSegment(value: 'Team', label: 'Team'),
+                          ],
+                        ),
+                      ),
+                      NeoWizardStep(
+                        title: 'Review',
+                        content: Text(
+                          'Sign up as ${_name.trim()} on the $_plan plan.',
+                        ),
+                      ),
+                    ],
+                  ),
           ),
         ),
       ],

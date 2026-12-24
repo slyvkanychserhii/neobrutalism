@@ -574,3 +574,23 @@ In the classic palette success is the accent, so a tip and a success
 part only by their icons. The close button is a 44 square with its own
 focus ring, not an icon button, as it sits on the notice's border-less
 inside.
+
+## Implementation notes (wizard)
+
+`NeoStepIndicator` numbers its markers, as a wizard's are steps to take,
+not a timeline's events, and draws them as `NeoTimeline`'s: a check on
+the inverse when done, the accent with a shadow when current, an empty
+square when upcoming. Each step takes an equal share of the row, the
+marker centered over its title; the line runs under the markers to
+their centers, so it meets them whatever room is kept for the current
+marker's shadow. A done marker given `onStepTapped` is a button, hovered
+or focused in the primary color; the others are not. Each marker is one
+node, read as "Step 2 of 4, Title" with its state as the value.
+
+`NeoWizard` keeps no state, like the kit's other controls: it shows
+`currentStep` and asks for another through `onStepChanged`. The next
+button is the same widget on every step, keyed, so that it keeps the
+focus from the keyboard as the steps change and becomes the finish
+button on the last. The content fades through an `AnimatedSwitcher`, in
+no time when the platform asks for less motion; the old and the new
+step lie on each other at the top while they fade.
