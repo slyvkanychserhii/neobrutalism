@@ -424,3 +424,18 @@ page scrolls. It shows after a resting mouse's wait or on a long press
 (a recogniser that loses to a quick tap), hides when the mouse leaves or
 a while after the finger lifts, and one shows at a time. It takes no
 pointer and is read by screen readers as the child's tooltip.
+
+## Implementation notes (menu button)
+
+`NeoMenuButton` follows neo_ui's: the menu is a route (a `RawDialogRoute`
+with a clear barrier and no transition), so a tap outside, the back
+button and Escape close it, and the focus is held in it and given back.
+Unlike the select's menu, it does not follow the button while the page
+scrolls: the barrier keeps the page still. It is placed by a
+`CustomSingleChildLayout` under the button and aligned to its end (its
+start in right-to-left), 180 to 300 wide, above the button when it does
+not fit below. Its panel and entries are those of the shared menu
+(`menu_core.dart`), styled by `NeoThemeData.menu`; a destructive entry's
+icon is red while it rests, and takes the mark's color when hovered or
+focused. A choice is wrapped before it is returned, so a null value is
+told from closing with nothing chosen.

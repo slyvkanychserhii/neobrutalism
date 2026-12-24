@@ -76,10 +76,33 @@ class _NavigationPageState extends State<NavigationPage> {
                     semanticLabel: 'Share',
                     onPressed: () => toast('Share'),
                   ),
-                  NeoIconButton(
-                    icon: const Icon(NeoIcons.moreVert),
+                  NeoMenuButton<String>(
                     semanticLabel: 'More',
-                    onPressed: () => toast('More'),
+                    onSelected: toast,
+                    items: const [
+                      NeoMenuItem(
+                        value: 'Edit',
+                        label: 'Edit',
+                        icon: NeoIcons.edit,
+                      ),
+                      NeoMenuItem(
+                        value: 'Duplicate',
+                        label: 'Duplicate',
+                        icon: NeoIcons.contentCopy,
+                      ),
+                      NeoMenuItem(
+                        value: 'Archive',
+                        label: 'Archive',
+                        icon: NeoIcons.archive,
+                        enabled: false,
+                      ),
+                      NeoMenuItem(
+                        value: 'Deleted',
+                        label: 'Delete',
+                        icon: NeoIcons.delete,
+                        destructive: true,
+                      ),
+                    ],
                   ),
                 ],
               ),

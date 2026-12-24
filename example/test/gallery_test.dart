@@ -131,6 +131,13 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.text('Share'), findsOneWidget);
     await tester.pumpAndSettle(const Duration(seconds: 10));
+    await tester.tap(find.bySemanticsLabel('More'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Duplicate'));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('Duplicate'), findsOneWidget);
+    await tester.pumpAndSettle(const Duration(seconds: 10));
+    expect(find.text('Duplicate'), findsNothing);
     expect(find.text('3'), findsOneWidget);
     await tester.tap(
       find.descendant(

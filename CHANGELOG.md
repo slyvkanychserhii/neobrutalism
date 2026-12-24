@@ -135,3 +135,8 @@
   shadow, under its child or above it, shown by a resting mouse or a long
   press, one at a time, following the page as it scrolls. Styled by
   `NeoTooltipStyle`.
+- `NeoMenuButton` and `NeoMenuItem`, after neo_ui's menu button: an icon
+  button (three dots by default) that opens a menu under it, aligned to
+  its end, or above it; entries with icons, destructive (a red icon) or
+  disabled; closed by a choice, a tap outside, back or Escape; keyboard
+  focus on the entries. It looks like `NeoSelect`'s menu.

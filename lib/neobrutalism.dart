@@ -39,6 +39,7 @@ export 'src/foundation/neo_palette.dart';
 export 'src/foundation/neo_spacing.dart';
 export 'src/foundation/neo_typography.dart';
 export 'src/overlays/dialog/neo_dialog.dart' hide neoDialogDefaults;
+export 'src/overlays/menu/neo_menu_button.dart';
 export 'src/overlays/sheet/neo_bottom_sheet.dart' hide neoSheetDefaults;
 export 'src/overlays/toast/neo_toast.dart' hide neoToastDefaults;
 export 'src/overlays/tooltip/neo_tooltip.dart';
