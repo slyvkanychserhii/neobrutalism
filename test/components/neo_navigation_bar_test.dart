@@ -249,7 +249,6 @@ void main() {
       tester.getSemantics(_destination('ALERTS')),
       matchesSemantics(
         label: 'Alerts\n3',
-        role: SemanticsRole.tab,
         isButton: true,
         hasSelectedState: true,
         hasEnabledState: true,
@@ -258,6 +257,10 @@ void main() {
         hasTapAction: true,
         hasFocusAction: true,
       ),
+    );
+    expect(
+      tester.getSemantics(_destination('ALERTS')).getSemanticsData().role,
+      SemanticsRole.tab,
     );
     handle.dispose();
   });
@@ -273,7 +276,6 @@ void main() {
       tester.getSemantics(_destination('HOME')),
       matchesSemantics(
         label: 'Home',
-        role: SemanticsRole.tab,
         isButton: true,
         isSelected: true,
         hasSelectedState: true,
@@ -283,6 +285,10 @@ void main() {
         hasTapAction: true,
         hasFocusAction: true,
       ),
+    );
+    expect(
+      tester.getSemantics(_destination('HOME')).getSemanticsData().role,
+      SemanticsRole.tab,
     );
     handle.dispose();
   });

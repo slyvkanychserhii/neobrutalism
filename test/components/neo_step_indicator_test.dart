@@ -1,5 +1,3 @@
-import 'dart:ui' show Tristate;
-
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neobrutalism/neobrutalism.dart';
@@ -65,7 +63,15 @@ void main() {
         .getSemantics(find.bySemanticsLabel('Step 2 of 4, Delivery'))
         .getSemanticsData();
     expect(second.value, 'current');
-    expect(second.flagsCollection.isSelected, Tristate.isTrue);
+    expect(
+      tester.getSemantics(find.bySemanticsLabel('Step 2 of 4, Delivery')),
+      matchesSemantics(
+        label: 'Step 2 of 4, Delivery',
+        value: 'current',
+        isSelected: true,
+        hasSelectedState: true,
+      ),
+    );
     expect(
       tester
           .getSemantics(find.bySemanticsLabel('Step 4 of 4, Done'))

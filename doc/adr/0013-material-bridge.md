@@ -47,3 +47,10 @@ a `material/` layer on top for this.
   them without breaking them.
 - The time picker's labels stay the kit's: Material has no names for
   seconds or for the units of a duration.
+- Flutter 3.50 deprecates `package:flutter/material.dart` for the
+  `material_ui` package. The bridge keeps the old library, ignoring the
+  deprecation in its files, while the package supports Flutter 3.35: a
+  dependency on `material_ui` would raise that floor for the whole
+  package. `unnecessary_ignore` is off, as the SDKs before 3.50 do not
+  report what is ignored. Moving to `material_ui`, or the bridge to a
+  package of its own, is for when the floor moves up.

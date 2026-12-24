@@ -453,8 +453,6 @@ class RenderNeoSurface extends RenderShiftedBox {
     markNeedsPaint();
   }
 
-  final _paint = Paint();
-  final _ringPaint = Paint()..style = PaintingStyle.stroke;
   final _clipLayer = LayerHandle<ClipRRectLayer>();
 
   @override
@@ -587,9 +585,9 @@ class RenderNeoSurface extends RenderShiftedBox {
     // A pressed box has no shadow.
     if (!_pressed && _shadowOffset != Offset.zero && _shadowColor.a > 0) {
       final shadow = _outer(box.shift(_shadowOffset));
-      _paint.color = _shadowColor;
+      final paint = Paint()..color = _shadowColor;
       if (opaque) {
-        canvas.drawRRect(shadow, _paint);
+        canvas.drawRRect(shadow, paint);
       } else {
         // Like CSS box-shadow: no shadow under a see-through box.
         canvas.drawPath(
@@ -598,7 +596,7 @@ class RenderNeoSurface extends RenderShiftedBox {
             Path()..addRRect(shadow),
             Path()..addRRect(outer),
           ),
-          _paint,
+          paint,
         );
       }
     }
@@ -606,13 +604,13 @@ class RenderNeoSurface extends RenderShiftedBox {
     if (hasBorder && _color.a == 1) {
       // Opaque fill: paint the border color under it, no seams.
       canvas
-        ..drawRRect(outer, _paint..color = _borderColor)
-        ..drawRRect(inner, _paint..color = _color);
+        ..drawRRect(outer, Paint()..color = _borderColor)
+        ..drawRRect(inner, Paint()..color = _color);
     } else {
       if (hasBorder) {
-        canvas.drawDRRect(outer, inner, _paint..color = _borderColor);
+        canvas.drawDRRect(outer, inner, Paint()..color = _borderColor);
       }
-      if (_color.a > 0) canvas.drawRRect(inner, _paint..color = _color);
+      if (_color.a > 0) canvas.drawRRect(inner, Paint()..color = _color);
     }
 
     final child = this.child;
@@ -650,7 +648,8 @@ class RenderNeoSurface extends RenderShiftedBox {
               .inflate(grow),
           Radius.circular(corner == 0 ? 0 : corner + grow),
         ),
-        _ringPaint
+        Paint()
+          ..style = PaintingStyle.stroke
           ..strokeWidth = _focusRingWidth
           ..color = focusColor,
       );

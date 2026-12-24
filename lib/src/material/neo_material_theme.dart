@@ -1,3 +1,7 @@
+// Flutter 3.50 deprecates package:flutter/material.dart for the
+// material_ui package; the bridge keeps it while it supports Flutter 3.35.
+// ignore_for_file: deprecated_member_use, migrate_design_widgets
+
 import 'package:flutter/material.dart';
 import 'package:neobrutalism/src/material/neo_material_border.dart';
 import 'package:neobrutalism/src/theme/neo_theme.dart';

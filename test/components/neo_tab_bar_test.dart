@@ -298,11 +298,9 @@ void main() {
       tester.getSemantics(find.bySemanticsLabel('Product')),
       matchesSemantics(
         label: 'Product',
-        role: SemanticsRole.tabBar,
         children: [
           matchesSemantics(
             label: 'OVERVIEW',
-            role: SemanticsRole.tab,
             isButton: true,
             isSelected: true,
             hasSelectedState: true,
@@ -314,7 +312,6 @@ void main() {
           ),
           matchesSemantics(
             label: 'SPECS',
-            role: SemanticsRole.tab,
             isButton: true,
             hasSelectedState: true,
             hasEnabledState: true,
@@ -325,7 +322,6 @@ void main() {
           ),
           matchesSemantics(
             label: 'REVIEWS',
-            role: SemanticsRole.tab,
             isButton: true,
             hasSelectedState: true,
             hasEnabledState: true,
@@ -339,12 +335,16 @@ void main() {
     );
     expect(
       tester.getSemantics(find.text('Page 0: 0')),
-      matchesSemantics(
-        label: 'Page 0: 0',
-        role: SemanticsRole.tabPanel,
-        hasTapAction: true,
-      ),
+      matchesSemantics(label: 'Page 0: 0', hasTapAction: true),
     );
+    // Roles apart: older Flutter's matchesSemantics takes no role.
+    SemanticsRole role(Finder finder) =>
+        tester.getSemantics(finder).getSemanticsData().role;
+    expect(role(find.bySemanticsLabel('Product')), SemanticsRole.tabBar);
+    for (final tab in ['OVERVIEW', 'SPECS', 'REVIEWS']) {
+      expect(role(find.bySemanticsLabel(tab)), SemanticsRole.tab);
+    }
+    expect(role(find.text('Page 0: 0')), SemanticsRole.tabPanel);
     handle.dispose();
   });
 

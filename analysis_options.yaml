@@ -8,6 +8,11 @@ analyzer:
   exclude:
     - build/**
     - example/build/**
+  errors:
+    # The Material bridge ignores Flutter 3.50's deprecation of
+    # package:flutter/material.dart; older SDKs, which the package
+    # supports, do not report it and would call the ignore unnecessary.
+    unnecessary_ignore: ignore
 
 linter:
   rules:
