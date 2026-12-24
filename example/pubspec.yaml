@@ -16,4 +16,5 @@ dependencies:
 dev_dependencies:
   flutter_test:
     sdk: flutter
-  very_good_analysis: ^11.0.0
+  # 10 for Dart 3.9 (the lowest supported), 11 on newer SDKs.
+  very_good_analysis: ">=10.0.0 <12.0.0"
