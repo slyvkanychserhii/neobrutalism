@@ -13,6 +13,8 @@ export 'src/components/button/button_core.dart' show NeoButtonSize;
 export 'src/components/button/neo_button.dart';
 export 'src/components/button/neo_icon_button.dart';
 export 'src/components/button/neo_link_button.dart';
+export 'src/components/calendar/neo_calendar.dart'
+    hide neoCalendarDefaults, neoDateOnly;
 export 'src/components/card/neo_card.dart';
 export 'src/components/chip/neo_chip.dart';
 export 'src/components/divider/neo_divider.dart';
@@ -40,8 +42,10 @@ export 'src/foundation/neo_palette.dart';
 export 'src/foundation/neo_spacing.dart';
 export 'src/foundation/neo_time.dart';
 export 'src/foundation/neo_typography.dart';
+export 'src/overlays/date_picker/neo_date_picker.dart';
 export 'src/overlays/dialog/neo_dialog.dart' hide neoDialogDefaults;
 export 'src/overlays/menu/neo_menu_button.dart';
+export 'src/overlays/popover/neo_anchored.dart' show NeoPickerPresentation;
 export 'src/overlays/sheet/neo_bottom_sheet.dart' hide neoSheetDefaults;
 export 'src/overlays/time_picker/neo_time_field.dart';
 export 'src/overlays/time_picker/neo_time_picker.dart'
@@ -55,6 +59,7 @@ export 'src/theme/avatar/neo_avatar_style.dart';
 export 'src/theme/badge/neo_badge_style.dart';
 export 'src/theme/button/neo_button_style.dart';
 export 'src/theme/button/neo_button_theme.dart';
+export 'src/theme/calendar/neo_calendar_style.dart';
 export 'src/theme/card/neo_card_style.dart';
 export 'src/theme/checkbox/neo_checkbox_style.dart';
 export 'src/theme/chip/neo_chip_style.dart';

@@ -37,6 +37,7 @@ void main() {
     accordion: const NeoAccordionStyle(gap: 27),
     tooltip: const NeoTooltipStyle(margin: 28),
     timePicker: const NeoTimePickerStyle(itemExtent: 29),
+    calendar: const NeoCalendarStyle(gap: 30),
   );
 
   testValueClass(
@@ -74,6 +75,7 @@ void main() {
       accordion: b.accordion,
       tooltip: b.tooltip,
       timePicker: b.timePicker,
+      calendar: b.calendar,
     ),
     withField: {
       'colors': () => a.copyWith(colors: b.colors),
@@ -107,6 +109,7 @@ void main() {
       'accordion': () => a.copyWith(accordion: b.accordion),
       'tooltip': () => a.copyWith(tooltip: b.tooltip),
       'timePicker': () => a.copyWith(timePicker: b.timePicker),
+      'calendar': () => a.copyWith(calendar: b.calendar),
     },
     lerp: NeoThemeData.lerp,
   );

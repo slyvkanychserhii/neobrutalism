@@ -3,7 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'package:neobrutalism/neobrutalism.dart';
 import 'package:neobrutalism_example/widgets/section.dart';
 
-/// NeoTextField, NeoAutocomplete, NeoSelect and the time fields.
+/// NeoTextField, NeoAutocomplete, NeoSelect, the time and date fields.
 class FieldsPage extends StatefulWidget {
   const FieldsPage({super.key});
 
@@ -30,6 +30,10 @@ class _FieldsPageState extends State<FieldsPage> {
   NeoTimeOfDay? _alarm;
   Duration _timer = const Duration(minutes: 25);
   Duration _workout = const Duration(hours: 1, minutes: 15);
+  final DateTime _now = DateTime.now();
+  late DateTime? _deadline = DateTime(_now.year, _now.month, _now.day + 3);
+  DateTime? _birthday;
+  late DateTime? _day = _deadline;
 
   @override
   void dispose() {
@@ -261,6 +265,8 @@ class _FieldsPageState extends State<FieldsPage> {
             NeoTimeField(
               label: 'Alarm, to the second',
               hint: 'Not set',
+              helper: 'Opens in a dropdown',
+              presentation: NeoPickerPresentation.dropdown,
               value: _alarm,
               units: const {
                 NeoTimeUnit.hours,
@@ -289,6 +295,30 @@ class _FieldsPageState extends State<FieldsPage> {
               label: 'Disabled',
               value: NeoTimeOfDay(hour: 12),
               onChanged: null,
+            ),
+          ]),
+        ),
+        GallerySection(
+          'Date',
+          child: column([
+            NeoDateField(
+              label: 'Deadline',
+              helper: 'From today on, in a dropdown',
+              presentation: NeoPickerPresentation.dropdown,
+              value: _deadline,
+              firstDate: _now,
+              onChanged: (v) => setState(() => _deadline = v),
+            ),
+            NeoDateField(
+              label: 'Birthday',
+              hint: 'Not set',
+              value: _birthday,
+              lastDate: _now,
+              onChanged: (v) => setState(() => _birthday = v),
+            ),
+            NeoCalendar(
+              value: _day,
+              onChanged: (v) => setState(() => _day = v),
             ),
           ]),
         ),

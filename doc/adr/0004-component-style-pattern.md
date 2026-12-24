@@ -459,3 +459,46 @@ mode; a tap on the number above or below turns to it, a mouse can drag
 it, and a screen reader reads it as an adjustable with its caption. The
 texts are a `NeoTimePickerLabels`, English by default. The clock is
 24-hour only: an AM/PM wheel can come later.
+
+## Implementation notes (date picker)
+
+`NeoCalendar` follows neo_ui's: the month and year between two icon
+buttons, the weekdays' short names, then the days in rows of seven
+(plain rows, not a grid view, so it sizes to its content in a sheet).
+The chosen day is `WidgetState.selected`; today has a frame of its own
+and is underlined, which the style's state colors cannot say. neo_ui
+took the names from Material's localizations and `intl`; the core has
+neither, so they are a `NeoCalendarLabels`, English by default, with
+methods to override for other orders of a date; the Material bridge can
+make one from Material's localizations. The days take the focus as one,
+as a grid: only one of them (the last focused, the chosen one, today or
+the first that can be chosen) is in the Tab order; the arrow keys move
+the focus by days and weeks, Page Up and Page Down by months, turning the
+month when they leave it, and stop at the limits. The calendar is a
+focus traversal group, so Tab goes through its header before its days.
+`NeoDateField` opens it in a bottom sheet (`showNeoDatePicker`) with the
+days focused, and a tap on a day closes it with that day: there is no
+Done button, as in neo_ui. The sheet's head, the title and the close
+button, is shared with the time pickers.
+
+## Implementation notes (picker presentations)
+
+A picker shows in a bottom sheet or, as `NeoPickerPresentation.dropdown`
+says, in a dropdown under its field. The dropdown is a route, as the menu
+button's menu (`showNeoAnchored`, shared with it): a clear barrier keeps
+the page still, closes on a tap or Escape, and holds the focus, so the
+picker works as in the sheet. It does not follow the page, which cannot
+scroll under it. `NeoAnchoredLayout` places it under the anchor's box,
+lined up with its start (the menu: its end), above where it does not fit
+below, and on the side with more room where it fits neither way, within
+the screen's margins and insets. The fields anchor it to their box, not
+to the label and texts around it, by a `GlobalKey` on `NeoPickerField`'s
+box. It is as wide as the box, or as the picker needs where the box is
+narrower: seven days of the least tap size for the calendar, 280 for the
+wheels. It has no head: the field it hangs from says what it is for; the
+time pickers keep their Done button, the calendar picks on a tap. Its
+panel is the menu's, styled by `NeoThemeData.menu`. `NeoPickerField` is a field, not a
+button: as the select's box, a tap focuses it and its ring shows while
+it has the focus however it got it (not only by the keyboard), and while
+its picker is open; the picker's route gives the focus back to it when
+it closes. A press on a focused box does not sink it, as on a text field.

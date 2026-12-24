@@ -1,11 +1,10 @@
-import 'dart:math' as math;
-
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:neobrutalism/src/components/button/neo_icon_button.dart';
 import 'package:neobrutalism/src/components/menu/menu_core.dart';
 import 'package:neobrutalism/src/foundation/neo_icons.dart';
+import 'package:neobrutalism/src/overlays/popover/neo_anchored.dart';
 import 'package:neobrutalism/src/primitives/neo_interaction.dart';
 import 'package:neobrutalism/src/theme/menu/neo_menu_style.dart';
 import 'package:neobrutalism/src/theme/neo_theme.dart';
@@ -81,25 +80,20 @@ class NeoMenuButton<T> extends StatelessWidget {
   final NeoMenuStyle? menuStyle;
 
   Future<void> _open(BuildContext context) async {
-    final navigator = Navigator.of(context);
-    final box = context.findRenderObject();
-    final overlay = navigator.overlay?.context.findRenderObject();
-    if (box is! RenderBox || overlay is! RenderBox) return;
-    final anchor = box.localToGlobal(Offset.zero, ancestor: overlay) & box.size;
-    final themes = InheritedTheme.capture(from: context, to: navigator.context);
-    final direction = Directionality.of(context);
-    final picked = await navigator.push<_Picked<T>>(
-      RawDialogRoute<_Picked<T>>(
-        barrierLabel: 'Dismiss',
-        barrierColor: const Color(0x00000000),
-        transitionDuration: Duration.zero,
-        pageBuilder: (context, _, _) => themes.wrap(
-          Directionality(
-            textDirection: direction,
-            child: _MenuPage<T>(anchor: anchor, items: items, style: menuStyle),
-          ),
-        ),
-      ),
+    final neo = context.neo;
+    final layers = NeoStyleLayers<NeoMenuStyle>([
+      menuStyle,
+      neo.menu,
+      neoMenuDefaults(neo),
+    ]);
+    final picked = await showNeoAnchored<_Picked<T>>(
+      context: context,
+      alignEnd: true,
+      minWidth: 180,
+      maxWidth: 300,
+      maxHeight: layers.value((s) => s.maxHeight),
+      gap: layers.value((s) => s.gap),
+      builder: (context) => _MenuPage<T>(items: items, style: menuStyle),
     );
     if (picked != null) onSelected(picked.value);
   }
@@ -130,13 +124,8 @@ class _Picked<T> {
 }
 
 class _MenuPage<T> extends StatelessWidget {
-  const _MenuPage({
-    required this.anchor,
-    required this.items,
-    required this.style,
-  });
+  const _MenuPage({required this.items, required this.style});
 
-  final Rect anchor;
   final List<NeoMenuItem<T>> items;
   final NeoMenuStyle? style;
 
@@ -148,47 +137,29 @@ class _MenuPage<T> extends StatelessWidget {
       neo.menu,
       neoMenuDefaults(neo),
     ]);
-    final media = MediaQuery.of(context);
     final first = items.indexWhere((i) => i.enabled);
     final danger = neo.colors.dangerText;
-    return CustomSingleChildLayout(
-      delegate: _MenuLayout(
-        anchor: anchor,
-        gap: layers.value((s) => s.gap),
-        margin: neo.spacing.xs,
-        maxHeight: layers.value((s) => s.maxHeight),
-        insets: media.padding + media.viewInsets,
-        textDirection: Directionality.of(context),
-      ),
-      child: Semantics(
-        scopesRoute: true,
-        namesRoute: true,
-        explicitChildNodes: true,
-        child: Shortcuts(
-          shortcuts: const {
-            SingleActivator(LogicalKeyboardKey.arrowDown):
-                DirectionalFocusIntent(TraversalDirection.down),
-            SingleActivator(LogicalKeyboardKey.arrowUp): DirectionalFocusIntent(
-              TraversalDirection.up,
-            ),
-          },
-          child: FocusTraversalGroup(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(minWidth: 180, maxWidth: 300),
-              child: IntrinsicWidth(
-                stepWidth: 8,
-                child: NeoMenuPanel(
-                  style: layers,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      for (var i = 0; i < items.length; i++)
-                        _entry(context, layers, items[i], i == first, danger),
-                    ],
-                  ),
-                ),
-              ),
+    return Shortcuts(
+      shortcuts: const {
+        SingleActivator(LogicalKeyboardKey.arrowDown): DirectionalFocusIntent(
+          TraversalDirection.down,
+        ),
+        SingleActivator(LogicalKeyboardKey.arrowUp): DirectionalFocusIntent(
+          TraversalDirection.up,
+        ),
+      },
+      child: FocusTraversalGroup(
+        child: IntrinsicWidth(
+          stepWidth: 8,
+          child: NeoMenuPanel(
+            style: layers,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                for (var i = 0; i < items.length; i++)
+                  _entry(context, layers, items[i], i == first, danger),
+              ],
             ),
           ),
         ),
@@ -230,72 +201,4 @@ class _MenuPage<T> extends StatelessWidget {
       },
     );
   }
-}
-
-/// Places the menu under [anchor], aligned to its end side, or above it
-/// when it does not fit below, within the screen's margins.
-class _MenuLayout extends SingleChildLayoutDelegate {
-  _MenuLayout({
-    required this.anchor,
-    required this.gap,
-    required this.margin,
-    required this.maxHeight,
-    required this.insets,
-    required this.textDirection,
-  });
-
-  final Rect anchor;
-  final double gap;
-  final double margin;
-  final double maxHeight;
-  final EdgeInsets insets;
-  final TextDirection textDirection;
-
-  @override
-  BoxConstraints getConstraintsForChild(BoxConstraints constraints) =>
-      BoxConstraints(
-        maxWidth: math.max(
-          0,
-          constraints.maxWidth - insets.horizontal - 2 * margin,
-        ),
-        maxHeight: math.max(
-          0,
-          math.min(
-            maxHeight,
-            constraints.maxHeight - insets.vertical - 2 * margin,
-          ),
-        ),
-      );
-
-  @override
-  Offset getPositionForChild(Size size, Size childSize) {
-    final left = insets.left + margin;
-    final right = math.max(
-      left,
-      size.width - insets.right - margin - childSize.width,
-    );
-    final x = textDirection == TextDirection.rtl
-        ? anchor.left
-        : anchor.right - childSize.width;
-    final top = insets.top + margin;
-    final bottom = size.height - insets.bottom - margin;
-    var y = anchor.bottom + gap;
-    if (y + childSize.height > bottom &&
-        anchor.top - gap - childSize.height >= top) {
-      y = anchor.top - gap - childSize.height;
-    }
-    return Offset(
-      x.clamp(left, right),
-      y.clamp(top, math.max(top, bottom - childSize.height)).toDouble(),
-    );
-  }
-
-  @override
-  bool shouldRelayout(_MenuLayout oldDelegate) =>
-      anchor != oldDelegate.anchor ||
-      gap != oldDelegate.gap ||
-      margin != oldDelegate.margin ||
-      maxHeight != oldDelegate.maxHeight ||
-      insets != oldDelegate.insets ||
-      textDirection != oldDelegate.textDirection;
 }

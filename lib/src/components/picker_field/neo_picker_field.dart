@@ -18,7 +18,12 @@ import 'package:neobrutalism/src/theme/text_field/neo_text_field_style.dart';
 /// [icon] at its end. It is pressed as a button, and read as one, named by
 /// [label] or [semanticLabel], with the text as its value. A null
 /// [onPressed] disables it.
-class NeoPickerField extends StatelessWidget {
+///
+/// As on a text field, a tap focuses the box, and its focus ring shows
+/// while it has the focus, however it got it, and while the picker is
+/// [open]: a picker shown over the page gives the focus back to it when
+/// it closes.
+class NeoPickerField extends StatefulWidget {
   /// Creates a picker field.
   const NeoPickerField({
     required this.text,
@@ -34,6 +39,8 @@ class NeoPickerField extends StatelessWidget {
     this.focusNode,
     this.autofocus = false,
     this.style,
+    this.boxKey,
+    this.open = false,
   });
 
   /// The value as text; null while there is none.
@@ -73,25 +80,100 @@ class NeoPickerField extends StatelessWidget {
   /// Overrides the theme's text field style.
   final NeoTextFieldStyle? style;
 
+  /// Key of the box, without the label and the texts below it: a
+  /// [GlobalKey] gives its context, to anchor a dropdown to.
+  final Key? boxKey;
+
+  /// Whether the picker is showing: the box keeps its focus ring.
+  final bool open;
+
+  @override
+  State<NeoPickerField> createState() => _NeoPickerFieldState();
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(StringProperty('text', text, defaultValue: null))
+      ..add(StringProperty('label', label, defaultValue: null))
+      ..add(
+        FlagProperty('enabled', value: onPressed != null, ifFalse: 'disabled'),
+      )
+      ..add(FlagProperty('open', value: open, ifTrue: 'open'))
+      ..add(StringProperty('error', error, defaultValue: null));
+  }
+}
+
+class _NeoPickerFieldState extends State<NeoPickerField> {
+  FocusNode? _ownFocusNode;
+
+  FocusNode get _focusNode =>
+      widget.focusNode ??
+      (_ownFocusNode ??= FocusNode(debugLabel: 'Picker field'));
+
+  // Whether the press going on began on a box that had the focus: that
+  // press does not show, as on a text field.
+  bool? _pressFocused;
+
+  @override
+  void initState() {
+    super.initState();
+    _focusNode.addListener(_focusChanged);
+  }
+
+  @override
+  void didUpdateWidget(NeoPickerField oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.focusNode != oldWidget.focusNode) {
+      (oldWidget.focusNode ?? _ownFocusNode)?.removeListener(_focusChanged);
+      _focusNode.addListener(_focusChanged);
+    }
+  }
+
+  @override
+  void dispose() {
+    _focusNode.removeListener(_focusChanged);
+    _ownFocusNode?.dispose();
+    super.dispose();
+  }
+
+  void _focusChanged() => setState(() {});
+
+  bool _pressed(bool pressed) {
+    if (!pressed) {
+      _pressFocused = null;
+      return false;
+    }
+    _pressFocused ??= widget.open || _focusNode.hasFocus;
+    return !_pressFocused!;
+  }
+
+  void _press() {
+    // Focused first, so a picker over the page gives the focus back here.
+    _focusNode.requestFocus();
+    widget.onPressed?.call();
+  }
+
   @override
   Widget build(BuildContext context) {
     final neo = context.neo;
     final layers = NeoStyleLayers<NeoTextFieldStyle>([
-      style,
+      widget.style,
       neo.textField,
       neoTextFieldDefaults(neo),
     ]);
     final gap = layers.value((s) => s.gap);
-    final below = error ?? helper;
+    final below = widget.error ?? widget.helper;
+    final enabled = widget.onPressed != null;
     final idle = {
-      if (onPressed == null) WidgetState.disabled,
-      if (error != null) WidgetState.error,
+      if (widget.onPressed == null) WidgetState.disabled,
+      if (widget.error != null) WidgetState.error,
     };
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (label case final label?) ...[
+        if (widget.label case final label?) ...[
           ExcludeSemantics(
             child: Text(
               label,
@@ -103,19 +185,21 @@ class NeoPickerField extends StatelessWidget {
           SizedBox(height: gap),
         ],
         NeoInteraction(
-          onPressed: onPressed,
-          focusNode: focusNode,
-          autofocus: autofocus,
-          semanticLabel: label ?? semanticLabel,
-          semanticValue: text,
+          onPressed: widget.onPressed == null ? null : _press,
+          focusNode: _focusNode,
+          autofocus: widget.autofocus,
+          semanticLabel: widget.label ?? widget.semanticLabel,
+          semanticValue: widget.text,
           semanticHint: [
-            if (text == null && hint != null) hint!,
+            if (widget.text == null && widget.hint != null) widget.hint!,
             ?below,
           ].join('\n'),
           excludeSemantics: true,
           builder: (context, states) => _box(neo.spacing.xs, layers, {
             ...states,
-            if (error != null) WidgetState.error,
+            if (widget.error != null) WidgetState.error,
+            if (enabled && (widget.open || _focusNode.hasFocus))
+              WidgetState.focused,
           }),
         ),
         if (below != null) ...[
@@ -144,11 +228,12 @@ class NeoPickerField extends StatelessWidget {
     final minHeight = layers.value((s) => s.minHeight);
     final padding = layers.value((s) => s.padding);
     final foreground = color((s) => s.foregroundColor);
-    final prefix = this.prefix;
+    final prefix = widget.prefix;
     return NeoSurface(
+      key: widget.boxKey,
       focused: states.contains(WidgetState.focused),
       // Pressed into its shadow while held, as a button.
-      pressed: states.contains(WidgetState.pressed),
+      pressed: _pressed(states.contains(WidgetState.pressed)),
       color: color((s) => s.backgroundColor),
       foregroundColor: foreground,
       borderColor: color((s) => s.borderColor),
@@ -177,33 +262,21 @@ class NeoPickerField extends StatelessWidget {
                 if (prefix != null) ...[prefix, SizedBox(width: spacing)],
                 Expanded(
                   child: Text(
-                    text ?? hint ?? '',
+                    widget.text ?? widget.hint ?? '',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: text == null
+                    style: widget.text == null
                         ? TextStyle(color: color((s) => s.hintColor))
                         : null,
                   ),
                 ),
                 SizedBox(width: spacing),
-                icon,
+                widget.icon,
               ],
             ),
           ),
         ),
       ),
     );
-  }
-
-  @override
-  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
-    super.debugFillProperties(properties);
-    properties
-      ..add(StringProperty('text', text, defaultValue: null))
-      ..add(StringProperty('label', label, defaultValue: null))
-      ..add(
-        FlagProperty('enabled', value: onPressed != null, ifFalse: 'disabled'),
-      )
-      ..add(StringProperty('error', error, defaultValue: null));
   }
 }

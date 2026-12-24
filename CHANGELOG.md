@@ -150,3 +150,22 @@
   `showNeoDurationPicker`, `NeoTimePickerLabels`, `NeoTimePickerStyle`
   (`NeoThemeData.timePicker`) and `NeoPickerField`, the field's box, for
   pickers of your own.
+- `NeoCalendar` and `NeoDateField`, after neo_ui's calendar and date
+  field: a month of days, the chosen one in the accent, today framed,
+  with buttons to the months around; `firstDate` and `lastDate` bound
+  the days. The field opens it in a bottom sheet, and a day picks it.
+  The days take the focus as one: the arrow keys move across and down,
+  also to other months, Page Up and Page Down by a month. Names and
+  formats come from `NeoCalendarLabels`, English by default, the week
+  from Monday or another day. Also `showNeoDatePicker` and
+  `NeoCalendarStyle` (`NeoThemeData.calendar`).
+- `NeoPickerPresentation`: the time, duration and date fields and their
+  `show` functions open their picker in a bottom sheet (the default) or,
+  with `presentation: NeoPickerPresentation.dropdown`, in a dropdown
+  under the field's box, as the menu of a select: as wide as the box or
+  wider, above it where there is no room below; a tap outside or Escape
+  closes it.
+- The time, duration and date fields focus their box when tapped, as a
+  text field or a select: its focus ring shows while it has the focus,
+  while its picker is open, and again when the picker closes; a press
+  on a focused box does not sink it.

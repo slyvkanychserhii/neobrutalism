@@ -9,6 +9,7 @@ import 'package:neobrutalism/src/theme/accordion/neo_accordion_style.dart';
 import 'package:neobrutalism/src/theme/avatar/neo_avatar_style.dart';
 import 'package:neobrutalism/src/theme/badge/neo_badge_style.dart';
 import 'package:neobrutalism/src/theme/button/neo_button_theme.dart';
+import 'package:neobrutalism/src/theme/calendar/neo_calendar_style.dart';
 import 'package:neobrutalism/src/theme/card/neo_card_style.dart';
 import 'package:neobrutalism/src/theme/checkbox/neo_checkbox_style.dart';
 import 'package:neobrutalism/src/theme/chip/neo_chip_style.dart';
@@ -74,6 +75,7 @@ class NeoThemeData with Diagnosticable {
     NeoAvatarStyle avatar = const NeoAvatarStyle(),
     NeoProgressStyle progress = const NeoProgressStyle(),
     NeoAccordionStyle accordion = const NeoAccordionStyle(),
+    NeoCalendarStyle calendar = const NeoCalendarStyle(),
     NeoTooltipStyle tooltip = const NeoTooltipStyle(),
     NeoTimePickerStyle timePicker = const NeoTimePickerStyle(),
   }) {
@@ -111,6 +113,7 @@ class NeoThemeData with Diagnosticable {
       avatar: avatar,
       progress: progress,
       accordion: accordion,
+      calendar: calendar,
       tooltip: tooltip,
       timePicker: timePicker,
     );
@@ -147,6 +150,7 @@ class NeoThemeData with Diagnosticable {
     NeoAvatarStyle avatar = const NeoAvatarStyle(),
     NeoProgressStyle progress = const NeoProgressStyle(),
     NeoAccordionStyle accordion = const NeoAccordionStyle(),
+    NeoCalendarStyle calendar = const NeoCalendarStyle(),
     NeoTooltipStyle tooltip = const NeoTooltipStyle(),
     NeoTimePickerStyle timePicker = const NeoTimePickerStyle(),
   }) => NeoThemeData(
@@ -178,6 +182,7 @@ class NeoThemeData with Diagnosticable {
     avatar: avatar,
     progress: progress,
     accordion: accordion,
+    calendar: calendar,
     tooltip: tooltip,
     timePicker: timePicker,
   );
@@ -213,6 +218,7 @@ class NeoThemeData with Diagnosticable {
     NeoAvatarStyle avatar = const NeoAvatarStyle(),
     NeoProgressStyle progress = const NeoProgressStyle(),
     NeoAccordionStyle accordion = const NeoAccordionStyle(),
+    NeoCalendarStyle calendar = const NeoCalendarStyle(),
     NeoTooltipStyle tooltip = const NeoTooltipStyle(),
     NeoTimePickerStyle timePicker = const NeoTimePickerStyle(),
   }) => NeoThemeData(
@@ -245,6 +251,7 @@ class NeoThemeData with Diagnosticable {
     avatar: avatar,
     progress: progress,
     accordion: accordion,
+    calendar: calendar,
     tooltip: tooltip,
     timePicker: timePicker,
   );
@@ -279,6 +286,7 @@ class NeoThemeData with Diagnosticable {
     this.avatar = const NeoAvatarStyle(),
     this.progress = const NeoProgressStyle(),
     this.accordion = const NeoAccordionStyle(),
+    this.calendar = const NeoCalendarStyle(),
     this.tooltip = const NeoTooltipStyle(),
     this.timePicker = const NeoTimePickerStyle(),
   });
@@ -367,6 +375,9 @@ class NeoThemeData with Diagnosticable {
   /// Default style of `NeoAccordion`.
   final NeoAccordionStyle accordion;
 
+  /// Default style of `NeoCalendar`.
+  final NeoCalendarStyle calendar;
+
   /// Default style of `NeoTooltip`.
   final NeoTooltipStyle tooltip;
 
@@ -409,6 +420,7 @@ class NeoThemeData with Diagnosticable {
     NeoAvatarStyle? avatar,
     NeoProgressStyle? progress,
     NeoAccordionStyle? accordion,
+    NeoCalendarStyle? calendar,
     NeoTooltipStyle? tooltip,
     NeoTimePickerStyle? timePicker,
   }) {
@@ -441,6 +453,7 @@ class NeoThemeData with Diagnosticable {
       avatar: avatar ?? this.avatar,
       progress: progress ?? this.progress,
       accordion: accordion ?? this.accordion,
+      calendar: calendar ?? this.calendar,
       tooltip: tooltip ?? this.tooltip,
       timePicker: timePicker ?? this.timePicker,
     );
@@ -486,6 +499,7 @@ class NeoThemeData with Diagnosticable {
       avatar: NeoAvatarStyle.lerp(a.avatar, b.avatar, t)!,
       progress: NeoProgressStyle.lerp(a.progress, b.progress, t)!,
       accordion: NeoAccordionStyle.lerp(a.accordion, b.accordion, t)!,
+      calendar: NeoCalendarStyle.lerp(a.calendar, b.calendar, t)!,
       tooltip: NeoTooltipStyle.lerp(a.tooltip, b.tooltip, t)!,
       timePicker: NeoTimePickerStyle.lerp(a.timePicker, b.timePicker, t)!,
     );
@@ -523,6 +537,7 @@ class NeoThemeData with Diagnosticable {
         other.avatar == avatar &&
         other.progress == progress &&
         other.accordion == accordion &&
+        other.calendar == calendar &&
         other.tooltip == tooltip &&
         other.timePicker == timePicker;
   }
@@ -557,6 +572,7 @@ class NeoThemeData with Diagnosticable {
     avatar,
     progress,
     accordion,
+    calendar,
     tooltip,
     timePicker,
   ]);
@@ -603,6 +619,7 @@ class NeoThemeData with Diagnosticable {
       ..add(DiagnosticsProperty<NeoAvatarStyle>('avatar', avatar))
       ..add(DiagnosticsProperty<NeoProgressStyle>('progress', progress))
       ..add(DiagnosticsProperty<NeoAccordionStyle>('accordion', accordion))
+      ..add(DiagnosticsProperty<NeoCalendarStyle>('calendar', calendar))
       ..add(DiagnosticsProperty<NeoTooltipStyle>('tooltip', tooltip))
       ..add(DiagnosticsProperty<NeoTimePickerStyle>('timePicker', timePicker));
   }

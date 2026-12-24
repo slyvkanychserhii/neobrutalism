@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neobrutalism/neobrutalism.dart';
@@ -82,6 +83,42 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('26 min'), findsOneWidget);
 
+    // The deadline, in a dropdown: the day after the chosen one.
+    await tester.ensureVisible(find.text('Deadline'));
+    await tester.pumpAndSettle();
+    final deadline = find.descendant(
+      of: find.ancestor(
+        of: find.text('Deadline'),
+        matching: find.byType(NeoPickerField),
+      ),
+      matching: find.byType(NeoSurface),
+    );
+    await tester.tap(deadline);
+    await tester.pumpAndSettle();
+    expect(find.byType(NeoBottomSheet), findsNothing);
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    await tester.pumpAndSettle();
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+    expect(find.byType(NeoCalendar), findsOneWidget);
+
+    // The birthday: a day of last month.
+    await tester.ensureVisible(find.text('Not set').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Not set').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.bySemanticsLabel('Previous month').last);
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.descendant(
+        of: find.byType(NeoBottomSheet),
+        matching: find.text('15'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(NeoBottomSheet), findsNothing);
+    expect(find.textContaining(' 15, '), findsOneWidget);
+
     final phone = find.ancestor(
       of: find.text('Phone (Ukraine)'),
       matching: find.byType(NeoTextField),
@@ -138,6 +175,9 @@ void main() {
     expect(find.text('Choose a country'), findsNothing);
     expect(find.text('Germany'), findsOneWidget);
 
+    // Back to the page buttons, far up the long page.
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, 20000));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('NAVIGATION'));
     await tester.pumpAndSettle();
     expect(find.text('ORDER #1042'), findsOneWidget);

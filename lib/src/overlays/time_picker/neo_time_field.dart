@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'package:neobrutalism/src/components/picker_field/neo_picker_field.dart';
 import 'package:neobrutalism/src/foundation/neo_icons.dart';
 import 'package:neobrutalism/src/foundation/neo_time.dart';
+import 'package:neobrutalism/src/overlays/popover/neo_anchored.dart';
 import 'package:neobrutalism/src/overlays/time_picker/neo_time_picker.dart';
 import 'package:neobrutalism/src/theme/text_field/neo_text_field_style.dart';
 import 'package:neobrutalism/src/theme/time_picker/neo_time_picker_style.dart';
@@ -14,13 +15,15 @@ import 'package:neobrutalism/src/theme/time_picker/neo_time_picker_style.dart';
 /// [units] has them), or [format]'s text for it; [hint] while it is null.
 /// A null [onChanged] disables it. See [NeoPickerField] for the box, and
 /// [showNeoTimePicker] for [units], [minuteStep] and [secondStep]. The
-/// sheet is headed by [label].
-class NeoTimeField extends StatelessWidget {
+/// wheels open in a bottom sheet headed by [label], or, with
+/// [presentation], in a dropdown under the box.
+class NeoTimeField extends StatefulWidget {
   /// Creates a time field.
   const NeoTimeField({
     required this.value,
     required this.onChanged,
     super.key,
+    this.presentation = NeoPickerPresentation.sheet,
     this.units = const {NeoTimeUnit.hours, NeoTimeUnit.minutes},
     this.minuteStep = 1,
     this.secondStep = 1,
@@ -42,6 +45,10 @@ class NeoTimeField extends StatelessWidget {
 
   /// Called with the time picked; null disables the field.
   final ValueChanged<NeoTimeOfDay>? onChanged;
+
+  /// Whether the picker opens in a bottom sheet or in a dropdown under
+  /// the box.
+  final NeoPickerPresentation presentation;
 
   /// The units with a wheel: the hours, and the minutes and seconds after
   /// them if wanted.
@@ -86,42 +93,8 @@ class NeoTimeField extends StatelessWidget {
   /// Overrides the theme's style for the picker's wheels.
   final NeoTimePickerStyle? pickerStyle;
 
-  Future<void> _pick(BuildContext context) async {
-    final now = NeoTimeOfDay.now();
-    final picked = await showNeoTimePicker(
-      context: context,
-      initialTime: value ?? now.replacing(second: 0),
-      units: units,
-      minuteStep: minuteStep,
-      secondStep: secondStep,
-      title: label ?? semanticLabel,
-      labels: labels,
-      style: pickerStyle,
-    );
-    if (picked != null) onChanged?.call(picked);
-  }
-
   @override
-  Widget build(BuildContext context) {
-    final value = this.value;
-    final onChanged = this.onChanged;
-    return NeoPickerField(
-      text: value == null
-          ? null
-          : format?.call(value) ??
-                value.format(seconds: units.contains(NeoTimeUnit.seconds)),
-      icon: const Icon(NeoIcons.schedule),
-      onPressed: onChanged == null ? null : () => _pick(context),
-      label: label,
-      hint: hint,
-      helper: helper,
-      error: error,
-      semanticLabel: semanticLabel,
-      focusNode: focusNode,
-      autofocus: autofocus,
-      style: style,
-    );
-  }
+  State<NeoTimeField> createState() => _NeoTimeFieldState();
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
@@ -135,6 +108,61 @@ class NeoTimeField extends StatelessWidget {
   }
 }
 
+class _NeoTimeFieldState extends State<NeoTimeField> {
+  final GlobalKey _box = GlobalKey();
+  // The picker is showing: the box keeps its focus ring.
+  bool _open = false;
+
+  // The dropdown hangs from the box, without the label and the texts.
+  BuildContext get _anchor =>
+      widget.presentation == NeoPickerPresentation.dropdown
+      ? _box.currentContext ?? context
+      : context;
+
+  Future<void> _pick() async {
+    final w = widget;
+    setState(() => _open = true);
+    final picked = await showNeoTimePicker(
+      context: _anchor,
+      initialTime: w.value ?? NeoTimeOfDay.now().replacing(second: 0),
+      units: w.units,
+      minuteStep: w.minuteStep,
+      secondStep: w.secondStep,
+      title: w.label ?? w.semanticLabel,
+      labels: w.labels,
+      style: w.pickerStyle,
+      presentation: w.presentation,
+    );
+    if (!mounted) return;
+    setState(() => _open = false);
+    if (picked != null) widget.onChanged?.call(picked);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final w = widget;
+    final value = w.value;
+    return NeoPickerField(
+      text: value == null
+          ? null
+          : w.format?.call(value) ??
+                value.format(seconds: w.units.contains(NeoTimeUnit.seconds)),
+      icon: const Icon(NeoIcons.schedule),
+      onPressed: w.onChanged == null ? null : _pick,
+      label: w.label,
+      hint: w.hint,
+      helper: w.helper,
+      error: w.error,
+      semanticLabel: w.semanticLabel,
+      focusNode: w.focusNode,
+      autofocus: w.autofocus,
+      style: w.style,
+      boxKey: _box,
+      open: _open,
+    );
+  }
+}
+
 /// A field for a duration, as for a timer: pressed, it opens
 /// [showNeoDurationPicker] with a wheel for each of [units].
 ///
@@ -143,13 +171,15 @@ class NeoTimeField extends StatelessWidget {
 /// [format]'s text for it; [hint] while it is null. A null [onChanged]
 /// disables it. See [NeoPickerField] for the box, and
 /// [showNeoDurationPicker] for [units], [max], [minuteStep] and
-/// [secondStep]. The sheet is headed by [label].
-class NeoDurationField extends StatelessWidget {
+/// [secondStep]. The wheels open in a bottom sheet headed by [label],
+/// or, with [presentation], in a dropdown under the box.
+class NeoDurationField extends StatefulWidget {
   /// Creates a duration field.
   const NeoDurationField({
     required this.value,
     required this.onChanged,
     super.key,
+    this.presentation = NeoPickerPresentation.sheet,
     this.units = const {
       NeoTimeUnit.hours,
       NeoTimeUnit.minutes,
@@ -176,6 +206,10 @@ class NeoDurationField extends StatelessWidget {
 
   /// Called with the duration picked; null disables the field.
   final ValueChanged<Duration>? onChanged;
+
+  /// Whether the picker opens in a bottom sheet or in a dropdown under
+  /// the box.
+  final NeoPickerPresentation presentation;
 
   /// The units with a wheel: any of the hours, minutes and seconds that
   /// follow one another.
@@ -223,42 +257,8 @@ class NeoDurationField extends StatelessWidget {
   /// Overrides the theme's style for the picker's wheels.
   final NeoTimePickerStyle? pickerStyle;
 
-  Future<void> _pick(BuildContext context) async {
-    final picked = await showNeoDurationPicker(
-      context: context,
-      initialDuration: value ?? Duration.zero,
-      units: units,
-      max: max,
-      minuteStep: minuteStep,
-      secondStep: secondStep,
-      title: label ?? semanticLabel,
-      labels: labels,
-      style: pickerStyle,
-    );
-    if (picked != null) onChanged?.call(picked);
-  }
-
   @override
-  Widget build(BuildContext context) {
-    final value = this.value;
-    final onChanged = this.onChanged;
-    return NeoPickerField(
-      text: value == null
-          ? null
-          : format?.call(value) ??
-                neoFormatDuration(value, units, labels: labels),
-      icon: const Icon(NeoIcons.timer),
-      onPressed: onChanged == null ? null : () => _pick(context),
-      label: label,
-      hint: hint,
-      helper: helper,
-      error: error,
-      semanticLabel: semanticLabel,
-      focusNode: focusNode,
-      autofocus: autofocus,
-      style: style,
-    );
-  }
+  State<NeoDurationField> createState() => _NeoDurationFieldState();
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
@@ -270,5 +270,61 @@ class NeoDurationField extends StatelessWidget {
       ..add(
         FlagProperty('enabled', value: onChanged != null, ifFalse: 'disabled'),
       );
+  }
+}
+
+class _NeoDurationFieldState extends State<NeoDurationField> {
+  final GlobalKey _box = GlobalKey();
+  // The picker is showing: the box keeps its focus ring.
+  bool _open = false;
+
+  // The dropdown hangs from the box, without the label and the texts.
+  BuildContext get _anchor =>
+      widget.presentation == NeoPickerPresentation.dropdown
+      ? _box.currentContext ?? context
+      : context;
+
+  Future<void> _pick() async {
+    final w = widget;
+    setState(() => _open = true);
+    final picked = await showNeoDurationPicker(
+      context: _anchor,
+      initialDuration: w.value ?? Duration.zero,
+      units: w.units,
+      max: w.max,
+      minuteStep: w.minuteStep,
+      secondStep: w.secondStep,
+      title: w.label ?? w.semanticLabel,
+      labels: w.labels,
+      style: w.pickerStyle,
+      presentation: w.presentation,
+    );
+    if (!mounted) return;
+    setState(() => _open = false);
+    if (picked != null) widget.onChanged?.call(picked);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final w = widget;
+    final value = w.value;
+    return NeoPickerField(
+      text: value == null
+          ? null
+          : w.format?.call(value) ??
+                neoFormatDuration(value, w.units, labels: w.labels),
+      icon: const Icon(NeoIcons.timer),
+      onPressed: w.onChanged == null ? null : _pick,
+      label: w.label,
+      hint: w.hint,
+      helper: w.helper,
+      error: w.error,
+      semanticLabel: w.semanticLabel,
+      focusNode: w.focusNode,
+      autofocus: w.autofocus,
+      style: w.style,
+      boxKey: _box,
+      open: _open,
+    );
   }
 }

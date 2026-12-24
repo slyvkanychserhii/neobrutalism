@@ -4,10 +4,9 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:neobrutalism/src/components/button/neo_button.dart';
-import 'package:neobrutalism/src/components/button/neo_icon_button.dart';
-import 'package:neobrutalism/src/foundation/neo_icons.dart';
 import 'package:neobrutalism/src/foundation/neo_time.dart';
-import 'package:neobrutalism/src/overlays/sheet/neo_bottom_sheet.dart';
+import 'package:neobrutalism/src/overlays/popover/neo_anchored.dart';
+import 'package:neobrutalism/src/overlays/popover/neo_picker_route.dart';
 import 'package:neobrutalism/src/theme/neo_theme.dart';
 import 'package:neobrutalism/src/theme/neo_theme_data.dart';
 import 'package:neobrutalism/src/theme/style_support.dart';
@@ -75,15 +74,17 @@ const Duration neoDefaultMaxDuration = Duration(
   seconds: 59,
 );
 
-/// Opens a bottom sheet with a wheel for each of [units] to pick a time of
-/// day, starting at [initialTime], on the 24-hour clock.
+/// Opens a picker with a wheel for each of [units] to pick a time of day,
+/// starting at [initialTime], on the 24-hour clock.
 ///
 /// [units] are the hours, with the minutes, and the seconds after them, if
 /// wanted: the units it leaves out are zero in the result. The minutes
 /// and seconds go by [minuteStep] and [secondStep], which must divide 60;
 /// a starting value between steps is taken down to a step. Every wheel
-/// goes round. [title] heads the sheet. The result is the time picked,
-/// with the Done button, or null when the sheet is closed otherwise.
+/// goes round. [presentation] shows it in a bottom sheet headed by
+/// [title], or in a dropdown under [context]'s box. The result is the
+/// time picked, with the Done button, or null when it is closed
+/// otherwise.
 Future<NeoTimeOfDay?> showNeoTimePicker({
   required BuildContext context,
   required NeoTimeOfDay initialTime,
@@ -93,6 +94,7 @@ Future<NeoTimeOfDay?> showNeoTimePicker({
   String? title,
   NeoTimePickerLabels labels = const NeoTimePickerLabels(),
   NeoTimePickerStyle? style,
+  NeoPickerPresentation presentation = NeoPickerPresentation.sheet,
 }) {
   assert(
     units.contains(NeoTimeUnit.hours) && neoTimeUnitsInARow(units),
@@ -109,20 +111,22 @@ Future<NeoTimeOfDay?> showNeoTimePicker({
     title: title,
     labels: labels,
     style: style,
+    presentation: presentation,
   ).then((picked) => picked == null ? null : NeoTimeOfDay.fromDuration(picked));
 }
 
-/// Opens a bottom sheet with a wheel for each of [units] to pick a
-/// duration, as for a timer, starting at [initialDuration].
+/// Opens a picker with a wheel for each of [units] to pick a duration,
+/// as for a timer, starting at [initialDuration].
 ///
 /// [units] are any of the hours, minutes and seconds that follow one
 /// another: the first one holds the whole of the duration in its unit
 /// (from zero up to [max]), the others what is left, and the result is
 /// their sum. The minutes and seconds go by [minuteStep] and [secondStep],
 /// which must divide 60. The wheels after the first go round. A pick past
-/// [max] is turned back to it. [title] heads the sheet. The result is the
-/// duration picked, with the Done button, or null when the sheet is closed
-/// otherwise.
+/// [max] is turned back to it. [presentation] shows it in a bottom sheet
+/// headed by [title], or in a dropdown under [context]'s box. The result
+/// is the duration picked, with the Done button, or null when it is
+/// closed otherwise.
 Future<Duration?> showNeoDurationPicker({
   required BuildContext context,
   required Duration initialDuration,
@@ -137,6 +141,7 @@ Future<Duration?> showNeoDurationPicker({
   String? title,
   NeoTimePickerLabels labels = const NeoTimePickerLabels(),
   NeoTimePickerStyle? style,
+  NeoPickerPresentation presentation = NeoPickerPresentation.sheet,
 }) {
   assert(
     neoTimeUnitsInARow(units),
@@ -154,6 +159,7 @@ Future<Duration?> showNeoDurationPicker({
     title: title,
     labels: labels,
     style: style,
+    presentation: presentation,
   );
 }
 
@@ -215,6 +221,7 @@ Future<Duration?> _show({
   required String? title,
   required NeoTimePickerLabels labels,
   required NeoTimePickerStyle? style,
+  required NeoPickerPresentation presentation,
 }) {
   assert(minuteStep > 0 && 60 % minuteStep == 0, 'minuteStep must divide 60.');
   assert(secondStep > 0 && 60 % secondStep == 0, 'secondStep must divide 60.');
@@ -248,8 +255,13 @@ Future<Duration?> _show({
       ? Duration.zero
       : (initial > max ? max : initial);
   final values = neoSplitDuration(start, units);
-  return showNeoBottomSheet<Duration>(
+  return showNeoPicker<Duration>(
     context: context,
+    presentation: presentation,
+    title: title,
+    closeLabel: labels.close,
+    minWidth: 280,
+    headerGap: context.neo.spacing.md,
     builder: (context) => _PickerSheet(
       wheels: wheels,
       initial: [
@@ -257,7 +269,6 @@ Future<Duration?> _show({
           values[i] ~/ wheels[i].step * wheels[i].step,
       ],
       max: clock ? null : max,
-      title: title,
       labels: labels,
       style: style,
     ),
@@ -287,7 +298,6 @@ class _PickerSheet extends StatefulWidget {
     required this.wheels,
     required this.initial,
     required this.max,
-    required this.title,
     required this.labels,
     required this.style,
   });
@@ -295,7 +305,6 @@ class _PickerSheet extends StatefulWidget {
   final List<_Wheel> wheels;
   final List<int> initial;
   final Duration? max;
-  final String? title;
   final NeoTimePickerLabels labels;
   final NeoTimePickerStyle? style;
 
@@ -370,65 +379,36 @@ class _PickerSheetState extends State<_PickerSheet> {
       neo.timePicker,
       neoTimePickerDefaults(neo),
     ]);
-    final title = widget.title;
     final wheelGap = layers.value((s) => s.wheelGap);
-    return NeoBottomSheet(
-      semanticLabel: title,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            children: [
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            for (var i = 0; i < widget.wheels.length; i++) ...[
+              if (i > 0) SizedBox(width: wheelGap),
               Expanded(
-                child: title == null
-                    ? const SizedBox.shrink()
-                    : Semantics(
-                        header: true,
-                        child: Text(
-                          title.toUpperCase(),
-                          style: neo.typography.headline.copyWith(
-                            fontSize: 24,
-                            color: neo.colors.onBackground,
-                          ),
-                        ),
-                      ),
-              ),
-              SizedBox(width: neo.spacing.sm),
-              NeoIconButton(
-                icon: const Icon(NeoIcons.close),
-                semanticLabel: widget.labels.close,
-                onPressed: () => Navigator.of(context).pop(),
-              ),
-            ],
-          ),
-          SizedBox(height: neo.spacing.md),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              for (var i = 0; i < widget.wheels.length; i++) ...[
-                if (i > 0) SizedBox(width: wheelGap),
-                Expanded(
-                  child: _WheelView(
-                    wheel: widget.wheels[i],
-                    controller: _controllers[i],
-                    value: _values[i],
-                    autofocus: i == 0,
-                    style: layers,
-                    onChanged: (value) => _changed(i, value),
-                    onMove: (item) => _moveTo(_controllers[i], item),
-                  ),
+                child: _WheelView(
+                  wheel: widget.wheels[i],
+                  controller: _controllers[i],
+                  value: _values[i],
+                  autofocus: i == 0,
+                  style: layers,
+                  onChanged: (value) => _changed(i, value),
+                  onMove: (item) => _moveTo(_controllers[i], item),
                 ),
-              ],
+              ),
             ],
-          ),
-          SizedBox(height: neo.spacing.lg),
-          NeoButton(
-            label: widget.labels.done,
-            onPressed: () => Navigator.of(context).pop(_total),
-          ),
-        ],
-      ),
+          ],
+        ),
+        SizedBox(height: neo.spacing.lg),
+        NeoButton(
+          label: widget.labels.done,
+          onPressed: () => Navigator.of(context).pop(_total),
+        ),
+      ],
     );
   }
 }
